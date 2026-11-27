@@ -1,6 +1,36 @@
 # HANDOFF
 
-## 27/11/2026 — 41B-R5a / BRIEF r1 / ACTIVE — sửa trang tổng hợp r3 và review lần sửa
+## 27/11/2026 — 41B-R5b / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — sửa trang tổng hợp r4 và review lần sửa
+
+**Nguồn quyết định:** operator "Mở thêm lượt r4 (tôi sửa, cộng một lượt kiểm lại)" (27/11/2026).
+- **Mốc:** §4.1 / 4.1b, cùng ca 41B-R5. Tranche này đóng: S1–S6 và S8–S10 của `main/evidence_review_3.md` trên trang. Không đóng hàng roadmap nào.
+- **Còn sau lượt:** như phần "Còn lại" của 41B-R5.
+- **Chuỗi:**
+  1. Main sửa ra `main/tong_hop_r4.md` (file mới). Theo bài học 41B-R5a, trước khi giao review Main tự đối chiếu từng câu của bản sửa với nguồn và với ý của từng bên. Bảng xử lý và danh sách thay đổi đầy đủ ghi ở `main/xu_ly_phat_hien_5.md`.
+  2. Evidence-reviewer (Sonnet High yêu cầu) review lần sửa theo bước 9, được mở mọi file bảng căn cứ dẫn tới.
+  3. Main xử lý phát hiện và tích hợp.
+- **Trần:** 1 lượt subagent; 0 paid API ngoài lượt đó; không retry. Còn phát hiện cần sửa thì dừng, giữ mở, báo operator.
+- **Owner:** Main là owner tích hợp, sole writer `main/`, RUN*, `dispatch/`, roadmap, STATE, HANDOFF.
+
+**Tiến độ:** xong `main/tong_hop_r4.md` `8cd310eedfc4cf82492410d85430aa6ce594ffe415933f332f450ac253a16ef9` và `main/xu_ly_phat_hien_5.md` (bảng xử lý S1–S10, diff thật r3 → r4). Đã giao lượt review r4 (1/1): prompt `dispatch/08_re_review_r4_prompt.md` `385de296…c6c4`, bản chụp `RUN_predispatch_08_er4.json`; kết quả đã về và lưu nguyên văn ở `main/evidence_review_4.md`: không veto, không chặn, không cần sửa; U1–U4 nên sửa (thấp).
+
+**Kết quả (Main ghi, 27/11/2026).** Dùng 1/1 lượt (evidence-reviewer Sonnet High; subagent_tokens 157738). Không gọi paid API ngoài lượt đó, không retry. `RUN.json` cuối: `e18f2858…cdbb`.
+- **Review r4:** S1–S10 được xử lý đúng claim. Mọi ý gán cho từng bên có trong ý kiến của đúng bên đó. Diff do Main khai khớp thực tế từng dòng, không có thay đổi lặng lẽ.
+- **Bảng xử lý lần 6** (`main/xu_ly_phat_hien_6.md`): U1–U4 CHỜ (không chặn). U1–U4 là:
+  - thân trang chưa nêu con số 0,3 của bên thị trường;
+  - chưa nói rõ cận 4,1% là số người tổng hợp tính;
+  - locator của C10 thiếu;
+  - "không nguồn nào nêu địa bàn" nên viết là "không nêu tên".
+
+  Bảng xử lý lần 5 có một chỗ ghi nhầm vị trí (S6); đã đính chính.
+- **Bản giao operator:** `main/tong_hop_r4.md` `8cd310ee…6ef9`, CANDIDATE, không USER_ACCEPTED. Thân khoảng 930 chữ, dài hơn một trang; chưa kiểm bản in. Reviewer DEV chỉ chấm đến r2.
+- **Main tích hợp roadmap §3.1:** thêm bằng chứng cho C41-08, C41-09 (coverage r10). Không hàng nào đổi trạng thái.
+- **Bài học:**
+  - Ghi diff thật và tự đối chiếu "ai nói gì" trước khi giao review thì hết lỗi cần sửa sau một vòng.
+  - Cần ba vòng sửa trang. Lượt sau nên dựng bản tổng hợp đầu tiên theo chuẩn này ngay từ r1.
+  - Script soạn prompt phải chặn ghi đè file đã có.
+
+## 27/11/2026 — 41B-R5a / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — sửa trang tổng hợp r3 và review lần sửa
 
 **Nguồn quyết định:** operator "sửa r3" (27/11/2026), trả lời câu hỏi của Main về việc mở thêm một lượt sửa r3 và một lượt review lại.
 - **Mốc:** §4.1 / 4.1b, cùng ca 41B-R5. Tranche này đóng: trang tổng hợp đạt mức đủ để giao người dùng (DEV), tức sửa Q1–Q5 của `main/evidence_review_2.md` và T1, T3, T4 của `REVIEW.md` theo chỉ dẫn hành vi ở mục 10. Không đóng hàng roadmap nào.
@@ -16,7 +46,23 @@
 - Xong: `main/tong_hop_r3.md` SHA256 `41a498ca5e233632c844a383f58080fcbe0a1ccdfd4a2291bc342172f5948cc6`; `main/xu_ly_phat_hien_3.md` (bảng xử lý Q1–Q5, T1, T3, T4 và danh sách thay đổi đầy đủ); `main/kiem_tinh_main_r3.py` (exit 0).
 - Đã giao (lượt 1/1): evidence-reviewer review lần sửa r3; prompt `dispatch/07_re_review_r3_prompt.md` `9e21fa23…ad38`; bản chụp `RUN_predispatch_07_er3.json`. Kết quả lưu vào `main/evidence_review_3.md` khi về.
 - Sự cố đã khắc phục: script tạm của Main ghi đè nhầm `dispatch/06_re_review_prompt.md` và `RUN_predispatch_06_er2.json`; đã dựng lại đúng bytes, khớp SHA256 gốc trong `RUN.json` (`20445498…072f`, `a9d18d47…ad55`).
-- **Nếu phiên dừng trước khi có kết quả:** không giao lại lượt review (trần 1 lượt). Kiểm `main/evidence_review_3.md`: chưa có thì báo operator lượt review không có kết quả lưu, r3 ở trạng thái chưa review. Có rồi thì làm tiếp bước 3: bảng xử lý lần 4, cập nhật `RUN.json`, roadmap §3.1 (C41-08 và C41-09), STATE, HANDOFF, đổi tiêu đề sang CLOSED. Commit chỉ khi operator bảo.
+
+**Kết quả (Main ghi, 27/11/2026).** Dùng 1/1 lượt (evidence-reviewer Sonnet High; subagent_tokens 168078). Không gọi paid API ngoài lượt đó, không retry. `RUN.json` cuối: `c3bbca63…e8d9`.
+- **Review r3** (`main/evidence_review_3.md`): không veto, không có phát hiện chặn. Q1–Q5 và T1, T3, T4 được xử lý đúng claim. Reviewer được mở bảng đối chiếu nên điểm CHƯA KIỂM P5c đã được kiểm.
+- **Phát hiện còn lại:** S1 cần sửa (thấp): nhận xét "cùng đơn giá trong tháng" chỉ đúng với kênh đại lý và là nhận xét của Main. S2–S10 nên sửa:
+  - thiếu giới hạn địa bàn;
+  - thiếu cảnh báo trước/sau chiết khấu cạnh số bản tin;
+  - một ý chỉ của bên thị trường bị ghi thành của hai bên;
+  - ghi chú 7,5% / 0,3;
+  - tiêu chí bậc chiết khấu;
+  - danh sách thay đổi khai thiếu;
+  - còn chữ "Main";
+  - trích thiếu chữ "loại";
+  - thiếu locator.
+- **Bảng xử lý lần 4** (`main/xu_ly_phat_hien_4.md`): S7 SỬA trong hồ sơ (đính chính danh sách thay đổi); S1–S6, S8–S10 CHỜ lượt r4 nếu operator mở. Theo brief, Main dừng, không làm r4.
+- **Bản giao operator:** `main/tong_hop_r3.md` `41a498ca…8cc6`, CANDIDATE, không USER_ACCEPTED.
+- **Main tích hợp roadmap §3.1:** thêm bằng chứng cho C41-08, C41-09 (vẫn coverage r10); không hàng nào đổi trạng thái.
+- **Bài học:** mỗi lần sửa trang vẫn sinh lỗi nhỏ mới ở chỗ vá. Lượt sau nên để Main tự đối chiếu bản sửa với từng câu nguồn (ai nói gì) trước khi giao review.
 
 ## 27/11/2026 — 41B-R5 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — hai chuyên viên cho ý kiến độc lập (số liệu và thị trường), Main đối chiếu bất đồng và chuyển lựa chọn nghiệp vụ cho người dùng
 
