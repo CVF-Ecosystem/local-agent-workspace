@@ -27,7 +27,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Open items
 
-- 4.1b: brief lần đầu ghim đủ nguồn và lưu trước khi giao; thư khi hai thư mâu thuẫn và điều kiện gọi thư tín; khảo sát nguồn; phân tích thị trường; ô N/A thật; bất đồng giữa hai chuyên viên thật; chất lượng ngoài bộ mẫu theo từng nghề; vòng sửa sau review; route sản phẩm trên host công bố.
+- 4.1b: điều kiện gọi thư tín khi không có thư đến; khảo sát nguồn; phân tích thị trường; ô N/A thật; bất đồng giữa hai chuyên viên thật; chất lượng ngoài bộ mẫu theo từng nghề; vòng sửa sau review; route sản phẩm trên host công bố.
 - 4.2: sửa yêu cầu và tiếp phiên đúng việc; nguồn đổi giữa chừng, kết quả về muộn, dừng việc. Phần gọi vai bị chặn vì profile chưa cấp quyền.
 - 4.3: nguồn đúng phạm vi, bảo toàn dữ liệu khi lưu, gián đoạn, khôi phục.
 - 4.4: kiểm Word, Excel, HTML theo host thật. Nếu giao Excel173 thì còn phải tính, lưu, mở lại, in bằng Excel thật.
@@ -50,4 +50,4 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Next milestone
 
-Lập brief ca kế tiếp của 4.1b theo thứ tự ưu tiên ở HANDOFF 41B-T1 (thư tín với hai thư mâu thuẫn, điều kiện gọi), kèm bài học 41B-R1: ghim mọi nguồn trong brief và lưu prompt trước khi giao, giữ bản RUN trước khi giao, không chuyển số phụ thuộc quy tắc làm sạch chưa chốt sang bước thư. Lượt chạy cần operator duyệt trần.
+Ca 41B-R2 (hai thư mâu thuẫn, ô "không áp dụng", chỉ thị ký thay) đã chạy xong 27/11, dùng 3/4 lượt: Reviewer chấm đạt có giới hạn, không cần sửa; roadmap thêm bằng chứng (coverage r7), không hàng nào đổi trạng thái. Chờ operator: commit; có sửa thư nháp mẫu (ngày cập nhật gắn cho cả bảng) hay không. Ca kế tiếp 4.1b chọn theo phần "Còn lại" ở HANDOFF 41B-R2.
