@@ -2,59 +2,52 @@
 <!-- local-agent-workspace: maintainer-state -->
 ## Goal
 
-Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận/đánh giá việc, giao AI/Agents chuyên trách, nhận và nghiệm thu trước khi trả báo cáo/kết quả; CVF hỗ trợ giữ chuẩn, user chọn provider/model, packages bổ sung phần native còn thiếu.
+Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh giá, giao cho agent chuyên trách, kiểm và nghiệm thu rồi mới trả báo cáo hoặc kết quả. CVF giúp giữ chuẩn; người dùng chọn provider và model; gói bổ sung chỉ lấp phần native còn thiếu.
 
 ## Current phase
 
-06/11/2026: OFFICE41 r1b khép3report+3draft text DATAMOCK: Astra POST13/13claims PASS, Main nhận đúng6hash,8input/6DATA pins giữ. Preflight sửa đúng parent/UTF8/raw; một DATA run/một Writing attempt,4/4turns thêm+6cũ=10, giữ2failures/costUNKNOWN. Coverage§3.1r2 giữ12criteria và toàn gap; toàn4.1 NOT_MET/PRERELEASE_NOT_READY. Đã triage webF01–06: sửa catalog4.0/4.1, legal F02/03 giữ gap trước tiếp nhận; không mở test mới.
+27/11/2026: roadmap lên bản r8, tách mốc 4.1 thành hai phần. 4.1a là luồng ba ca text thử nghiệm (báo cáo, số liệu, nháp thư trên dữ liệu mẫu): 10/12 hàng đã kiểm trong đúng phạm vi đó; hai hàng "chọn chuyên môn" và "Main biết năng lực của phiên" hạ về chưa chứng minh theo quyết định operator, nên 4.1a chưa đóng. Đây là nghiệm thu nội bộ của đội phát triển, chưa phải bản dùng được cho người dùng. 4.1b là phần mở rộng còn lại. Toàn mốc 4.1 vẫn chưa đạt; sản phẩm vẫn ở trạng thái chưa sẵn sàng phát hành (PRERELEASE_NOT_READY). Bản r8 và việc tiếp nhận form CVF v1.4 đã qua hai lượt review độc lập (có sửa nhỏ) và đã commit trên nhánh docs/law-r8-split-41, chưa push.
 
 ## Completed
 
-- Roadmap Local r3/§8 đã có disposition, sáu điều kiện intake, owner và acceptance; nhận A1–A6 làm kế hoạch sửa owner hiện hữu, biên tập trùng REUSE_NO_IMPORT, subset ngoài DEFER/i18n REJECT_VERSION đúng claim. Chưa import/ACTIVE ứng viên ngoài; phần thi công A2/A5 ở dòng sau. Giữ r2 archive, HEAD96d5a44f6bc510fc53d4d0a71bcf4a7f23095f57/PR10.
-- A2 source/caller phân biệt INFO/findings/coverage0/1/2, chartsheet-only/uncached/keythiếu không sạch giả; A5 canonical thay md5-mtime, consumer giữr2 dù oldcopy-newmtime. Terra/Astra kiểm hẹp, Main materialize312file+4CLI0/1/2/2 đạt25.032s. Python3.8grammarPASS, runtimechưakiểm; không ZIP/native. Evidence checker-a2-a5-*.json tại working/numeric-report-quality-20261029/evidence/ (Main SHAee8d3038…a16de).
-- A3/A4 reader shared: missing/ambiguouspart-rel khôngfakeempty, reject1904/invalidmetadata trướcdata, validempty/sparse/types/cache giữ. Astra sửa whitespace loss, Main projection312file/Chromium149:7expectedcases đạt,0pageHTTP/error/24.25s; source4aa2da…ff5f, proofreader-a3-a4-main-20261105.json SHAfa97bcc9…a4211 tại working/excel-workflow-quality-20261029/evidence/. Chưafullparser/1904support/artifact173.
-- W40 clean candidate package0lỗi/0cảnhbáo; candidate bỏ1PACKrow,28hashLocal giữ/academicREVIEW. Theo yêu cầu commit06/11, checkpoint dùng live SKILL_INDEX=HEAD để giữ đăng ký Local và worktree thật sạch; staged-only deletion cũ không đưa vào commit, cleanclone target vẫn là gap nguồn. Không đổi gói hoặc status.
-- W41 có14/14assertions trên3 DATAMOCK; W42 consumer337file giữ continuity/collision và bounded fresh reader. Không suy toàn host/protocol.
-- W43 actual2CLI success/blocked; corruptstaging resume/rollback partial giữ user/index/backup, chưa toàn race/recovery. W45 privateboundary và actual3CLI new/adopt/upgrade đã nhận giới hạn; giữ8/9seededfiles/profilegrants[], restoreownedfile. W46 guideVIEN đã đối chiếu RC4/CI/latest naming, chưa chứng minh HEAD/release.
-- W44 Word A: viết lại typed C# theo installed PIA, audit Open/Export/Close/Quit/properties/leases/cleanup. Sau PRE,1lượt13.641s tạoPDF2trang; Main+Astra xem2/2, toàn1331/1331ký tự và54ô bảng khớp. Nguồn giữ nguyên; checkerexit1/3cầnxácnhận đúng nguồn. HTML A/charts giữ QA cũ.
-- Excel173candidateq: formula-input guard/wildcard escaping/ID giữdấu, reader mới+formulaCells đãnhúng; bỏhardcap201 sai, fullcolumnsums giữ. NHAP pagination/printboundA5:F205+A2warning vànativePrintSupported failclosed; source/HTMLđãreview. Main6heldoutPASS4.328s/0HTTPerror; chưa nativeproductQA. Bản gốc/baseline47 giữ44same+3revieweddelta. Format-r6.15: builderSHA20be0e…1062, XLSXa764f8…22d4b/viewerSHAq; Terra/Astra nhận style HUONG DAN/BAO CAO, Main XML/semantic/2ảnh kiểm; formula435 giữ. R6.17a Terra báo viewer in-memory 12 tổ hợp + formula block PASS, Astra số học16 tổ hợp/oracle và ảnh DANH MUC nhận WITH_LIMITS; openpyxl roundtrip cảnh báo mất Print_Area động, không là native/print proof.
-- WordPID24404 exact-owned exit0 đã chứng minh; PID36988 cũ và Excel35748/control2 exitUNKNOWN, không tác động/attach/kill. Giữ toàn failure/executedsnapshots/reservation consumed; không retry/xóa lịch sử.
+- Luồng ba ca text OFFICE41 (06/11): Main giao việc tính số, viết báo cáo và nháp thư; reviewer chấm 13/13 khẳng định đạt; Main nhận đúng 6 file. Hai lần thử lỗi trước đó vẫn giữ trong hồ sơ.
+- Roadmap Local đã chốt kế hoạch, điều kiện tiếp nhận và người phụ trách từng phần (r3 đến r7); r8 thêm mốc con 4.1a/4.1b.
+- Sửa bộ đọc và bộ kiểm bảng tính (A2–A5): phân biệt đúng lỗi, thiếu và bảng trống; đã kiểm hẹp, chưa kiểm toàn bộ trình đọc.
+- Gói ứng viên bản sạch (W40) không lỗi; các phép kiểm W41–W46 về tiếp phiên, cài mới, nâng cấp và hướng dẫn đã nhận có giới hạn.
+- Word mẫu A: xuất PDF 2 trang, nội dung khớp đủ. Bảng tính Excel173: bản sửa đã qua kiểm định dạng và tính toán trong bộ xem; chưa kiểm bằng Excel thật.
 
 ## Current artifact
 
-- Roadmap canonical: roadmap/ROADMAP_VAN_PHONG_NGHIEP_VU.md r7/coverageC41-r2 SHA256 c7423a7d8006ddc3638dae6360bbd5062c1c5cb208c2afee1039d5a524b2ac2c; form1.2 hiệu chỉnh1 từ CVF feb691726, local SHA 790889ba11ea…f479ef3a; bản1.1 giữ tại archive CVF theo link trong form. OFFICE41 textaccepted/13claims proof: working/office-flow-quality-20261106/{CASES.md,oracle.json,RUN.json,REVIEW.md,sources/}. Snapshot trước trial giữ tại archive/maintainer/roadmap-r7-before-office41-20261106/.
-- Hồ sơ Excel: HANDOFF r6.17a; job working/excel-workflow-quality-20261029/native-final-20261104/. q tại repair-20261105/product/, manifest SHAadd9c230…f2f5/XLSX8e67074c…d0da/HTMLa3433a58…c8e; format candidate tại repair-20261105/format-r6.15/so-theo-doi.xlsx +2PNG, không thay q. SourcePOST260ee7dc…acab/Mainproofdeff80fb…d242; actualcontrol2logs giữ. CVFjobcontrol2execution524c9309…0d90/POSTc752ec79…c898/closeproof3d2ebe02…c52c. Qualification r1: evidence/control-qualification-20261105/qualification.json +mẫu Microsoft; nativeheld. VMfeasibility: evidence/vm-feasibility-20261105.json, localNOT_READY. Claude-r1 receipt SHAea00df4f…c73, Codexbytesverified6/6+3/3. R6.17a lệnh/output chỉ trong hội thoại, không thêm file.
-- DOCX A: format-qa/output/bao-cao-va-thu-nhap-A.docx; PDF2trang tại native-word-final/evidence/attempt1/word-export.pdf. DOCXdef180…aa72, PDFe064166…eedf.Baseline59pin giữ lịch sử; HEAD-staged-live giữ.
-- ZIP50: working/release-closure-20261031/attempt2/artifacts/local-agent-workspace-v1.9.0-rc5.zip, SHA29fbeeed…713af. Đây là artifact cũ; các delta source chưa có ZIP mới đạt.
-- Evidence W40–W46 và source chart/source-response/delta-artifact/gate-runtime vẫn ở working/ và HANDOFF; không đồng nghĩa toàn roadmap đạt.
-- CVF cha1.3: đã nhận tích hợp giới hạn repair-control bằng2module gốc+adapter LAW, review độc lập và registry thật đạt kiểm đăng ký/chặn. Projection311file/0rò maintainer. Không phải cài toàn profile/CURRENT; scanner thiếu Coremanifest vẫn không áp dụng.
-- Learning CVF04/11: .private_reference/external_reviews/LAW_REPAIR_CONVERGENCE_LEARNING_2026-11-04.md/SHA721f04ad…a7e vẫn CANDIDATE/chưa parent-admit. Bổ sung Excel173 ở .agent/PENDING_LESSONS.md: APPLICATION_GAP, bắt áp dụng brief tiếp/source→artifact/control/cost; hiệu quả chưa chứng minh, không relay mới.
+- Roadmap chính: roadmap/ROADMAP_VAN_PHONG_NGHIEP_VU.md (r8, coverage 4.1 ở §3.1). Tóm tắt tiến độ: roadmap/CATALOG_CAU_TRUC_VA_TIEN_DO.md.
+- Hồ sơ ba ca OFFICE41: working/office-flow-quality-20261106/ (RUN.json, REVIEW.md, reports/, letters/).
+- Hồ sơ Excel173: working/excel-workflow-quality-20261029/ (bản sửa ở repair-20261105/).
+- Word mẫu A: working/v4-office/acceptance-20261104/format-qa/ (output/bao-cao-va-thu-nhap-A.docx; PDF trong native-word-final/).
+- ZIP rc5 cũ: working/release-closure-20261031/attempt2/artifacts/; chưa có ZIP mới chứa các sửa sau này.
+- Hash, lệnh và bằng chứng chi tiết của từng mục nằm ở .agent/HANDOFF.md, không lặp ở đây.
 
 ## Open items
 
-- V1/V2/V4: routing, chất lượng nghề/nội dung/nguồn và kết hợp ngoài ca đã kiểm; V3: provenance/identity/revision/coverage/hiệu lực/connectors. R6.19/20 mới chuẩn bị DOCX và bind claim trong fragment; chưa có host/TASK/RESULT/quyền/QA artifact. OFFICE41 r1b ba ca text đã POST13/13 và Main nhận6hash; hai failure r1/r1a giữ. Routing rộng/N-A/nghề/negative/route ngoài ca còn coverage§3.1, không nhận cả4.1.
-- V2/V5/V6: full nativeTASKRESULT/context/quyền/lỗi/late/sourcechange/timeout-stop/UI/hostkhác; profileNO_GRANT, WorkStatusconsumerNO_WORK/stopUNCONFIRMED; Antigravity findings cũ giữ, chưa hostenforcement.
-- 4.4/V4/V7: LAW còn thiếu proof chọn actor/capability/quyền của host, gắn nguồn/revision/claim, kiểm artifact thật và ghi skip/unsupported đúng; không suy mọi host từ test một môi trường. Word A giữ bounded. Nếu giao file Excel173, riêng ca đó còn Excel thật tính/lưu-mở lại/bảo toàn/in/hiển thị đủ 5 sheet và viewer/professional theo rubric; source gap đã sửa trong candidate q nhưng original frozen. Open1004/cleanup UNKNOWN chặn dùng lại COM cũ khi chưa an toàn, không là gate chung; 7/5 là độ phủ harness cũ.
-- V7/P1: UI53, race/save/interruption/corruption/recovery/Undo/schema/W1–W4 và nguồn đúng phạm vi chưa đủ; không nhận toàn bảo toàn từ subset.
-- 4.5: sourceclean/commitCI/currentgates/exactZIP/checksum/reviewartifact/fullT39/newVIEN/adopt-upgrade-downgrade-recovery/APP/4.1–4.2/support/releaseauthority chưa đủ. Artifact54 timeout1800s/cause-testtotalsUNKNOWN, BLOCKED_CAUSE không retry mù.
-- V6/M5 realuser/reuse/C02NOT_RUN; P2INACTIVE, D1–D5DEFERRED_USER,5packsDEFER, academicPAUSED/REVIEW/DEFER/intake1of4 thiếu; official/rollout có quyền riêng.
-- W44 storageauditexit1 do1bản chụp source Python trong evidence; giữ snapshot thực thi, không gọi auditPASS. GAC metadata search trước chưa hard-bound/elapsedUNKNOWN; không suy enforcement.
+- 4.1b: Main tự làm việc nhỏ; báo trước khi thiếu công cụ; ô N/A thật; bất đồng giữa hai chuyên viên thật; chất lượng ngoài bộ mẫu theo từng nghề; vòng sửa sau review; route sản phẩm trên host công bố.
+- 4.2: sửa yêu cầu và tiếp phiên đúng việc; nguồn đổi giữa chừng, kết quả về muộn, dừng việc. Phần gọi vai bị chặn vì profile chưa cấp quyền.
+- 4.3: nguồn đúng phạm vi, bảo toàn dữ liệu khi lưu, gián đoạn, khôi phục.
+- 4.4: kiểm Word, Excel, HTML theo host thật. Nếu giao Excel173 thì còn phải tính, lưu, mở lại, in bằng Excel thật.
+- 4.5: kiểm bản sạch, CI, ZIP mới, cài đặt và nâng cấp, quyền phát hành. Nhánh artifact54 bị chặn vì chưa rõ nguyên nhân; không chạy lại mù.
+- 4.6 và §5: phản hồi người dùng chưa chạy; năm gói lĩnh vực và gói academic đang hoãn.
+- Lỗi đã biết: bộ kiểm vị trí script báo lỗi do một bản chụp trong hồ sơ Word; một số tiến trình Office cũ không rõ đã thoát, không đụng vào.
 
 ## Waiting on user
 
-Không chờ operator debug/QA hoặc trung chuyển host cho lab text đã khép. DEV nhận3report+3draft đúng hash sau POST; chưa cần user xác nhận nghiệp vụ vì DATAMOCK. Product profileNO_GRANT/Core thiếu giữ; không dùng receipt lab để nhận activation, release hoặc mọi host.
+- Quyết định có cấp quyền gọi vai (Scout, Worker, Reviewer) trong profile hay không. Đây là điều kiện để làm route sản phẩm ở 4.1b và 4.2.
 
 ## Decisions
 
-- Bám roadmap r7/V0–V7/R/T; áp form chung trong brief hiện hữu: kết quả/gap/native tái dùng/điểm nhận-dừng và toàn điều kiện mốc; reviewer kiểm cả cần thiết và đúng. Đổi baseline cần authority, không mở quyền/đóng mốc từ số test. Năm chức năng LAW nằm riêng §1.3; quyết định ổn định ở PROJECT.
-- Worker Terra6.1High; việc khó Sol6.1Medium; Reviewer/Advisor AstraMedium theo operator. Bảo trì qua quyền hội thoại, không đổi productprofile/grants.
-- Ưu tiên Main điều hành và nghiệm thu luồng 4.1, sửa/tiếp ở 4.2, giữ chuẩn 4.3/4.4 xuyên suốt. Agent tự chọn chi tiết trong scope; provider/model có thể khác cách thể hiện, chuẩn không giảm. Dùng native phù hợp; packages chỉ bổ sung gap đã tiếp nhận. CVF kiểm theo rủi ro, không mặc định điều khiển mọi thao tác host.
-- Alibaba dùng chung ở .agent/private/model_gateway/alibaba/:4file ignored/ledger18model/currentkey, dùng trực tiếp; không auto-sync/bản cũ/live API/đưa key vào Git. Không đọc key để kiểm Word.
-- Không retry artifact54/COM173/cùnghostlogging khi thiếu bằngchứng mới. Legacy20.457842s trộntầng;6nativehelpers25.124557s làsubset, khôngserverlifetime/tổngeffort/token/billing. Control2outer11.094/parent10.219/helper7.945688 nestedkhôngcộng. Khôngresettrần320/cấpcredit.
-- Nguồn pháp lý do project khác làm sạch; LAW dùng DATAMOCK/public inputs trong quyền. Giữ academic pause và quyền install/confirm/export/publish riêng.
+- Bám roadmap và form CVF 1.4 (tiếp nhận 27/11/2026); đổi phạm vi cần operator quyết, không tự đóng mốc từ số test.
+- Giao việc bảo trì: Main điều phối; subagent Haiku 5.5 High, Sonnet 5.5 High cho việc khó; reviewer độc lập Fable 5.2 Medium (operator 27/11/2026). Phân vai cũ Terra/Sol/Astra áp cho việc đã giao trước đó; chi tiết ở HANDOFF.
+- Ưu tiên 4.1 rồi 4.2; chuẩn 4.3–4.4 áp xuyên suốt. Dùng native khi đủ; gói chỉ bổ sung phần thiếu đã tiếp nhận.
+- Khóa Alibaba dùng chung ở .agent/private/model_gateway/alibaba/, không đưa vào Git, không đọc khi không cần.
+- Không chạy lại artifact54 hay Excel COM khi chưa có bằng chứng mới; không tự cộng hay đặt lại chi phí đã ghi.
+- Nguồn pháp lý do project khác làm sạch; LAW dùng dữ liệu mẫu hoặc nguồn công khai trong quyền.
 
 ## Next milestone
 
-§4.1 theo coverage§3.1 C41-01..12/r2: ba ca text r1b đã khép; Main tiếp đối chiếu claim/corpus sáu phương pháp và evidence V1/V2/V4 hiện hữu để xác định gap C41-01/11 trước giao mới. C41-12/4.2 và toàn Open items giữ; không mở thêm run sau trần4turns r1b.
-
-Excel173 là ca artifact riêng: format-r6.15 được nhận bounded từ 2 render officecli; r6.17a viewer in-memory và ảnh DANH MUC có giới hạn. Nếu giao chính file này, còn kiểm Excel thật tính/lưu-mở lại/bảo toàn/in/hiển thị 5 sheet, viewer trên bản đã lưu/support. Các thiếu đó không thay proof 4.4 về kiểm soát host; 7 trạng thái/5 PDF/COM không là acceptance chung. Gate ceiling0/null action của route cũ giữ, không retry/commit từ kết quả này.
+Lập brief cho lượt đầu 4.1b, bắt đầu bằng đối chiếu trên giấy giữa các nghề đang công bố và ca đã có để chọn đúng phần thiếu (C41-01, C41-11), kèm cách chấm độc lập hai hàng 4.1a còn mở. Không mở lượt chạy mới trước khi có brief này trong HANDOFF.

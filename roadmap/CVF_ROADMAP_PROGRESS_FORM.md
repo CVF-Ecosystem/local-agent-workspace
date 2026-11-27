@@ -5,9 +5,9 @@ Status: ACTIVE_REFERENCE
 docType: reference
 Date: 2026-11-06
 
-**Phiên bản:** 1.2 (hiệu chỉnh 1) — 06/11/2026; làm rõ F1–F7 sau đối chiếu chuẩn.
+**Phiên bản:** 1.4 — 06/11/2026.
 
-**Bản tiếp nhận tại LAW:** nguồn CVF commit `feb691726a3be5bd4b3ac4dc402d22c69bc79235`, SHA-256 `3f0917927e46f24212f80e1b6a8579067c2e0c21fad9d17ec34f719f77733c78`; bản sao v1.2 hiệu chỉnh 1 với liên kết trỏ tới kho CVF cục bộ. Core pin/profile/quyền hiện hữu không đổi.
+**Bản tiếp nhận tại LAW:** nguồn CVF commit `5dc7cab8d1d0f2fc2ca7d96b0a046e5ffb341e65`, SHA-256 `5b72318d26adeef04d5786a7e98fda3c1fd27dccdb88fc8a2de16f502b717c98`; bản sao v1.4 với liên kết trỏ tới kho CVF cục bộ. Core pin/profile/quyền hiện hữu không đổi.
 
 ## Purpose
 
@@ -20,6 +20,24 @@ v1.2 bổ sung chi phí lũy kế, vai trò/thời điểm quyết định, tham
 Maintainer/orchestrator áp dụng trong roadmap/HANDOFF hiện hữu theo quyền của project.
 Đây là mẫu thực hành dưới các chuẩn CVF được dẫn ở cuối, không phải chuẩn quản trị độc lập.
 Hiệu quả sử dụng chưa được chứng minh; tiếp nhận mẫu không đồng nghĩa mọi project đã áp dụng.
+
+## Kế thừa chung và tiêu chí riêng của project
+
+CVF duy trì khuôn chung này dưới các chuẩn đã dẫn; workspace nhận nó qua rule pack
+hiện hữu, artifact `roadmap-progress-form` trong manifest đang áp dụng. Các profile kế thừa
+`workspace-standard` cùng nhận mẫu; lịch sử nguồn v1.1 đi kèm chỉ là evidence, không là quy tắc.
+Nếu không dùng pack, agent giải quyết nguồn từ Core đã pin của project khi bản đó có mẫu;
+thiếu nguồn thì báo rõ, không tự nhận đã kế thừa một phiên bản chưa được giao.
+
+Agent Orchestrator/maintainer tại từng project chủ động bổ sung tiêu chí riêng: kết quả,
+nguồn nghiệp vụ/domain, rủi ro, môi trường, điều kiện nhận/dừng, owner và evidence cần có.
+Ghi vào roadmap/HANDOFF hoặc bảng coverage chính của project, theo yêu cầu và quyền đã chốt.
+Người dùng quyết định lựa chọn nghiệp vụ còn thiếu; agent chịu việc chuyển thành tiêu chí
+và chuẩn bị kiểm/review. Bổ sung riêng có thể làm chặt hơn, không được ngầm làm yếu baseline chung.
+
+Workspace phân phối khuôn và version/hash nguồn. Cập nhật pack không ghi đè roadmap,
+HANDOFF hoặc tiêu chí đã có của project; agent ở đó đối chiếu thay đổi và cập nhật hồ sơ của mình.
+Kế thừa tài liệu, áp dụng tại project và bằng chứng nghiệm thu là các kết quả riêng.
 
 ## Cách dùng
 
@@ -61,8 +79,10 @@ trong roadmap/HANDOFF hiện hữu. Đã có bảng chính thì mục này chỉ
 và liên kết tới bảng đó; bổ sung trường thiếu ngay tại bảng chính, không chép thành bảng thứ hai.
 Mỗi tiêu chí xuất hiện một lần trong bảng chính; brief dẫn ID và delta. Nhiều việc cùng
 tham chiếu một tiêu chí phải phân biệt bằng chứng và trách nhiệm còn lại của từng việc.
-Khi nguồn đổi, đánh giá lại các bằng chứng và công việc bị ảnh hưởng; tách hàng khi cần,
-nhưng không tạo bản sao trạng thái cho cùng tiêu chí.
+Khi nguồn đổi, đánh giá lại các bằng chứng và công việc bị ảnh hưởng. Nếu khác nguồn, owner
+hoặc rủi ro cần theo dõi riêng, tách thành tiêu chí con có ID riêng (ví dụ `C1_1`, `C1_2`),
+giữ liên hệ với tiêu chí gốc và cập nhật nguồn tiêu chí/baseline theo mục 4. Không chia
+cùng một ID thành nhiều hàng hoặc làm mất điều kiện bắt buộc của tiêu chí gốc.
 
 | ID tiêu chí / mốc; kết quả, nguồn và toàn bộ điều kiện đạt | Quy tắc chung → kiểm soát project; trigger / owner | Bằng chứng, phiên bản và phạm vi | Gap; owner phần còn; nơi chuyển / điều kiện quay lại | Trạng thái tiêu chí; việc đang xử lý; phụ thuộc |
 |---|---|---|---|---|
@@ -81,7 +101,7 @@ ghi riêng trong evidence, rồi xác định trạng thái tiêu chí theo toà
 Hoãn việc vẫn giữ tiêu chí và gap trong mốc; chỉ loại khỏi phạm vi đã chốt khi có quyết định của scope owner,
 qua mục 4. Không dùng hoãn hoặc đổi tranche để xóa điều kiện bắt buộc.
 
-Nêu lý do, owner và hành động phụ thuộc bị giữ. Việc khác chỉ được tiếp tục khi Local đã
+Nêu lý do, owner và hành động phụ thuộc bị giữ. Việc khác chỉ được tiếp tục khi Orchestrator/maintainer đã
 quyết định và ghi căn cứ nguồn chứng minh gap/unknown không ảnh hưởng tới kết quả, điều kiện
 trước, phạm vi, quyền hoặc nghiệm thu của việc đó; thiếu căn cứ thì giữ phần thi công phụ thuộc.
 Bằng chứng cục bộ chỉ chứng minh phạm vi đã kiểm: hash, kiểm tĩnh hoặc fixture không tự
@@ -126,10 +146,17 @@ Trả lời bốn câu hỏi sau bằng ID/liên kết tới bảng coverage hi�
    khiến công việc phụ thuộc phải dừng, chờ quyết định hoặc chuyển review? Phần nào
    độc lập vẫn tiếp tục được? Không tự đổi tiêu chí, quyền, ngân sách hay trạng thái bị giữ.
 
-**Brief ngắn:** `[ID mốc/tiêu chí + nguồn/revision/link coverage] / [gap được chọn + delta;
-link toàn phần còn] / [native/bằng chứng dùng lại + thiếu hụt cần làm] / [scope, đầu ra,
-kiểm/review/người nhận] / [owner tích hợp, người thực hiện, revision, trạng thái] /
-[chi phí nhánh, trần thêm, phương án đủ dùng rẻ hơn, điểm dừng] / [phụ thuộc, quyền]`. Khi có ghi đồng thời hoặc lượt tốn phí, thêm phạm vi
+**Brief ngắn** — điền trong hồ sơ hiện có, mỗi dòng một nhóm:
+
+- **Mốc:** [ID mốc/tiêu chí; nguồn, revision và link coverage].
+- **Gap:** [phần được chọn, delta và link toàn phần còn].
+- **Dùng lại:** [native/bằng chứng phù hợp; thiếu hụt cần làm].
+- **Đầu ra:** [scope, artifact, kiểm, review và người nhận].
+- **Điều phối:** [owner tích hợp, người thực hiện, revision và trạng thái].
+- **Chi phí/dừng:** [chi phí nhánh, trần thêm, phương án đủ dùng rẻ hơn, điểm dừng].
+- **Ràng buộc:** [phụ thuộc và quyền].
+
+Khi có ghi đồng thời hoặc lượt tốn phí, thêm phạm vi
 sole writer, trạng thái các owner, cách kiểm revision ngay trước tác động, giới hạn retry và chi phí
 được duyệt. Revision đổi, bị thu hồi hoặc phạm vi ghi chồng thì dừng phần phụ thuộc và báo owner;
 không mặc định người đang chạy đã dừng. Không retry mù hoặc tự tăng ngân sách.
@@ -186,7 +213,11 @@ roadmap/HANDOFF hiện hữu. Không suy `PASS` từ thiếu dữ liệu hoặc 
 - Hiệu chỉnh 1 xử lý F1–F7: thống nhất trạng thái tiêu chí, đích phần còn, một bảng chính,
   điều kiện độc lập/kiểm hữu hạn, checkpoint, tách quyết định nghiệm thu và sửa tham chiếu.
   Bản v1.2 trước hiệu chỉnh giữ trong Git tại commit `23a27ba62797e1f5fb4efd0f671de91ab3d293e0`.
-- Định danh nguồn v1.2: `docs/reference/downstream_gate_profile/CVF_ROADMAP_PROGRESS_FORM.md`.
+- v1.3 làm rõ tiêu chí con/ID riêng, dùng vai trò Orchestrator/maintainer và trình bày lại brief.
+  Bản v1.2 hiệu chỉnh 1 giữ tại commit `feb691726a3be5bd4b3ac4dc402d22c69bc79235`.
+- v1.4 nối khuôn chung vào tuyến kế thừa workspace và giao agent project sở hữu tiêu chí riêng.
+  Bản v1.3 giữ tại commit `0be944f6e804ccbb2e1adae4f7f40b91a063af07`.
+- Định danh nguồn v1.4: `docs/reference/downstream_gate_profile/CVF_ROADMAP_PROGRESS_FORM.md`.
   Project ghi phiên bản, commit/hash thực nhận trong hồ sơ hiện có; đây là nguồn bổ sung,
   không tự thay Core pin, profile, quyền hoặc bằng chứng nghiệm thu của project.
 - Đối chiếu nội dung: baseline/ánh xạ/brief dùng Project Development Application;
