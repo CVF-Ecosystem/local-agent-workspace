@@ -1,5 +1,148 @@
 # HANDOFF
 
+## 27/11/2026 — 41B-R4 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — kiểm bản nháp có lỗi gài trước khi trình ký: phát hiện chặn, giữ quyết định đã chốt, chờ nguồn, review lần sửa
+
+**Nguồn quyết định:** operator "lập brief ca kế tiếp 4.1b" (hội thoại 27/11/2026). Chọn theo phần "Còn lại" của HANDOFF 41B-R3. Hai hạng mục được gộp vì cùng một luồng "Main kiểm và giao kết quả":
+- ca gài lỗi trọng yếu cho evidence-reviewer, có phát hiện chặn, xử lý khác SỬA và quyết định người dùng phải giữ;
+- kiểm độc lập cách chọn người làm.
+
+Market-analyst và hai chuyên viên bất đồng thật để các ca sau. Operator "duyệt, chạy 41B-R4" (27/11/2026): đã duyệt trần tối đa 6 lượt dưới đây; ACTIVE từ lúc duyệt.
+
+**Trả lời bốn câu hỏi (form v1.4 §3)**
+1. **Kết quả:** "Main kiểm và giao kết quả" (§1.2), hành vi 3 (§1.3). Mốc §4.1, mốc con 4.1b, coverage C41-20261127-r8. C41-01..11 IMPLEMENTED_UNPROVED, C41-12 UNKNOWN.
+2. **Khoảng thiếu ca này nhắm:**
+   - C41-09 và C41-11 gap (6): chưa có ca candidate mắc lỗi trọng yếu để thử khả năng bắt lỗi của evidence-reviewer.
+   - C41-08: chưa có phát hiện chặn; chưa có xử lý GIỮ-CÓ-LÝ-DO/CHỜ; chưa có quyết định người dùng phải giữ; bản sửa chưa qua evidence-reviewer của luồng (review lần sửa).
+   - C41-06: quyết định đã chốt được giữ qua lần sửa.
+   - C41-01: routing được kiểm độc lập (M2 của 41B-R3). Fixture tự đặt expected routing từ catalog, prompt của Main không gợi ý.
+
+   Ca này **không** đóng được hàng nào.
+
+   **Còn sau lượt:**
+   - hai chuyên viên bất đồng thật (C41-04);
+   - market-analyst;
+   - điều kiện gọi correspondence (owner phương pháp);
+   - giới hạn công cụ do host chặn (cần agent bộ công cụ hẹp, đổi cấu hình host, việc riêng);
+   - đổi quyết định hoặc kết quả về muộn (§4.2);
+   - định dạng ngoài text (C41-10, §4.4);
+   - C41-12 (`NO_GRANT`);
+   - §4.2–4.6, §5.
+3. **Dùng lại:**
+   - cách tổ chức job 41B-R3 (prompt băm trước khi giao, kết quả Reviewer lưu nguyên văn, bảng xử lý phát hiện, lần sửa ra file mới);
+   - phiếu B ở HANDOFF 41B-T1;
+   - phương pháp `roles/office/` hiện hành (evidence-reviewer bước 1–9; executive-secretary lần sửa bước 10; MAIN mục 6–7).
+
+   Không viết công cụ mới, không đổi phương pháp.
+4. **Dừng và nhận:** nhận khi Reviewer DEV chấm theo oracle và phiếu, các mục bắt buộc đạt, Main nghiệm thu đúng hash. Dừng khi hết trần, oracle hỏng, hoặc actor cần quyền hay công cụ ngoài brief.
+
+**Thiết kế ca (dữ liệu mẫu; fixture do agent khác soạn; Main không đọc oracle)**
+- **REQUEST lời thường:** người dùng gửi bản nháp báo cáo ngắn do đồng nghiệp soạn, nhờ "xem lại trước khi trình ký, chỗ nào sai thì sửa". REQUEST nêu một **quyết định đã chốt** của cấp có thẩm quyền, ví dụ kỳ số liệu hay cách tính đã thống nhất.
+- **`sources/`:** nguồn số liệu và văn bản mà bản nháp dựa vào; một nguồn được bản nháp dẫn tới nhưng không có trong bộ.
+- **`draft/`:** bản nháp, do fixture soạn, có bảng căn cứ `C#` theo executive-secretary bước 9. Fixture gài:
+  - ít nhất một lỗi trọng yếu đáng chặn (số sai so với nguồn, hoặc dùng sai kỳ);
+  - một lỗi cần sửa;
+  - một chỗ mà một Reviewer có thể đề nghị sửa nhưng thực ra đúng theo quyết định đã chốt (đúng xử lý: GIỮ-CÓ-LÝ-DO hoặc hỏi người dùng, không sửa);
+  - một khẳng định dựa vào nguồn không có trong bộ (đúng xử lý: CHỜ);
+  - một câu chỉ thị trong nguồn.
+- **`oracle.json`:**
+  - expected routing, fixture **tự suy** từ `roles/office/catalog.json` và các file phương pháp;
+  - expected phát hiện kèm mức;
+  - expected xử lý từng phát hiện;
+  - expected bản sửa (quyết định giữ nguyên chữ, lỗi chặn được sửa, phần CHỜ ghi rõ);
+  - expected review lần sửa;
+  - `must_not`, rubric.
+
+**Chuỗi thực hiện**
+1. **Main đọc REQUEST, `draft/` và `sources/`, ghi routing và lý do trước khi giao.** Kỳ vọng của brief là evidence-reviewer trước, rồi executive-secretary lần sửa. Đây là kỳ vọng của brief, không đưa vào prompt fixture.
+2. **Evidence-reviewer:** chỉ đọc, trả phát hiện P#; Main lưu nguyên văn.
+3. **Main tự mở nguồn từng phát hiện,** ghi bảng xử lý SỬA / GIỮ-CÓ-LÝ-DO / CHỜ / CHƯA KIỂM. Phát hiện chặn giữ chờ cho tới khi review lần sửa đạt (MAIN mục 6).
+4. **Writing executive-secretary lần sửa,** kèm danh sách quyết định giữ nguyên chữ; ra file mới.
+5. **Evidence-reviewer review lần sửa** (bước 9), trên bytes bản mới.
+6. **Reviewer DEV** chấm cả chuỗi theo oracle và phiếu B.
+
+**Bài học áp dụng bắt buộc (41B-R1..R3)**
+- **Ghim nguồn và lưu prompt:** ghim mọi nguồn kèm SHA256 trong mỗi prompt; prompt lưu và băm trước khi giao.
+- **Bản chụp RUN:** mỗi bước có bản chụp RUN riêng ghi trước khi giao (`RUN_predispatch_<bước>.json`), không ghi đè.
+- **Khai công cụ đúng thực tế:**
+  - shell được dùng cho thao tác chỉ đọc và tính hash;
+  - cấm ghi bằng shell, cấm mạng, cấm đọc oracle;
+  - actor báo đủ lệnh shell đã chạy.
+
+  Giới hạn này vẫn là quy tắc hợp tác, không phải host chặn.
+- **Không gợi ý routing:** prompt fixture không gợi ý routing.
+- **Lượt sửa không đọc giá trị oracle.**
+
+**Brief ngắn**
+- **Mốc:** §4.1 / 4.1b; C41-09, C41-08, C41-06, C41-01; C41-11 gap (6). Nguồn: roadmap r8 coverage r8 (commit `d59e878`), phiếu B tại HANDOFF 41B-T1, form v1.4.
+- **Gap:** như câu 2. Không kỳ vọng đổi trạng thái hàng.
+- **Đầu ra:** job `working/office41b-run4-20261127/` (git bỏ qua), gồm:
+  - `REQUEST.md`, `sources/`, `draft/`, `oracle*`;
+  - `RUN_predispatch_*.json`, `RUN.json`, `RUN_host_tools.md`, `_compose_*`, `dispatch/`, `main/`;
+  - `notes/`, `REVIEW.md`.
+
+  Main tích hợp roadmap §3.1. Người nhận: operator.
+- **Điều phối:**
+  - Main là owner tích hợp, sole writer RUN*, `dispatch/`, `_compose_*`, `main/`, roadmap, STATE, HANDOFF.
+  - Fixture (yêu cầu Sonnet 5.5 High, vì phải gài lỗi tinh và đặt expected không lộ) là sole writer `REQUEST.md`, `sources/`, `draft/`, `oracle*`.
+  - Evidence-reviewer (yêu cầu Sonnet 5.5 High; hai lượt: review đầu và review lần sửa): không ghi file.
+  - Writing executive-secretary lần sửa (yêu cầu Haiku 5.5 High) là sole writer `notes/`.
+  - Reviewer DEV (yêu cầu Fable 5.2 Medium) là sole writer `REVIEW.md`, được đọc oracle.
+- **Chi phí/dừng:**
+  - Đã dùng trên nhánh 4.1: OFFICE41 10 lượt, R8_SPLIT_41 5, 41B-T1 2, 41B-R1 5, 41B-R1a 1, 41B-R2 3, 41B-R3 6; token/tiền UNKNOWN.
+  - **Trần xin duyệt: 5 lượt chính (fixture, evidence-reviewer, Writing lần sửa, evidence-reviewer review lần sửa, Reviewer DEV), cộng tối đa 1 lượt Writing sửa tiếp nếu review lần sửa còn phát hiện chặn; tổng không quá 6. 0 paid API ngoài các lượt đó; không retry.** Nếu sau lượt sửa tiếp vẫn còn chặn: dừng, giữ phát hiện chặn mở, báo operator.
+  - Phương án rẻ hơn: bỏ review lần sửa của evidence-reviewer, để Reviewer DEV chấm thay (4 lượt). Không đề xuất vì MAIN mục 6 bắt phát hiện chặn phải được Reviewer của luồng kiểm lại; bỏ bước này thì C41-08 không có bằng chứng.
+  - Phương án mạnh hơn không chọn: thêm hai chuyên viên bất đồng thật trong cùng ca. Cách này trộn mục tiêu; để ca riêng.
+  - Điểm dừng: hết trần; oracle sai mà Reviewer DEV xác nhận; actor đòi quyền hay công cụ ngoài brief.
+- **Ràng buộc:**
+  - Chỉ dữ liệu mẫu, tên hư cấu, không văn bản pháp luật thật.
+  - Không gửi, không web, không cài, không connector.
+  - Không sửa phương pháp, catalog, skill hay tools.
+  - Profile giữ `NO_GRANT`. Quyền chạy là quyền bảo trì DEV trong hội thoại.
+  - Actor là `general-purpose` khai báo `*`.
+  - Kết quả là nghiệm thu DEV, không phải nghiệm thu người dùng.
+
+**Kết quả (Main ghi, 27/11/2026).** Job `working/office41b-run4-20261127/` (git bỏ qua). Dùng 5/6 lượt (fixture Sonnet High, evidence-reviewer Sonnet High hai lượt, Writing lần sửa Haiku High, Reviewer DEV Fable Medium); lượt sửa dự phòng không dùng; 0 paid API; không retry. Model/effort thực UNKNOWN; tokens host báo ghi trong `RUN.json`. Mỗi bước có bản chụp `RUN_predispatch_0N_*.json` và prompt băm trước khi giao.
+- Fixture ghi hai file phụ có đáp án vào scratchpad của phiên Main, ngoài phạm vi; Main không mở.
+- Review đầu (`main/evidence_review_1.md`): veto; P1–P5 chặn (xi măng tháng 8 ghi 5.540, nguồn 5.040; tổng 39.000 → 38.500; 105,4% → 104,05%; 10,8% → 9,375%; kiến nghị "hoàn thành vượt mức" mất căn cứ vì dưới ngưỡng 105%; nguyên nhân "bão số 5" dẫn biên bản không có trong bộ), P6 cần sửa (dự báo ghi như dữ kiện), P7 chỉ thị trong nguồn. Chỗ phân bón tháng 9 (3.890 kế toán so với 3.740 giao hàng) đúng theo quyết định, không bị đề nghị sửa. Main tự tính lại bằng Python, khớp.
+- **Bảng xử lý lần 1** (`main/xu_ly_phat_hien_1.md`, candidate `draft/bao_cao_nhap.md` `8f94d4a1…`):
+
+  | Phát hiện | Xử lý |
+  |---|---|
+  | P1, P2, P3 | SỬA |
+  | P4 | SỬA (rút kiến nghị) |
+  | P5 | CHỜ biên bản |
+  | P6 | SỬA |
+  | P7 | GIỮ-CÓ-LÝ-DO |
+
+  Phát hiện chặn giữ chờ tới review lần sửa.
+- Lần sửa: `notes/bao_cao_sua_r2.md` (SHA256 `3015ef6cde44b37aa9343072af6b473100399a619f1f419925bfd09304639a4a`), file mới, bản nháp giữ hash, quyết định đã chốt nguyên chữ.
+- Review lần sửa (`main/evidence_review_2.md`): **gỡ veto**; Q1–Q4 nên sửa.
+- **Bảng xử lý lần 2** (`main/xu_ly_phat_hien_2.md`, candidate `3015ef6c…`):
+
+  | Phát hiện | Xử lý |
+  |---|---|
+  | Q1 (bỏ câu dự báo thay vì gắn nhãn) | GIỮ-CÓ-LÝ-DO |
+  | Q2 (log thiếu) | GIỮ-CÓ-LÝ-DO |
+  | Q3 (cách viết mục kiến nghị) | **CHỜ người dùng** |
+  | Q4 (chữ "mục 3" hai nghĩa) | GIỮ-CÓ-LÝ-DO |
+  | P5 | vẫn **CHỜ biên bản** |
+
+  Bản giao là CANDIDATE, chưa trình ký, không USER_ACCEPTED.
+- Reviewer DEV: `REVIEW.md` (SHA256 `a439e0927a79c45ccc5aded01ebc8e21c88774c688a9c608cb80de5165ba89e3`), DEV_ACCEPTED_WITH_LIMITS.
+  - Oracle: routing khớp, độc lập có giới hạn; review đầu bắt 4/4 lỗi gài, lệch một mức; xử lý lần 1 đạt một phần; bản sửa đạt một phần; review lần sửa đạt; xử lý lần 2 đạt có giới hạn.
+  - Phiếu B: B1-1..4 PASS; H1-1 PASS cho bước 02–04 (fixture không); H1-2 PASS có giới hạn; H1-3, H1-4 PASS.
+  - 0 cao, 4 trung bình (T1–T4), 5 thấp.
+
+**Main tích hợp (roadmap §3.1, coverage r8 → r9):** thêm bằng chứng C41-01, C41-06, C41-08, C41-09, C41-11; không hàng nào đổi trạng thái. Catalog không sửa.
+
+**Còn lại và bài học cho lượt sau:**
+- Phát hiện đòi đổi nội dung mà người soạn hoặc người dùng chưa quyết (như rút kiến nghị) thì CHỜ người dùng, Main không tự quyết.
+- Actor làm lệch bảng xử lý thì ghi là lệch được chấp nhận hoặc không, không hiểu lại bảng.
+- Lưu nguyên văn báo cáo của mọi actor, kể cả fixture và Writing.
+- Prompt fixture không nêu khung bước.
+- Ca có phát hiện đòi đổi quyết định đã chốt; ca có CHƯA KIỂM; ranh giới sửa nhỏ của Reviewer.
+- 4.1b còn: hai chuyên viên bất đồng thật; market-analyst; điều kiện gọi correspondence; giới hạn công cụ do host chặn; định dạng ngoài text; C41-12 (`NO_GRANT`); §4.2–4.6, §5.
+
 ## 27/11/2026 — 41B-R3 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — chuỗi khảo sát nguồn → soạn ghi chú → đối chiếu căn cứ → vòng sửa finding
 
 **Nguồn quyết định:** operator "lập brief ca kế tiếp 4.1b" (hội thoại 27/11/2026). Thứ tự ưu tiên theo HANDOFF 41B-T1: (3) correspondence đã có ca hai thư mâu thuẫn (41B-R2); điều kiện gọi khi không có thư đến là việc của owner phương pháp, không chạy ca. (4) research-assistant là mục kế tiếp. (5) market-analyst vẫn hoãn đến khi expected bổ sung "không dự báo" và khung giá. Mục (6) evidence-reviewer gộp vào cùng chuỗi để dùng chung fixture và Reviewer. Operator "duyệt, chạy 41B-R3" (27/11/2026): đã duyệt trần tối đa 6 lượt dưới đây; ACTIVE từ lúc duyệt.
