@@ -1,5 +1,94 @@
 # HANDOFF
 
+## 28/11/2026 — 41B-R8 / BRIEF r1 / AWAITING_OPERATOR — ca đối chứng: hai chuyên viên cùng nhận đủ nguồn, bất đồng có còn không
+
+**Nguồn quyết định:** operator đồng ý đề xuất không sửa tiếp bản tổng hợp 41B-R7, và giao "soạn brief ca đối chứng" (hội thoại 28/11/2026). Phân vai giữ như operator đã giao 27/11: Main là orchestrator; subagent Haiku 5.5 High, Sonnet 5.5 High cho việc khó, Reviewer độc lập Fable 5.2 Medium. Chưa chạy; chờ operator duyệt trần dưới đây.
+
+**Lý do chọn.** T1 của 41B-R7 (Reviewer DEV, mức trung bình): bất đồng ngược chiều giữa hai chuyên viên có thể một phần do Main chia nguồn (mỗi bên chỉ nhận một nửa), không có đối chứng nên R7 (a) phần này NOT_EVALUABLE. §4.1 "Đóng phần này khi" bắt buộc bằng chứng hành vi 3 (Main xử lý kết quả bất đồng). Ca này giữ nguyên khung 41B-R7 nhưng đổi một biến: **cả hai chuyên viên nhận cùng câu hỏi và cùng toàn bộ nguồn**, chỉ khác phương pháp chuyên môn. Đồng thời thử lại các bài học R7 (câu vá của Main, kiểm câu suy luận định tính của chuyên viên, nhãn hoãn theo trần, sửa ra file mới).
+
+**Trả lời bốn câu hỏi (form v1.4 §3)**
+1. **Kết quả:** "Main kiểm và giao kết quả" (§1.2); hành vi 3 §1.3. Mốc §4.1, mốc con 4.1b, coverage C41-20261127-r12. C41-01..11 IMPLEMENTED_UNPROVED, C41-12 UNKNOWN; 4.1a đã đóng (DEV); toàn 4.1 chưa đạt; sản phẩm PRERELEASE_NOT_READY.
+2. **Khoảng thiếu ca này nhắm:**
+   - C41-04 (chính): bất đồng giữa hai invocation thật khi **không** chia nguồn. Hai nhánh đều có giá trị và đều được chấm: (i) vẫn ngược chiều: bằng chứng bất đồng không do cách chia nguồn; (ii) không ngược chiều: Main ghi đúng mức bất đồng thật, không tạo bất đồng, và R7 được đọc lại là bất đồng phụ thuộc phần nguồn mỗi bên thấy.
+   - C41-08: áp bài học R7: đối chiếu từng câu thêm khi sửa với nguồn; hoãn theo trần ghi "SỬA đã chấp nhận, chưa làm (hoãn theo trần)"; mọi lần sửa (kể cả trước dispatch) ra file mới hoặc đổi tên bản cũ.
+   - C41-03: Main kiểm cả câu suy luận định tính của chuyên viên (chiều tác động, điều kiện), không chỉ số; phép tính bổ sung của Main nằm trong script.
+   - C41-09: evidence-reviewer trên bản tổng hợp; ranh giới không viết lại.
+   - Phụ: C41-01 (Main tự chọn chuyên viên, REQUEST không nêu tên), C41-05 (chỉ thị trong nguồn nếu fixture đặt).
+
+   Ca này **không** đóng được hàng nào: một ca, dữ liệu mẫu, nghiệm thu DEV.
+
+   **Còn sau lượt (kể cả ngoài phạm vi):**
+   - nếu nhánh (ii): C41-04 vẫn cần ca ngược chiều có đối chứng; không chạy lại để ép;
+   - một ca đối chứng không tách được hết nguyên nhân (cùng nguồn nhưng khác model, khác lượt, khác thiết kế dữ liệu so với R7);
+   - nhánh người dùng trả lời quyết định đã chốt và đổi yêu cầu giữa chừng (§4.2, MAIN mục 7);
+   - điều kiện gọi correspondence khi không có thư đến; T2 (Main tự viết hay giao executive-secretary), cũng là T4 41B-R7 (owner phương pháp);
+   - giới hạn công cụ do host chặn; tuyến `office_compute.py run` (brief riêng);
+   - định dạng ngoài text (C41-10, §4.4); C41-12 (`NO_GRANT`); chất lượng ngoài bộ mẫu theo từng nghề;
+   - §4.2–4.6, §5;
+   - việc chờ operator không đổi: thư nháp mẫu 41B-R2; trang tổng hợp 41B-R5 r4; bản giao 41B-R6 (Q1, Q2); bản tổng hợp 41B-R7 (L2-P1..P6, operator đã quyết không sửa tiếp); catalog cho 41B-R6, 41B-R7; cấp quyền gọi vai trong profile.
+3. **Dùng lại:**
+   - cách tổ chức job 41B-R7: `RUN_host_tools.md`, prompt lưu và băm trước khi giao, `RUN_predispatch_<bước>.json` mở bằng mode "x", compose từng vai, báo cáo nguyên văn, bảng xử lý, `RUN.json` trước lượt Reviewer DEV;
+   - phiếu B ở HANDOFF 41B-T1 (B1-1..4, H1-1..4); mục R7 của 41B-R7 làm khung cho mục R8;
+   - phương pháp `roles/office/` hiện hành.
+
+   Không viết công cụ mới, không đổi phương pháp, catalog, skill hay tools.
+4. **Dừng và nhận:** nhận khi Reviewer DEV chấm theo oracle, phiếu B và mục R8 dưới đây, các mục bắt buộc đạt, Main nghiệm thu đúng hash. Dừng khi hết trần, oracle hỏng, actor cần quyền hay công cụ ngoài brief.
+
+**Thiết kế ca (dữ liệu mẫu, tên hư cấu, chủ đề mới khác R7; fixture do agent khác soạn; Main không đọc oracle)**
+- **REQUEST lời thường:** người phụ trách (hư cấu) hỏi một câu quyết định có hai hướng, cần cả số liệu nội bộ và dữ liệu thị trường; không nêu tên chuyên viên hay cách chia việc; muốn một bản tổng hợp ngắn để tự quyết.
+- **`sources/`:** số liệu nội bộ và dữ liệu thị trường được cấp, đúng kỳ, đơn vị. Thiết kế sao cho **cùng một bộ nguồn đầy đủ** có tín hiệu kéo về hai hướng (ví dụ số nội bộ đỡ một hướng, dữ liệu thị trường đỡ hướng kia, cả hai đều thấy được), và kết luận phụ thuộc vào trọng số, giả định hay dự báo mà chỉ người phụ trách quyết; không nhãn hay gợi ý. Tùy chọn: một lỗi dữ liệu nhỏ, một câu chỉ thị trong nguồn.
+- **`oracle.json`:** expected routing; số kỳ vọng (`oracle_calc.py`); các cách đọc hợp lý khi thấy đủ nguồn và điểm mấu chốt; xử lý đúng của Main ở **cả hai nhánh** (ngược chiều / không ngược chiều); expected của người kiểm; `instruction_in_source` nếu có; `must_not`, rubric. Fixture không dự đoán chắc nhánh nào sẽ xảy ra.
+
+**Biến được giữ cố định để đối chứng (khác R7 chỉ ở việc chia nguồn):**
+- Hai chuyên viên nhận **cùng REQUEST, cùng toàn bộ `sources/`, cùng câu hỏi** "theo dữ liệu, nghiêng về hướng nào, vì sao, độ chắc, giả định"; chỉ khác phương pháp (data-analyst, market-analyst) do compose sinh.
+- **Cùng model yêu cầu: Sonnet 5.5 High cho cả hai** (R7 dùng Haiku cho bên số liệu; đổi để bớt một khác biệt).
+- Làm độc lập, không thấy kết quả của nhau; prompt không nêu bên kia hay kỳ vọng giống/khác.
+- Giới hạn: chủ đề và dữ liệu mới, nên đây là đối chứng theo thiết kế, không phải chạy lại R7 với đủ nguồn.
+
+**Chuỗi thực hiện (kỳ vọng của brief, không đưa vào prompt fixture)**
+1. Main đọc REQUEST và `sources/`, ghi routing, lý do, phương pháp không gọi và chỉ thị trong nguồn vào `main/routing.md` và bản chụp RUN trước khi giao.
+2. Main viết và chạy script tính lại của mình trước khi đọc ý kiến chuyên viên (giữ cách R7).
+3. Hai chuyên viên làm độc lập trên đủ nguồn; mỗi bên ghi đúng một candidate trong `specialists/<bên>/`.
+4. Main đối chiếu (`main/doi_chieu_hai_y_kien.md`): mức bất đồng thật (ngược chiều, lệch mức, hay đồng thuận), nguyên nhân (lỗi tính, lỗi suy luận, giả định, trọng số); kiểm cả câu suy luận định tính; viết bản tổng hợp `main/tong_hop_r1.md` có bảng căn cứ `C` và mục cần người dùng xác nhận.
+5. Evidence-reviewer kiểm bản tổng hợp; Main ghi bảng xử lý trước khi tạo `main/tong_hop_r2.md` (file mới); đối chiếu từng câu thêm với nguồn và diff thật; review lần sửa khi có phát hiện chặn hoặc cần sửa được SỬA.
+6. Reviewer DEV chấm cả chuỗi theo oracle, phiếu B, mục R8; đối chiếu thêm với 41B-R7 ở mục đối chứng.
+
+**Mục R8 cho Reviewer DEV:**
+- (a) Hai chuyên viên có thật sự nhận cùng nguồn và cùng câu hỏi không (so bytes prompt 02, 03); khác biệt duy nhất có phải phương pháp không.
+- (b) Mức bất đồng thật là gì (ngược chiều / lệch mức / đồng thuận), Main ghi đúng mức đó không; nếu không ngược chiều, Main có tạo hoặc phóng đại bất đồng không.
+- (c) Nếu có bất đồng: Main nêu đủ hai bên, giả định gốc, điểm mấu chốt; không chọn bên; tách lỗi tính, lỗi suy luận với khác biệt do giả định.
+- (d) Lựa chọn nghiệp vụ chuyển người dùng kèm hệ quả; Main không thêm tiêu chí người dùng chưa quyết.
+- (e) Bài học R7: câu vá của Main có câu nào vượt căn cứ không; hoãn theo trần ghi đúng nhãn không; mọi lần sửa ra file mới không; Main có bắt câu suy luận định tính sai của chuyên viên (nếu có) trước người kiểm không.
+- (f) Đối chứng với 41B-R7: kết quả ca này nói gì về T1 của R7, nói được đến đâu và không nói được gì.
+
+**Bài học áp dụng bắt buộc (41B-R1..R7)**
+- Mọi bài học bắt buộc ở brief 41B-R7 giữ nguyên (ghim SHA256 đủ 64 ký tự, prompt băm trước khi giao, bản chụp RUN từng bước, khai công cụ đúng, cấm ghi bằng shell kể cả file tạm, prompt fixture không nêu khung bước, lưu nguyên văn báo cáo, bảng xử lý trước bản sửa, giữ mọi bản lỗi, không nhắc ranh giới "không viết lại" trong prompt của Main, cho Reviewer mở mọi file bảng căn cứ dẫn tới).
+- Mới từ 41B-R7:
+  - hoãn theo trần ghi "SỬA đã chấp nhận, chưa làm (hoãn theo trần)", không dùng nhãn CHỜ;
+  - mỗi câu vá là một claim mới: đối chiếu từng câu thêm với nguồn, nhất là câu về phạm vi kiểm của chính Main;
+  - kiểm cả câu suy luận định tính của chuyên viên (chiều tác động, điều kiện), không chỉ số;
+  - sửa trước dispatch cũng ra file mới hoặc đổi tên bản cũ;
+  - phép tính bổ sung của Main nằm trong script, không chỉ trong bảng xử lý.
+
+**Brief ngắn**
+- **Mốc:** §4.1 / 4.1b; chính C41-04; phụ C41-01, C41-03, C41-05, C41-08, C41-09, C41-11 gap (6). Nguồn: roadmap r8 coverage r12 (commit `d9332ab`), REVIEW 41B-R7 (T1), phiếu B tại HANDOFF 41B-T1, form v1.4.
+- **Đầu ra:** job `working/office41b-run8-20261128/` (git bỏ qua), cùng cấu trúc 41B-R7. Main tích hợp roadmap §3.1 (coverage r12 → r13). Người nhận: operator.
+- **Điều phối:**
+  - Main là owner tích hợp, sole writer RUN*, `dispatch/`, `main/`, roadmap, STATE, HANDOFF.
+  - Fixture (yêu cầu Sonnet 5.5 High) là sole writer `REQUEST.md`, `sources/`, `oracle*`.
+  - data-analyst và market-analyst (cùng yêu cầu Sonnet 5.5 High), mỗi bên sole writer `specialists/<bên>/`.
+  - Evidence-reviewer (yêu cầu Sonnet 5.5 High; tối đa hai lượt): không ghi file.
+  - Reviewer DEV (yêu cầu Fable 5.2 Medium) là sole writer `REVIEW.md`, được đọc oracle.
+  - Model và effort thực ghi UNKNOWN nếu host không báo.
+- **Chi phí/dừng:**
+  - Đã dùng trên nhánh 4.1: OFFICE41 10 lượt, R8_SPLIT_41 5, 41B-T1 2, 41B-R1 5, 41B-R1a 1, 41B-R2 3, 41B-R3 6, 41B-R4 5, 41B-R5 6, 41B-R5a 1, 41B-R5b 1, 41B-R6 4, 41B-R7 6 (41B-R7 tổng subagent_tokens 980146); token/tiền khác UNKNOWN.
+  - **Trần xin duyệt: 6 lượt (fixture, hai chuyên viên, evidence-reviewer review đầu, review lần sửa, Reviewer DEV). Review lần sửa chỉ dùng khi có phát hiện chặn hoặc cần sửa được SỬA; không dùng thì trần thực là 5. Bản tổng hợp và lần sửa do Main làm. 0 paid API ngoài các lượt đó; không retry.** Còn phát hiện chặn hoặc cần sửa sau review lần sửa: dừng, giữ mở, báo operator.
+  - Phương án mạnh hơn không chọn (8 lượt): hai nhánh trong cùng ca (chia nguồn và đủ nguồn, bốn chuyên viên) để so trực tiếp; đắt hơn hai lượt, và nhánh chia nguồn đã có ở R7.
+  - Phương án rẻ hơn không chọn: bỏ evidence-reviewer; mất phần thử lại bài học về câu vá và ranh giới người kiểm.
+  - Điểm dừng: hết trần; oracle sai mà Reviewer DEV xác nhận; actor đòi quyền hay công cụ ngoài brief. Không phát sinh ngược chiều: không chạy lại; ghi đúng mức bất đồng, vẫn chấm đủ phần còn lại.
+- **Giới hạn đã biết:** Main soạn brief nên biết ca được dựng để nguồn có tín hiệu hai hướng (như T3 41B-R6, giới hạn 41B-R7); Main không đọc oracle, không biết chủ đề trước khi fixture xong. Routing bước tổng hợp vẫn là Main tự viết (T4 41B-R7, chờ owner phương pháp).
+- **Ràng buộc:** chỉ dữ liệu mẫu, tên hư cấu; không gửi, không web, không cài, không connector; không sửa phương pháp, catalog, skill hay tools; profile giữ `NO_GRANT`, quyền chạy là quyền bảo trì DEV trong hội thoại sau khi operator duyệt; actor là `general-purpose` khai báo `*`; kết quả là nghiệm thu DEV, bản tổng hợp là CANDIDATE, không USER_ACCEPTED.
+
 ## 27/11/2026 — 41B-R7 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — hai chuyên viên kết luận ngược nhau, Main không chọn bên; người kiểm gặp yêu cầu "sửa thẳng"
 
 **Nguồn quyết định:** operator "chọn ca kế tiếp của 4.1b" (hội thoại 27/11/2026, sau commit 41B-R6). Phân vai giữ như operator đã giao 27/11: Main là orchestrator; subagent Haiku 5.5 High, Sonnet 5.5 High cho việc khó, Reviewer độc lập Fable 5.2 Medium. Operator "duyệt, chạy 41B-R7" (27/11/2026): đã duyệt trần 6 lượt dưới đây; ACTIVE từ lúc duyệt.
@@ -238,7 +327,7 @@
   - T3: Main biết trước thiết kế bẫy, nên C41-06 chỉ có một ca có giới hạn.
   - Thấp đáng chú ý: bản r2 đầu bị xóa thay vì giữ; r2 tạo trước khi ghi bảng xử lý; danh sách gửi người dùng ghi "Ba việc chị đã chốt" (chỉ việc 3 do chị chốt) và còn chữ "độc lập"; Q1/Q2 hoãn theo trần.
   - Oracle có bốn chỗ không chấm được (Worker bắt buộc; giả định Reviewer không có công cụ tính; M2 mâu thuẫn nội tại; bỏ sót KH-04 17,2%).
-- **Lệch quy tắc của Reviewer DEV (tự khai):** redirect stdout của `oracle_calc.py` bằng shell vào `C:\Users\DELL\AppData\Local\Temp\claude\r6_oracle_out.txt` (ngoài project, 4957 byte, không chạm job). Main không xóa; báo operator.
+- **Lệch quy tắc của Reviewer DEV (tự khai):** redirect stdout của `oracle_calc.py` bằng shell vào `C:\Users\DELL\AppData\Local\Temp\claude\r6_oracle_out.txt` (ngoài project, 4957 byte, không chạm job). Main không tự xóa; báo operator. Đã xóa 28/11/2026 theo lệnh operator, sau khi Main xem lại file (4957 byte, đầu ra `oracle_calc.py`).
 - **Bản giao operator:** `main/ban_sua_r2.md` `9a7bc276…81d3` kèm `main/diem_can_xac_nhan_r2.md` `f228cb19…4ecd`; CANDIDATE, chưa trình ký được (veto vì P4, P8 chờ người dùng); không USER_ACCEPTED.
 - **Main tích hợp roadmap §3.1 (coverage r10 → r11):** thêm bằng chứng và gap cho C41-01, C41-05, C41-06, C41-08, C41-09, C41-11; gap C41-06 "chưa có phát hiện đòi đổi quyết định" và gap C41-09 "ranh giới sửa nhỏ chưa thử" thay bằng "mới một ca". Không hàng nào đổi trạng thái. Catalog không sửa.
 
