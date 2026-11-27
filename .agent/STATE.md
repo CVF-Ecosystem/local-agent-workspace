@@ -6,7 +6,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Current phase
 
-27/11/2026: roadmap lên bản r8, tách mốc 4.1 thành hai phần. 4.1a là luồng ba ca text thử nghiệm (báo cáo, số liệu, nháp thư trên dữ liệu mẫu): 10/12 hàng đã kiểm trong đúng phạm vi đó; hai hàng "chọn chuyên môn" và "Main biết năng lực của phiên" hạ về chưa chứng minh theo quyết định operator, nên 4.1a chưa đóng. Đây là nghiệm thu nội bộ của đội phát triển, chưa phải bản dùng được cho người dùng. 4.1b là phần mở rộng còn lại. Toàn mốc 4.1 vẫn chưa đạt; sản phẩm vẫn ở trạng thái chưa sẵn sàng phát hành (PRERELEASE_NOT_READY). Bản r8 và việc tiếp nhận form CVF v1.4 đã qua hai lượt review độc lập (có sửa nhỏ) và đã commit trên nhánh docs/law-r8-split-41, chưa push.
+27/11/2026: roadmap lên bản r8, tách mốc 4.1 thành hai phần. 4.1a là luồng ba ca text thử nghiệm (báo cáo, số liệu, nháp thư trên dữ liệu mẫu): 10/12 hàng đã kiểm trong đúng phạm vi đó; hai hàng "chọn chuyên môn" và "Main biết năng lực của phiên" hạ về chưa chứng minh theo quyết định operator, nên 4.1a chưa đóng. Đây là nghiệm thu nội bộ của đội phát triển, chưa phải bản dùng được cho người dùng. 4.1b là phần mở rộng còn lại. Toàn mốc 4.1 vẫn chưa đạt; sản phẩm vẫn ở trạng thái chưa sẵn sàng phát hành (PRERELEASE_NOT_READY). Bản r8 và việc tiếp nhận form CVF v1.4 đã qua hai lượt review độc lập (có sửa nhỏ) và đã commit, push lên main (99fc3cd). Lượt đầu 4.1b (41B-T1, chỉ trên giấy) đã xong: có bảng đối chiếu sáu phương pháp với các ca đã có; chấm độc lập hai hàng 4.1a còn mở cho kết quả chưa đạt (thiếu lý do chọn ghi trước, thư không có thư đến, chưa khai công cụ thực của actor), nên vẫn giữ "chưa chứng minh".
 
 ## Completed
 
@@ -50,4 +50,4 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Next milestone
 
-Lập brief cho lượt đầu 4.1b, bắt đầu bằng đối chiếu trên giấy giữa các nghề đang công bố và ca đã có để chọn đúng phần thiếu (C41-01, C41-11), kèm cách chấm độc lập hai hàng 4.1a còn mở. Không mở lượt chạy mới trước khi có brief này trong HANDOFF.
+Lập brief lượt chạy đầu 4.1b: một ca gộp ưu tiên (1) data-analyst gặp thiếu công cụ thật, Main khai công cụ thực của actor trước khi giao, và (2) yêu cầu lời thường, Main ghi lý do chọn trước khi giao, kèm một việc nhỏ Main tự làm. Lượt chạy cần operator duyệt trần và chi phí. Thứ tự ưu tiên đầy đủ ở HANDOFF 41B-T1.
