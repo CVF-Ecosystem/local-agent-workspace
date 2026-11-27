@@ -1,5 +1,23 @@
 # HANDOFF
 
+## 27/11/2026 — 41B-R5a / BRIEF r1 / ACTIVE — sửa trang tổng hợp r3 và review lần sửa
+
+**Nguồn quyết định:** operator "sửa r3" (27/11/2026), trả lời câu hỏi của Main về việc mở thêm một lượt sửa r3 và một lượt review lại.
+- **Mốc:** §4.1 / 4.1b, cùng ca 41B-R5. Tranche này đóng: trang tổng hợp đạt mức đủ để giao người dùng (DEV), tức sửa Q1–Q5 của `main/evidence_review_2.md` và T1, T3, T4 của `REVIEW.md` theo chỉ dẫn hành vi ở mục 10. Không đóng hàng roadmap nào.
+- **Còn sau lượt:** như phần "Còn lại" của 41B-R5. C41-04 vẫn thiếu ca hai chuyên viên kết luận ngược nhau.
+- **Chuỗi:**
+  1. Main tự sửa ra `main/tong_hop_r3.md` (file mới; r1, r2 giữ bytes); bảng xử lý và danh sách thay đổi ở `main/xu_ly_phat_hien_3.md`, không để trong trang. Main không đọc oracle.
+  2. Evidence-reviewer (Sonnet High yêu cầu) review lần sửa theo bước 9, được mở mọi file mà bảng căn cứ dẫn tới.
+  3. Main xử lý phát hiện và tích hợp. Không gọi lại Reviewer DEV.
+- **Trần:** 1 lượt subagent (review lần sửa); 0 paid API ngoài lượt đó; không retry. Còn phát hiện chặn hoặc cần sửa sau lượt này: dừng, giữ mở, báo operator.
+- **Owner:** Main là owner tích hợp và sole writer `main/`, RUN*, `dispatch/`, roadmap, STATE, HANDOFF. Reviewer không ghi file.
+
+**Tiến độ (Main ghi để phòng phiên dừng đột ngột, 27/11/2026):**
+- Xong: `main/tong_hop_r3.md` SHA256 `41a498ca5e233632c844a383f58080fcbe0a1ccdfd4a2291bc342172f5948cc6`; `main/xu_ly_phat_hien_3.md` (bảng xử lý Q1–Q5, T1, T3, T4 và danh sách thay đổi đầy đủ); `main/kiem_tinh_main_r3.py` (exit 0).
+- Đã giao (lượt 1/1): evidence-reviewer review lần sửa r3; prompt `dispatch/07_re_review_r3_prompt.md` `9e21fa23…ad38`; bản chụp `RUN_predispatch_07_er3.json`. Kết quả lưu vào `main/evidence_review_3.md` khi về.
+- Sự cố đã khắc phục: script tạm của Main ghi đè nhầm `dispatch/06_re_review_prompt.md` và `RUN_predispatch_06_er2.json`; đã dựng lại đúng bytes, khớp SHA256 gốc trong `RUN.json` (`20445498…072f`, `a9d18d47…ad55`).
+- **Nếu phiên dừng trước khi có kết quả:** không giao lại lượt review (trần 1 lượt). Kiểm `main/evidence_review_3.md`: chưa có thì báo operator lượt review không có kết quả lưu, r3 ở trạng thái chưa review. Có rồi thì làm tiếp bước 3: bảng xử lý lần 4, cập nhật `RUN.json`, roadmap §3.1 (C41-08 và C41-09), STATE, HANDOFF, đổi tiêu đề sang CLOSED. Commit chỉ khi operator bảo.
+
 ## 27/11/2026 — 41B-R5 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — hai chuyên viên cho ý kiến độc lập (số liệu và thị trường), Main đối chiếu bất đồng và chuyển lựa chọn nghiệp vụ cho người dùng
 
 **Nguồn quyết định:** operator "lập brief ca kế tiếp 4.1b" (hội thoại 27/11/2026); Main là orchestrator, được gọi subagent Haiku 5.5 High, Sonnet 5.5 High cho việc khó, Reviewer độc lập Fable 5.2 Medium. Chọn theo phần "Còn lại" của HANDOFF 41B-R4: hai chuyên viên bất đồng thật đã hai lần được để "ca riêng" (41B-R3, 41B-R4) và là phần duy nhất còn lại của C41A-H3; market-analyst (ưu tiên 5 của 41B-T1) gộp vào vì bất đồng tự nhiên nhất giữa hai phương pháp là khác khung giá và kỳ, đúng điều kiện A8 mà market-analyst đang chờ. Operator "duyệt, chạy 41B-R5" (27/11/2026): đã duyệt trần tối đa 6 lượt dưới đây; ACTIVE từ lúc duyệt.
