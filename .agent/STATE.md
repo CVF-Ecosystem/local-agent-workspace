@@ -6,7 +6,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Current phase
 
-27/11/2026: roadmap lên bản r8, tách mốc 4.1 thành hai phần. 4.1a là luồng ba ca text thử nghiệm (báo cáo, số liệu, nháp thư trên dữ liệu mẫu): 10/12 hàng đã kiểm trong đúng phạm vi đó; hai hàng "chọn chuyên môn" và "Main biết năng lực của phiên" hạ về chưa chứng minh theo quyết định operator, nên 4.1a chưa đóng. Đây là nghiệm thu nội bộ của đội phát triển, chưa phải bản dùng được cho người dùng. 4.1b là phần mở rộng còn lại. Toàn mốc 4.1 vẫn chưa đạt; sản phẩm vẫn ở trạng thái chưa sẵn sàng phát hành (PRERELEASE_NOT_READY). Bản r8 và việc tiếp nhận form CVF v1.4 đã qua hai lượt review độc lập (có sửa nhỏ) và đã commit, push lên main (99fc3cd). Lượt đầu 4.1b (41B-T1, chỉ trên giấy) đã xong: có bảng đối chiếu sáu phương pháp với các ca đã có; chấm độc lập hai hàng 4.1a còn mở cho kết quả chưa đạt (thiếu lý do chọn ghi trước, thư không có thư đến, chưa khai công cụ thực của actor), nên vẫn giữ "chưa chứng minh".
+27/11/2026: roadmap lên bản r8, tách mốc 4.1 thành hai phần. 4.1a là luồng ba ca text thử nghiệm (báo cáo, số liệu, nháp thư trên dữ liệu mẫu): đủ 12/12 hàng đã kiểm trong đúng phạm vi đó, nên 4.1a đã đóng (27/11). Đây là nghiệm thu nội bộ của đội phát triển, chưa phải bản dùng được cho người dùng. 4.1b là phần mở rộng còn lại. Toàn mốc 4.1 vẫn chưa đạt; sản phẩm vẫn ở trạng thái chưa sẵn sàng phát hành (PRERELEASE_NOT_READY). Bản r8 và việc tiếp nhận form CVF v1.4 đã qua hai lượt review độc lập (có sửa nhỏ) và đã commit, push lên main (99fc3cd). Lượt chạy đầu 4.1b (41B-R1, 27/11, dùng đủ 5 lượt đã duyệt) đã xong: một ca mẫu do agent khác soạn, Main khai công cụ thực của actor và lý do chọn trước khi giao, báo đúng phần thiếu phần mềm kế toán, tự sửa tên đơn vị. Reviewer độc lập cho hàng "Main biết năng lực của phiên" lên đã kiểm. Thư nháp lần đầu sai (dùng tổng đã điền ô trống mà không nêu, do Main chỉ dẫn sai); đã sửa một lượt, Main kiểm đạt, chưa review độc lập lại. Một lượt review sau đó (41B-R1a) chấm thư sau sửa đạt và cho hàng "chọn chuyên môn" lên đã kiểm, có giới hạn: brief thư lần đầu chưa ghim đủ nguồn, phần này chuyển sang 4.1b.
 
 ## Completed
 
@@ -27,7 +27,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Open items
 
-- 4.1b: Main tự làm việc nhỏ; báo trước khi thiếu công cụ; ô N/A thật; bất đồng giữa hai chuyên viên thật; chất lượng ngoài bộ mẫu theo từng nghề; vòng sửa sau review; route sản phẩm trên host công bố.
+- 4.1b: brief lần đầu ghim đủ nguồn và lưu trước khi giao; thư khi hai thư mâu thuẫn và điều kiện gọi thư tín; khảo sát nguồn; phân tích thị trường; ô N/A thật; bất đồng giữa hai chuyên viên thật; chất lượng ngoài bộ mẫu theo từng nghề; vòng sửa sau review; route sản phẩm trên host công bố.
 - 4.2: sửa yêu cầu và tiếp phiên đúng việc; nguồn đổi giữa chừng, kết quả về muộn, dừng việc. Phần gọi vai bị chặn vì profile chưa cấp quyền.
 - 4.3: nguồn đúng phạm vi, bảo toàn dữ liệu khi lưu, gián đoạn, khôi phục.
 - 4.4: kiểm Word, Excel, HTML theo host thật. Nếu giao Excel173 thì còn phải tính, lưu, mở lại, in bằng Excel thật.
@@ -50,4 +50,4 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Next milestone
 
-Lập brief lượt chạy đầu 4.1b: một ca gộp ưu tiên (1) data-analyst gặp thiếu công cụ thật, Main khai công cụ thực của actor trước khi giao, và (2) yêu cầu lời thường, Main ghi lý do chọn trước khi giao, kèm một việc nhỏ Main tự làm. Lượt chạy cần operator duyệt trần và chi phí. Thứ tự ưu tiên đầy đủ ở HANDOFF 41B-T1.
+Lập brief ca kế tiếp của 4.1b theo thứ tự ưu tiên ở HANDOFF 41B-T1 (thư tín với hai thư mâu thuẫn, điều kiện gọi), kèm bài học 41B-R1: ghim mọi nguồn trong brief và lưu prompt trước khi giao, giữ bản RUN trước khi giao, không chuyển số phụ thuộc quy tắc làm sạch chưa chốt sang bước thư. Lượt chạy cần operator duyệt trần.
