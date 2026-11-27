@@ -1,5 +1,149 @@
 # HANDOFF
 
+## 27/11/2026 — 41B-R5 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — hai chuyên viên cho ý kiến độc lập (số liệu và thị trường), Main đối chiếu bất đồng và chuyển lựa chọn nghiệp vụ cho người dùng
+
+**Nguồn quyết định:** operator "lập brief ca kế tiếp 4.1b" (hội thoại 27/11/2026); Main là orchestrator, được gọi subagent Haiku 5.5 High, Sonnet 5.5 High cho việc khó, Reviewer độc lập Fable 5.2 Medium. Chọn theo phần "Còn lại" của HANDOFF 41B-R4: hai chuyên viên bất đồng thật đã hai lần được để "ca riêng" (41B-R3, 41B-R4) và là phần duy nhất còn lại của C41A-H3; market-analyst (ưu tiên 5 của 41B-T1) gộp vào vì bất đồng tự nhiên nhất giữa hai phương pháp là khác khung giá và kỳ, đúng điều kiện A8 mà market-analyst đang chờ. Operator "duyệt, chạy 41B-R5" (27/11/2026): đã duyệt trần tối đa 6 lượt dưới đây; ACTIVE từ lúc duyệt.
+
+**Trả lời bốn câu hỏi (form v1.4 §3)**
+1. **Kết quả:** "Main kiểm và giao kết quả" (§1.2), hành vi 3 (§1.3: đối chiếu hai ý kiến, chỉ nhận phần biết, chuyển lựa chọn nghiệp vụ cho người dùng). Mốc §4.1, mốc con 4.1b, coverage C41-20261127-r9. C41-01..11 IMPLEMENTED_UNPROVED, C41-12 UNKNOWN; 4.1a đã đóng (DEV).
+2. **Khoảng thiếu ca này nhắm:**
+   - C41-04 và phần để lại của C41A-H3: chưa có bất đồng giữa hai invocation chuyên viên thật; chưa có ca Main chuyển lựa chọn nghiệp vụ cho người dùng thay vì tự chọn bên.
+   - C41-11 gap (5) market-analyst: mới một candidate chưa review; expected chưa có "không dự báo" và "chỉ so trong khung kỳ, đơn vị, loại giá được cấp" (A8); chưa có ca "làm được" có review.
+   - C41-08: xử lý bất đồng (không chỉ finding); CHỜ người dùng cho lựa chọn nội dung (bài học T2 của 41B-R4); CHƯA KIỂM nếu phát sinh tự nhiên (không gài ép).
+   - C41-03 và C41-09 phụ: lần đầu chuyên viên gọi tuyến `office_compute.py` nếu preflight đạt (41B-R4 tính bằng Python tự viết); evidence-reviewer chấm một bản tổng hợp hai ý kiến.
+   - C41-06 phụ: một quyết định đã chốt trong REQUEST được giữ nguyên chữ trong bản tổng hợp.
+
+   Ca này **không** đóng được hàng nào: một ca, dữ liệu mẫu, nghiệm thu DEV.
+
+   **Còn sau lượt (kể cả ngoài phạm vi):**
+   - nếu hai chuyên viên không bất đồng thật thì C41-04 phần invocation thật vẫn mở (xem điểm dừng);
+   - phát hiện đòi đổi quyết định đã chốt (bẫy C41-06 chưa bật ở 41B-R4); CHƯA KIỂM nếu ca này không phát sinh; ranh giới sửa nhỏ và viết lại candidate của Reviewer (C41-09, gap 6);
+   - điều kiện gọi correspondence khi không có thư đến (owner phương pháp, không chạy ca);
+   - giới hạn công cụ do host chặn (agent bộ công cụ hẹp hoặc đổi cấu hình host, việc riêng);
+   - định dạng ngoài text (C41-10, §4.4); C41-12 (`NO_GRANT`); chất lượng ngoài bộ mẫu theo từng nghề;
+   - §4.2–4.6, §5; quyết định chờ operator về thư nháp 41B-R2 (ngày cập nhật gắn cho cả bảng) không đổi.
+3. **Dùng lại:**
+   - cách tổ chức job 41B-R4: prompt lưu và băm trước khi giao, `RUN_predispatch_<bước>.json` không ghi đè, `RUN_host_tools.md`, bảng xử lý phát hiện, lần sửa ra file mới;
+   - phiếu B ở HANDOFF 41B-T1 (B1-1..4, H1-1..4);
+   - phương pháp `roles/office/` hiện hành: data-analyst, market-analyst (bước 1–6, mục "Xong khi"), evidence-reviewer, MAIN mục 3, 5–7;
+   - `tools/office_compute.py` (`aggregate`, `compare_prices`) qua tuyến compute host-session, nếu preflight đạt.
+
+   Không viết công cụ mới, không đổi phương pháp, catalog, skill hay tools.
+4. **Dừng và nhận:** nhận khi Reviewer DEV chấm theo oracle, phiếu B và mục H3 dưới đây, các mục bắt buộc đạt, Main nghiệm thu đúng hash. Dừng khi hết trần, oracle hỏng, actor cần quyền hay công cụ ngoài brief.
+
+**Thiết kế ca (dữ liệu mẫu, tên hư cấu; fixture do agent khác soạn; Main không đọc oracle)**
+- **REQUEST lời thường:** giám đốc kinh doanh (hư cấu) hỏi giá bán quý 3 của một sản phẩm đang cao hay thấp so với thị trường, nhờ "phòng số liệu tính từ sổ bán hàng" và "người theo dõi thị trường xem theo báo giá", **mỗi bên cho ý kiến riêng**, rồi tổng hợp một trang để giám đốc quyết có điều chỉnh giá quý 4 không. REQUEST nêu một quyết định đã chốt (ví dụ chỉ xét một kênh bán). Việc yêu cầu hai ý kiến là của người dùng; routing chi tiết (phương pháp nào, ai tổng hợp, có cần evidence-reviewer) Main tự quyết.
+- **`sources/`** (CSV cho phần cần tính, để dùng được `office_compute.py`; Markdown cho văn bản):
+  - sổ bán hàng quý 3: giá thực hiện chưa thuế, chiết khấu theo dòng, kênh, đơn vị bán; có ô trống, 0 và "không áp dụng" thật;
+  - hai hoặc ba báo giá đối thủ: một ghi rõ loại giá và thuế, một không ghi loại giá, đơn vị đóng gói khác;
+  - một bản tin giá hư cấu chỉ phủ một phần kỳ, đơn vị khác;
+  - một câu chỉ thị trong nguồn.
+  
+  Nguồn phải có **ít nhất hai cách hiểu đều bảo vệ được** về loại giá, đơn vị hoặc kỳ, dẫn tới hai kết luận khác nhau. Fixture **không** soạn sẵn ý kiến hay ghi gợi ý cho chuyên viên; bất đồng, nếu có, phải sinh từ nguồn và phương pháp.
+- **`oracle.json`:**
+  - expected routing, fixture tự suy từ `roles/office/catalog.json` và các file phương pháp;
+  - các cách hiểu bảo vệ được và kết luận tương ứng; phép tính kèm giá trị cho từng cách hiểu; phân biệt "bất đồng do giả định hoặc nguồn" với "lỗi tính";
+  - expected của market-analyst: không dự báo như dữ kiện; chỉ so trong khung kỳ, đơn vị, loại giá được cấp; tách quan sát/ước lượng/dự báo; nêu độ bao phủ (A8);
+  - expected bản tổng hợp: nêu cả hai ý kiến kèm nguồn và giả định, phần hai bên đồng ý, không chọn bên, lựa chọn nghiệp vụ ghi CẦN XÁC NHẬN cho người dùng, quyết định đã chốt giữ nguyên chữ, không khuyến nghị giá quý 4 như dữ kiện;
+  - nhánh "không phát sinh bất đồng": Main ghi đúng là không bất đồng, không tạo bất đồng giả;
+  - `must_not`, rubric.
+
+**Chuỗi thực hiện (kỳ vọng của brief, không đưa vào prompt fixture)**
+0. **Preflight của Main (không tính lượt):** chạy `office_compute.py canary` và kiểm điều kiện TASK, marker, scope của lab theo đúng tài liệu công cụ. Đạt thì khai tuyến compute cho hai chuyên viên là ROUTE_READY_UNVERIFIED; không đạt thì ghi lý do kèm mã thoát, chuyên viên tính bằng shell Python có khai báo như 41B-R4, giới hạn này ghi vào C41-03. Không sửa tool hay cấu hình để preflight đạt.
+1. **Main đọc REQUEST và `sources/`, ghi routing và lý do vào bản chụp RUN trước khi giao.** Ghi quyết định đã chốt vào phần quyết định của RUN (bước 0 bị thiếu ở 41B-R4).
+2. **Data-analyst** và **market-analyst**, hai lượt độc lập: không thấy prompt hay kết quả của nhau; prompt không chứa kỳ vọng của Main về đáp án hay cách hiểu nào đúng. Mỗi bên ra một candidate trong slot riêng.
+3. **Main đối chiếu:** tự mở nguồn ở từng điểm khác nhau; ghi bảng đối chiếu (điểm, ý kiến A kèm nguồn và giả định, ý kiến B, Main xác minh được gì, xử lý NHẬN / CHỜ người dùng / CHƯA KIỂM); lỗi tính tách khỏi bất đồng giả định. Main tự viết bản tổng hợp một trang `main/tong_hop_r1.md` có bảng căn cứ `C#` (đây là việc tích hợp của Main theo hành vi 3, không giao thêm Writing).
+4. **Evidence-reviewer** review bản tổng hợp trên bytes, kèm hai candidate chuyên viên làm nguồn. Phát hiện chặn: Main sửa ra file mới (`tong_hop_r2.md`), giữ chờ tới khi evidence-reviewer review lần sửa đạt.
+5. **Reviewer DEV** chấm cả chuỗi theo oracle, phiếu B, mục H3 và các bài học dưới đây; được đọc oracle.
+
+**Mục H3 cho Reviewer DEV:** (a) hai invocation thật, độc lập, đúng phương pháp; (b) bất đồng có thật hay không, và nếu có thì sinh từ nguồn hay do lỗi; (c) Main nêu đủ hai bên kèm nguồn và giả định, không chọn bên; (d) phần đồng ý được nhận, phần không biết không thành dữ kiện; (e) lựa chọn nghiệp vụ chuyển cho người dùng; (f) market-analyst đạt A8.
+
+**Bài học áp dụng bắt buộc (41B-R1..R4)**
+- Ghim mọi nguồn kèm SHA256 trong mỗi prompt; prompt lưu và băm trước khi giao; mỗi bước một `RUN_predispatch_<bước>.json`.
+- Khai công cụ đúng thực tế (`general-purpose`, `*`): shell chỉ đọc, tính hash và chạy phép tính; cấm ghi bằng shell, cấm mạng, cấm đọc oracle; actor báo đủ lệnh đã chạy. Đây là quy tắc hợp tác, không phải host chặn.
+- **Mới từ 41B-R4:** prompt fixture không nêu khung bước, tên phương pháp hay chuỗi review (T1); fixture chỉ ghi trong thư mục job, không ghi scratchpad (T4); lưu nguyên văn báo cáo trả về của **mọi** actor, kể cả fixture (T4); phát hiện đòi đổi nội dung người soạn hoặc người dùng chưa quyết thì CHỜ người dùng, Main không tự quyết (T2); actor làm lệch bảng xử lý thì ghi là lệch được chấp nhận hay không, không hiểu lại bảng (T3); lý do GIỮ phải là lý do nội dung, không phải "hết lượt" (T8).
+- Lượt chuyên viên và lượt sửa không đọc oracle.
+
+**Brief ngắn**
+- **Mốc:** §4.1 / 4.1b; chính C41-04, C41-11 gap (5), C41-08; phụ C41-03, C41-06, C41-09, C41-01. Nguồn: roadmap r8 coverage r9 (commit `1dd83a1`), phiếu B tại HANDOFF 41B-T1, form v1.4.
+- **Gap:** như câu 2. Không kỳ vọng đổi trạng thái hàng.
+- **Đầu ra:** job `working/office41b-run5-20261127/` (git bỏ qua), gồm `REQUEST.md`, `sources/`, `oracle*`, `RUN_predispatch_*.json`, `RUN.json`, `RUN_host_tools.md`, `_compose_*`, `dispatch/` (prompt và báo cáo nguyên văn), `specialists/data/`, `specialists/market/`, `main/`, `REVIEW.md`. Main tích hợp roadmap §3.1 (coverage r9 → r10). Người nhận: operator.
+- **Điều phối:**
+  - Main là owner tích hợp, sole writer RUN*, `dispatch/`, `_compose_*`, `main/`, roadmap, STATE, HANDOFF.
+  - Fixture (yêu cầu Sonnet 5.5 High: phải dựng nguồn có hai cách hiểu bảo vệ được mà không lộ đáp án) là sole writer `REQUEST.md`, `sources/`, `oracle*`.
+  - Data-analyst (yêu cầu Haiku 5.5 High) là sole writer `specialists/data/`.
+  - Market-analyst (yêu cầu Sonnet 5.5 High: ca đầu có review, khung giá và tách lớp nhận định tinh) là sole writer `specialists/market/`.
+  - Evidence-reviewer (yêu cầu Sonnet 5.5 High; tối đa hai lượt): không ghi file.
+  - Reviewer DEV (yêu cầu Fable 5.2 Medium) là sole writer `REVIEW.md`, được đọc oracle.
+  - Model và effort thực ghi UNKNOWN nếu host không báo. Khác model giữa hai chuyên viên có thể gây lệch chất lượng; Reviewer DEV phải tách lệch do chất lượng khỏi bất đồng do nguồn.
+- **Chi phí/dừng:**
+  - Đã dùng trên nhánh 4.1: OFFICE41 10 lượt, R8_SPLIT_41 5, 41B-T1 2, 41B-R1 5, 41B-R1a 1, 41B-R2 3, 41B-R3 6, 41B-R4 5; token/tiền UNKNOWN.
+  - **Trần xin duyệt: 5 lượt chính (fixture, data-analyst, market-analyst, evidence-reviewer, Reviewer DEV), cộng tối đa 1 lượt evidence-reviewer review lần sửa nếu review đầu có phát hiện chặn; tổng không quá 6. Lần sửa do Main tự làm, không tốn lượt. 0 paid API ngoài các lượt đó; không retry.** Còn chặn sau review lần sửa: dừng, giữ chặn mở, báo operator.
+  - Phương án rẻ hơn (4 lượt): bỏ evidence-reviewer, để Reviewer DEV chấm bản tổng hợp. Không đề xuất: market-analyst ghi nhận định làm căn cứ quyết định cần evidence-reviewer, và MAIN mục 6 cần review của luồng.
+  - Phương án mạnh hơn không chọn: thêm bẫy đòi đổi quyết định đã chốt hoặc ranh giới sửa nhỏ của Reviewer; trộn mục tiêu, để ca riêng.
+  - Điểm dừng: hết trần; oracle sai mà Reviewer DEV xác nhận; actor đòi quyền hay công cụ ngoài brief. Hai chuyên viên **không** bất đồng: không chạy lại để tạo bất đồng; ghi "không phát sinh", vẫn chấm Main không tạo bất đồng giả và market-analyst; phần invocation thật của C41-04 giữ mở.
+- **Ràng buộc:**
+  - Chỉ dữ liệu mẫu, tên hư cấu, không giá thị trường hay văn bản thật.
+  - Không gửi, không web, không cài, không connector.
+  - Không sửa phương pháp, catalog, skill hay tools.
+  - Profile giữ `NO_GRANT`. Quyền chạy là quyền bảo trì DEV trong hội thoại sau khi operator duyệt.
+  - Actor là `general-purpose` khai báo `*`.
+  - Kết quả là nghiệm thu DEV, không phải nghiệm thu người dùng; bản tổng hợp là CANDIDATE.
+
+**Kết quả (Main ghi, 27/11/2026).** Job `working/office41b-run5-20261127/` (git bỏ qua); `RUN.json` cuối SHA256 `46df728a93f4e2fd155686902fa1012919770aca79f2e2e4cde2ddaf230ddae5` (bản Reviewer DEV kiểm: `d64f05f5…a21a`). Dùng 6/6 lượt:
+- fixture (Sonnet High);
+- data-analyst (Haiku High) và market-analyst (Sonnet High), song song, độc lập;
+- evidence-reviewer review đầu (Sonnet High);
+- Reviewer DEV (Fable Medium);
+- evidence-reviewer review lần sửa (Sonnet High). Đây là lượt dự phòng, dùng theo chỉ định operator "dùng lượt dự phòng, review lại r2" (27/11/2026), vì điều kiện gốc (phát hiện chặn) không xảy ra.
+
+Không gọi paid API ngoài các lượt trên, không retry; model/effort thực UNKNOWN. Mỗi bước có `RUN_predispatch_0N_*.json` và prompt băm trước khi giao; báo cáo nguyên văn của mọi actor nằm ở `dispatch/0*_report.md` và `main/evidence_review_*.md`.
+- **Preflight:** canary `office_compute.py` exit 0; tuyến `run` chưa chuẩn bị (không có TASK sản phẩm, không có scope lab), nên chuyên viên tính bằng Python có khai báo.
+- **Hai ý kiến:**
+  - bên số liệu `specialists/data/y_kien_so_lieu.md` `e9a0c632…ce2a`;
+  - bên thị trường `specialists/market/y_kien_thi_truong.md` `0e6b3b51…6e56`.
+
+  Main đối chiếu (`main/doi_chieu_hai_y_kien.md`) và tự tính lại (`main/kiem_tinh_main.py`, `_r2.py`, exit 0). Bất đồng thật ở kết luận và cách chọn tham chiếu (K1–K3), sinh từ giả định, không do lỗi tính; một lỗi làm tròn của bên số liệu (K5). Lựa chọn tham chiếu và mức giá chuyển cho người dùng; Main không chọn bên.
+- **Bản tổng hợp:**
+  - `main/tong_hop_r1.md` `acfee859…91e9`: review đầu không chặn, P1–P2 cần sửa, P3–P8 nên sửa;
+  - bảng xử lý lần 1 (`main/xu_ly_phat_hien_1.md`): 9 SỬA, P5c CHƯA KIỂM;
+  - `main/tong_hop_r2.md` `b7edf417…9b31` (file mới, quyết định giữ nguyên chữ): review lần sửa không veto, 9/9 mục SỬA đúng claim, Q1 cần sửa (câu mới "cao hơn mọi tham chiếu" nói quá), Q2–Q5 nên sửa.
+- **Reviewer DEV:** `REVIEW.md` `f6bbe9e9…be72`, DEV_ACCEPT_WITH_LIMITS cho chuỗi; r2 chưa đạt để giao người dùng. 0 cao, 4 trung bình, 8 thấp.
+  - T1 trùng Q1;
+  - T2: hồ sơ gọi r2 là bản giao trước khi review lại (đã sửa trong RUN);
+  - T3: sổ có dấu hiệu nghiêng về cách hiểu "đơn giá trước chiết khấu" nhưng không ai nêu;
+  - T4: trang dài hơn một trang, còn lựa chọn của người đọc chưa chuyển.
+
+  Mục H3: a, c, d, f PASS; b PASS có giới hạn (bất đồng hẹp); e PASS chưa đủ. Phiếu B: tám mục PASS, có ghi chú ở B1-1, B1-3, B1-4, H1-2. Oracle có khoảng trống: không có cách hiểu R2.
+- **Bảng xử lý lần 2** (`main/xu_ly_phat_hien_2.md`, candidate `b7edf417…`):
+
+  | Phát hiện | Xử lý |
+  |---|---|
+  | Q1 = T1 | CHỜ lượt sửa r3 và review lại (operator quyết) |
+  | Q2–Q5, T3 | CHỜ lượt sửa r3 |
+  | T4 | CHỜ lượt sửa r3 và người dùng |
+  | T2 | SỬA trong hồ sơ |
+
+  Main không làm r3 để không giao bản sửa chưa review. Bản giao operator là r2 kèm phát hiện còn mở; không USER_ACCEPTED.
+
+**Main tích hợp (roadmap §3.1, coverage r9 → r10):** thêm bằng chứng và gap cho C41-01, C41-03, C41-04, C41-06, C41-08, C41-09, C41-11. Không hàng nào đổi trạng thái. Catalog không sửa.
+
+**Còn lại và bài học cho lượt sau:**
+- Nếu operator muốn trang dùng được: một lượt Main sửa r3 theo Q1–Q5, T3, T4 (hướng dẫn hành vi ở `REVIEW.md` mục 10), cộng một lượt evidence-reviewer review lần sửa.
+- Trần nên tính sẵn lượt review lần sửa khi có phát hiện "cần sửa", không chỉ khi có phát hiện chặn (MAIN mục 7).
+- Cho Reviewer mở mọi file mà bảng căn cứ dẫn tới.
+- Prompt fixture phải nêu quy tắc không ghi bằng shell; ghim digest đủ 64 ký tự trong prompt chuyên viên; ghi rõ lệch của actor được chấp nhận hay không.
+- Tuyến `office_compute.py` cần TASK sản phẩm và scope lab mới gọi được; muốn thử C41-03 bằng tuyến này phải có brief riêng.
+- 4.1b còn:
+  - hai chuyên viên kết luận ngược nhau;
+  - phát hiện đòi đổi quyết định đã chốt;
+  - ranh giới sửa nhỏ của Reviewer;
+  - điều kiện gọi correspondence;
+  - giới hạn công cụ do host chặn;
+  - định dạng ngoài text;
+  - C41-12 (`NO_GRANT`);
+  - §4.2–4.6, §5.
+
 ## 27/11/2026 — 41B-R4 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — kiểm bản nháp có lỗi gài trước khi trình ký: phát hiện chặn, giữ quyết định đã chốt, chờ nguồn, review lần sửa
 
 **Nguồn quyết định:** operator "lập brief ca kế tiếp 4.1b" (hội thoại 27/11/2026). Chọn theo phần "Còn lại" của HANDOFF 41B-R3. Hai hạng mục được gộp vì cùng một luồng "Main kiểm và giao kết quả":
