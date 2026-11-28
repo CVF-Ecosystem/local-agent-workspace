@@ -73,3 +73,22 @@ useful, without copying it or assuming it is available to a different provider.
 A result is done when it satisfies the requested scope and format with the needed
 accuracy and usability. A concrete problem is a reason to revisit the relevant part;
 spare capacity or the possibility of further polishing is not.
+
+## Operator decision on fixing bugs while maintaining LAW — 04/11/2026
+
+This applies to LAW development and maintenance in the source repository. It adds no
+procedure to ordinary office work.
+
+- If a bug remains after a repair tranche, focus the audit on identifying its exact cause. Fix it and verify the result before moving on. Do not skip to other work to avoid the bug or turn each technical error into a new tranche.
+- Audit the entire relevant flow. Check the actual API, environment and data against the failure evidence. If the code falls short, rewrite the part that needs it. Static review or correcting a command does not replace evidence from running the full flow and checking its outputs.
+- Preserve failure history, original data, permissions and agreed criteria. Do not retry blindly or increase timeouts in place of finding the cause. If permissions or conditions outside the scope are needed, report the specific blocker. Do not claim the bug is fixed or hand QA and debugging to the user.
+
+### LAW product goal reaffirmed by the operator — 06/11/2026
+
+This section provides context for source-repository development. LAW is a **central virtual office**. Main receives and assesses the user's work, selects specialist AI agents by role or subagent, assigns the work, receives and checks the results, accepts them against the criteria, and integrates the report or result before handing it to the user. Specialists handle the details within their assigned scope, tools, permissions and standards. Main is responsible for coordination and the quality of the delivered work.
+
+CVF supports checkpoints for requirements, scope and permissions, source and revision, evidence, and acceptance based on risk. It does not replace the agent's reasoning or direct every action. The user chooses the provider and model. Wording, detail and methods may differ, but the standards for goals, evidence, accuracy, preservation, permissions and usability must not be lowered for a model. Fix any result that falls short or keep it on hold for the appropriate reason before presenting it as accepted.
+
+Integrate skills, tools and specialist capabilities through accepted packages. Use native capabilities that are actually available and avoid duplicating them when they already meet the need. Fill only demonstrated gaps. Do not activate REVIEW or DEFER packages without authorization. DEV owns the code, test cases, expected results, QA and review. When a test needs a real host, DEV prepares the inputs, actions, expected results, evidence and stopping conditions for the operator to relay. The roadmap centers on completing the full office workflow and continuing work across sessions. Fixing a tool or checker, or producing a file, only supports part of that workflow.
+
+The operator agreed to baseline r7. Revision r8 (27/11/2026) only splits milestone 4.1 into 4.1a and 4.1b, as recorded in roadmap §1.1. The five outcomes are that Main organizes the work, specialists complete it, Main accepts and delivers it, work can be revised and resumed, and the installed package is usable. Roadmap §1.1–1.3 retains the scope, five LAW behaviors and criteria. Section 6 applies `roadmap/CVF_ROADMAP_PROGRESS_FORM.md` in the existing record. Each assignment must connect the intended outcome, the actual gap, the native capability or existing owner to reuse, and the acceptance and stopping conditions. The reviewer checks both necessity and correctness. Changes to scope or standards require a decision by the appropriate authority. Passing tests alone do not close a milestone. LAW adopted the common CVF form version 1.4 on 27/11/2026, copied from the local CVF repository at commit `5dc7cab8d`. Version 1.2 correction 1 was the prior version. Keep the form unchanged, add LAW-specific completion guidance as needed in roadmap §6, and use the existing owners and professional standards. LAW-specific provisions do not carry over to other projects. Adopting the form does not establish runtime behavior, rollout or product acceptance.

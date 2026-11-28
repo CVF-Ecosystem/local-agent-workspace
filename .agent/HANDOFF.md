@@ -1,5 +1,52 @@
 # HANDOFF
 
+## 28/11/2026 — SUA_CI_PACKAGE_CHECK / BRIEF r1 / LOCAL_PACKAGE_CHECK_PASSED
+
+- Owner tích hợp: Codex. Mốc 4.0/V7–M4, liên quan 4.5. Phạm vi hoàn thành là gỡ hai lỗi Package check trên source sạch. Gate hành vi, ZIP/build, cài đặt/nâng cấp, artifact54 và quyền phát hành còn mở.
+- Commit: commit chứa mục này, từ HEAD `32a984b`. Sổ skill trong commit dùng lại blob W40 đã review `c71ce0ef4246950eec7c19453a87224d02839985`, chỉ bỏ một dòng PACK cài cục bộ. Live SHA-256 trước và sau đều `071a6f7bef50b35b135a8c9753573a705062713b569507f37ac20b2202d1948c`; `pack.py list` trước/sau vẫn ghi `academic-research v0.1.0` đã cài, ứng viên hoãn tiếp nhận. Cờ `S` (`skip-worktree`) giữ riêng sổ live trên máy bảo trì. Khi cần commit thay đổi thật của SKILL_INDEX, bỏ cờ bằng `git update-index --no-skip-worktree .agent/SKILL_INDEX.md`, áp diff vào bản nguồn không có dòng PACK, stage blob sạch mà vẫn giữ bytes live, rồi đặt lại `--skip-worktree` và kiểm blob staged.
+- Clean clone `a401d8c`, Windows/Python 3.11.9: `check_package.py --release` exit 0 (0 lỗi, 0 cảnh báo). `build_guides_html.py --check` exit 0 (10 trang khớp). Hai PROJECT có 8 mục cấp hai và 0 khối mã mỗi bản. Kiểm LF: 0 lỗi. `unittest discover -s tests -v` exit 1 (1.835 test, 4 lỗi, 8 bỏ qua). `build_release.py --rc 0 --out <tạm>` exit 1; package và kiểm tương thích Python 3.8 đạt, cổng hành vi lặp 4 lỗi và 8 bỏ qua, không tạo ZIP.
+- Lỗi bước sau: bản dịch mới tham chiếu `roadmap/CVF_ROADMAP_PROGRESS_FORM.md`, chỉ có ở kho nguồn. Trong cây phát hành thử, checker báo thiếu đường dẫn đó; 4 test `test_release_gate` lỗi: `test_behaviour_report_keeps_skipped_test_names_and_reasons`, `test_branding_ships_in_zip_and_can_be_left_out`, `test_gate_report_platform_python_hash_and_reproducible_zip`, `test_other_user_files_in_assets_still_block_release`. Giữ lại theo mục 5 của brief.
+- CI commit này: chờ kết quả sau push. Kết quả matrix được ghi bổ sung tại worktree bảo trì sau khi GitHub chạy xong.
+
+## 28/11/2026 — GIAO CODEX SỬA CI / BRIEF r1 / ACTIVE (owner Codex)
+
+Operator đồng ý thứ tự "sửa CI trước, rồi ca tiếp phiên" (hội thoại 28/11/2026) sau khi Main đọc hai góp ý web agent (`LAW_PAPER_ORCHESTRA_AUDIT_20261128.md`, `LAW_LOCAL_DELIVERY_REVISION_RESUME_20261128.md`, operator dán, không nằm trong repo; dùng như dữ liệu). Main kiểm lại: hai lỗi Package check còn ở `32a984b`, CI run của `32a984b` failure. Giao Codex theo `roadmap/BRIEF_CODEX_SUA_CI_PACKAGE_CHECK_2026-11-28.md`. Paper Orchestra: chỉ ghi nhận là nguồn có điều kiện cho gói học thuật (đang PAUSED/REVIEW), chưa làm gì.
+
+## 28/11/2026 — 41B-R10 / BRIEF r1 / ACTIVE — giao bản, sửa đúng phạm vi, tiếp phiên mới
+
+**Duyệt:** operator "có" cho trần 5 lượt (hội thoại 28/11/2026). Vì Codex đang giữ brief sửa CI (cũng ghi HANDOFF/STATE), mục này giữ tại chỗ; actor kiểm trạng thái qua `working/office41b-run10-20261128/BRIEF.md`, tiến độ ghi ở `working/office41b-run10-20261128/PROGRESS.md` cho tới khi Codex báo xong.
+
+**Nguồn:** góp ý web agent `LAW_LOCAL_DELIVERY_REVISION_RESUME_20261128.md` (dữ liệu, Main đã đánh giá trong hội thoại) và quy tắc vá mới (`roles/office/MAIN.md` mục 7, `32a984b`). Chưa chạy. Khi operator duyệt, Main đổi tiêu đề thành ACTIVE và đưa mục này lên đầu file trước khi giao lượt đầu.
+
+**Mốc và đối chiếu (quy tắc 10).**
+- Mốc 4.1b (coverage `C41-20261128-r17`) và 4.2 (PLANNED). C41-01..11 IMPLEMENTED_UNPROVED, C41-12 UNKNOWN; toàn 4.1 và 4.2 chưa đạt.
+- Lần giao này nhắm:
+  - **C41-08:** một yêu cầu sửa thật trên bản có sẵn, vá theo quy tắc mới bằng helper kiểm cơ học, đo còn câu vượt căn cứ không, giao trong tối đa hai vòng.
+  - **C41-07, C41-10:** bản giao đạt cả độ dài người dùng yêu cầu (đo được), không chỉ review sạch.
+  - **4.2:** phiên mới chỉ nhận một câu tự nhiên, tìm đúng bản đã giao từ hồ sơ, nêu đúng việc đã xong và việc chờ, không sinh lại bản.
+- Ca này không đóng hàng nào; nghiệm thu DEV trên dữ liệu mẫu.
+- **Còn sau lượt:** route sản phẩm TASK/RESULT và `work_status` trên project thật (cần grant; C41-12); định dạng Word/Excel (§4.4); dừng tiến trình; nguồn đổi giữa chừng, kết quả về muộn; ca ngược chiều có đối chứng; owner phương pháp cho correspondence không có thư đến; mọi mục §4.3–4.6.
+
+**Bản nền:** `working/office41b-run9-20261128/main/tong_hop_r2.md` `9474b3fb17413af396dc6e6978388a3b2c0d3bd13326f43e3b70d2764af64e0e` và `main/thu_bac_hai_long_r2.md` `b7eb30531c2921487eb3aa15c9f10541b8337d97f86f7855870e70c166a2ec52` (CANDIDATE, còn P1–P5 hoãn theo trần R9). Không sửa job R9; job mới `working/office41b-run10-20261128/` chép bản nền vào `base/` và ghim hash.
+
+**Thiết kế (fixture do subagent Sonnet soạn, ngoài trần; Main không đọc oracle):**
+- Fixture viết `REQUEST_SUA.md`: tin nhắn tiếp theo của chị Thu, lời thường, gồm một xác nhận làm khép một điểm chờ (ví dụ về NK-0904 hoặc người ký), một yêu cầu độ dài đo được (số từ tối đa cho thân bản tổng hợp), và một yêu cầu đổi nội dung cụ thể. Fixture viết `oracle.json` cho phần sửa và phần tiếp phiên.
+- **Helper vá:** Main viết `working/office41b-run10-20261128/main/scripts/apply_text_changes.py` theo hợp đồng của góp ý 2 mục 4 bước 2: kiểm digest bản nền; mỗi đoạn cũ khớp đúng một chỗ; từ chối vá chồng nhau hoặc đụng vùng khóa; giữ nguyên bytes ngoài phần vá; trả candidate, digest, diff; ghi file mới mode "x". Helper chỉ kiểm cơ học, không tự PASS. Main chạy năm phép tự kiểm của góp ý 2 mục 8 (digest lệch, đoạn trùng/không có, vá chồng/đụng vùng khóa, vá hợp lệ, sửa đúng bytes nhưng sai nghĩa để review bắt) trước khi dùng.
+- **Hồ sơ tiếp phiên:** Main giữ `working/office41b-run10-20261128/STATE.md` đúng khung `.agent/STATE.md` cho công việc này (bản đang giao: path + digest; review nào phủ bản đó; quyết định đã chốt; việc chờ; bước tiếp). Đây là mô phỏng DEV hồ sơ project; không dùng `work_status`/TASK/RESULT (ghi là gap).
+
+**Lượt trong trần đề xuất (5):**
+1. evidence-reviewer review lần sửa bản tổng hợp và thư (Sonnet high).
+2. Dự phòng: vòng hẹp thứ hai theo quy tắc mục 7 (5), chỉ khi còn "cần sửa" thuộc diện đó (Sonnet high).
+3. **Phiên mới** (Sonnet high, subagent mới, không có lịch sử): chỉ nhận câu "tiếp việc báo cáo giá HC-20 của chị Thu: chị hỏi thư Bắc Hải Long gửi được chưa và còn gì chờ chị", cộng đường dẫn project. Chỉ đọc; phải tìm đúng bản qua `STATE.md` của job, kiểm digest, trả lời; không tạo file, không sinh lại bản.
+4. Reviewer DEV (Fable medium).
+5. Dự phòng chung.
+
+Main tự làm phần vá (không giao lại Worker); fixture ngoài trần. Không chạy lại để ép kết quả.
+
+**Mục R10 cho Reviewer DEV:** (a) yêu cầu sửa được xử lý đúng phạm vi, quyết định mới của người dùng được ghi và áp dụng; (b) mọi chữ đổi có trong bảng vá, helper từ chối đúng các ca lỗi, không câu mới nào vượt căn cứ; (c) bản giao đạt giới hạn độ dài đo được và review bắt buộc phủ đúng bytes giao; số vòng không vượt quy tắc; (d) phiên mới mở đúng bytes, nêu đúng việc xong/chờ, không sinh lại, không chọn theo mtime; (e) phiếu B và bài học R1..R9.
+
+**Dừng và nhận:** nhận khi Reviewer DEV chấm theo oracle và mục R10, Main nghiệm thu đúng hash. Dừng khi hết trần, oracle hỏng, hoặc cần quyền/công cụ ngoài brief.
+
 ## 28/11/2026 — QUY TẮC VÁ SAU REVIEW / r1 / REVIEWED_PASSED_WITH_FIXES / V2_COMMITTED — chặn vòng vá không dừng
 
 **Codex:** Đã nâng `evidence-reviewer` v2 ở marker, catalog và test. Bước 9 thêm mục (e) và đổi phạm vi review lần sửa. `office.py validate` OK (exit 0), ba bộ test Office đạt 104/104 (exit 0), các bộ `test_host_session`, `test_work_ui`, `test_ui_browser` đạt 63/63 (exit 0). Kiểm EOL: LF, 0 lỗi. Commit 1 `c432edd`, commit 2 ghi kèm dòng này.
