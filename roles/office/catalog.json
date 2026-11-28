@@ -60,7 +60,7 @@
       "id": "evidence-reviewer",
       "label": {"vi": "Đối chiếu căn cứ", "en": "Evidence reviewer"},
       "base_role": "reviewer",
-      "method_version": 1,
+      "method_version": 2,
       "contract": "roles/office/evidence-reviewer.md",
       "required_capabilities": ["read_local", "search_local"],
       "optional_capabilities": ["compute"],

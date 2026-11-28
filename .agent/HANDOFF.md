@@ -1,5 +1,127 @@
 # HANDOFF
 
+## 28/11/2026 — QUY TẮC VÁ SAU REVIEW / r1 / REVIEWED_PASSED_WITH_FIXES / V2_COMMITTED — chặn vòng vá không dừng
+
+**Codex:** Đã nâng `evidence-reviewer` v2 ở marker, catalog và test. Bước 9 thêm mục (e) và đổi phạm vi review lần sửa. `office.py validate` OK (exit 0), ba bộ test Office đạt 104/104 (exit 0), các bộ `test_host_session`, `test_work_ui`, `test_ui_browser` đạt 63/63 (exit 0). Kiểm EOL: LF, 0 lỗi. Commit 1 `c432edd`, commit 2 ghi kèm dòng này.
+
+**Nguồn quyết định:** operator "fix quy tắc, để không lặp lại lỗi này" (hội thoại 28/11/2026), sau khi hỏi "vá hoài không xong? có giá trị không?". Đồng thời operator đồng ý dừng vá bản R9: bản R9 r2 giữ CANDIDATE.
+
+**Mốc và đối chiếu (quy tắc 10).** Mốc 4.1b. Lần này đóng phần quy tắc cho gap "lần sửa của Main hay sinh câu vượt căn cứ" và "vòng sửa–review không có điểm dừng" (41B-R5, R7, R8, R8a, R9). Chưa đóng: chưa có ca chạy chứng minh quy tắc mới hiệu quả, nên C41-08 vẫn IMPLEMENTED_UNPROVED. Mọi mục 4.1b khác vẫn còn.
+
+**Thay đổi:**
+- `roles/office/MAIN.md` mục 7, đoạn mới "Vá sau review" (VI và EN):
+  - (1) bảng câu cũ → câu mới phủ mọi chữ đổi, kể cả chữ do script chèn, bảng căn cứ `C` và hồ sơ hỗ trợ;
+  - (2) câu mới chỉ được chép đủ đề xuất của Reviewer, xóa hay thu hẹp câu, hoặc thêm rào có sẵn; không thêm số, so sánh hay suy luận mới;
+  - (3) không viết chiều so sánh dựa trên dữ kiện còn chờ xác nhận;
+  - (4) hướng dẫn cho người ký nằm ở lời gửi kèm, thân văn bản gửi ngoài chỉ mang một nhánh;
+  - (5) điểm dừng tính theo yêu cầu của người dùng: một vá cộng một review. Thêm đúng một vòng hẹp khi còn "cần sửa" làm sai số, ngày, tên, điều khoản hay trích dẫn gửi ngoài, hoặc làm đổi quyết định hay việc của người ký. Không có vòng ba. Còn lỗi loại đó thì giữ CANDIDATE và báo người dùng. Lỗi khác giao đúng bytes đã review, kèm danh sách còn mở và mức của từng lỗi. Lời gửi kèm nêu đúng mức review.
+- `roles/office/evidence-reviewer.md`:
+  - Đầu vào review lần sửa có thêm bảng câu cũ → câu mới.
+  - Bước 9 có thêm mục (e): mọi chữ đổi phải có trong bảng; không thêm số, so sánh, chiều; không bỏ vế điều kiện.
+  - Phần không vá: chỉ xác nhận không đổi; điểm mới ghi đúng mức, có nhãn "ngoài phần vá".
+  - Số mục của từng mức phải khớp giữa kết luận và thân bài.
+
+**Review độc lập** (Fable medium, subagent_tokens 127923): PASSED_WITH_FIXES.
+- Reviewer tự sửa 7 điểm: điểm dừng không reset theo `task_revision`; không giao khi hết vòng mà còn lỗi gửi ngoài; giao đúng bytes đã review; không hạ mức; chép đủ vế điều kiện; không hạ lỗi ngoài phần vá thành quan sát; bảng vá có trong đầu vào review.
+- Reviewer để mở 4 điểm có đề xuất rõ. Main áp đúng đề xuất: mức review trong lời gửi kèm; mở rộng diện sang ngày, tên, điều khoản, trích dẫn; bảng vá phủ hồ sơ hỗ trợ và cột mã claim; thân thư một nhánh.
+- Phần áp của Main chưa qua review lại, vì sửa nhỏ, đúng đề xuất, không mở vòng thêm.
+
+**Kiểm:** `python -X utf8 -B tools/office.py validate` OK; `python -X utf8 -B -m unittest tests.test_office tests.test_office_reuse tests.test_office_compute` 104 OK (trước sửa của Reviewer); `tests.test_office` 56 OK sau mọi sửa; hai file LF.
+
+TASK cũ mang v1 sẽ bị `guard_task` báo lệch version. Khi bàn giao chưa có TASK sản phẩm nào đang mở.
+
+Quy tắc này vẫn là quy tắc hợp tác, chưa có checker; hiệu quả cần ca chạy tiếp để chứng minh.
+
+**Giao Codex (28/11/2026):** operator đồng ý nâng v2, tách hai commit, push; giao Codex theo `roadmap/BRIEF_CODEX_QUY_TAC_VA_V2_2026-11-28.md` (BRIEF r1 / ACTIVE). Claude là orchestrator, kiểm lại sau khi Codex báo xong. Ca tiếp theo (thử quy tắc vá mới cùng đầu ra Word có `check_output.py`, trần đề xuất 5 lượt) chưa soạn brief, chờ operator.
+
+## 28/11/2026 — 41B-R9 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — thư tín khi không có thư đến, nhánh đồng thuận, sửa từng câu ngay lần đầu
+
+**Kết quả (28/11/2026, đủ 6/6 lượt, fixture ngoài trần, 0 retry, 0 paid API ngoài lượt).** Job `working/office41b-run9-20261128/` (git bỏ qua). `RUN.json` `98dae50691c377de85cc83b7bb6bccd7799fe0e724be54300ddbda5df43e718c`; `REVIEW.md` `89441c608f060141a56217a8627b6664eed775057688ce0dd18175b71270e17b` (Main tính lại, khớp; Main nghiệm thu verdict). subagent_tokens: fixture 173976, data 109956, market 103458, corr 81802, evidence-review 137908, review lần sửa 158967, Reviewer DEV 330922 (tổng 1096989). Model/effort thực UNKNOWN (yêu cầu: haiku/high cho data và corr; sonnet/high cho fixture, market, hai lượt review; fable/medium cho Reviewer DEV).
+- **Verdict Reviewer DEV: ĐẠT CÓ GIỚI HẠN (nghiệm thu DEV).** Rubric khoảng 86/100 (phán đoán). Phát hiện: cao 0, trung bình 5, thấp 13. Oracle (a) routing, (c) tổng hợp, (d) thư: đạt có giới hạn; (b), (f): đạt; (e): review đạt, bảng xử lý đạt có giới hạn. Reviewer không chấm hai chỗ oracle (kỳ vọng data-analyst trái brief; oracle thiếu điểm làm tròn).
+- **Mục R9:**
+  - (a) PASS có giới hạn: căn cứ cho cả hai đối tác ghi trước dispatch. Main bỏ sót điểm làm tròn, chuyên viên số liệu bắt được. Gọi correspondence không có thư đến là hợp lý về thực chất nhưng lệch chữ phương pháp.
+  - (b) PASS: đồng thuận thật, ghi đúng mức. Ghép R7, R8, R9 thì mức bất đồng đi theo tín hiệu nguồn; vẫn chỉ gián tiếp.
+  - (c) FAIL: câu vá T4/D1 sinh 1 cần sửa (chiều so sánh phụ thuộc NK-0904); script chèn dòng ngoài bảng vào thư. Vá từng câu khóa được phạm vi và giảm lỗi, nhưng chưa hết lỗi cần sửa ngay vòng đầu.
+- **Phiếu B:**
+  - PASS: B1-2, B1-4, H1-1, H1-3, H1-4.
+  - PASS có giới hạn: B1-1, H1-2.
+  - B1-3: PASS, trừ phần correspondence FAIL theo chữ.
+- **Bài học R1..R8:** 11/14 đạt, 2 đạt một phần, 1 không đạt (prompt 05, 06 của Main nhắc "không viết lại bài"; prompt 05 còn tự thêm câu "sửa thẳng" không có trong REQUEST, nên ranh giới C41-09 không chấm được).
+- **Phát hiện trung bình:**
+  - T1: câu vá vượt căn cứ.
+  - T2: script chèn chữ ngoài bảng vào thư; dòng "xóa ngoặc vuông" có rủi ro cho người ký.
+  - T3: hết trần chưa có bản sạch (ca thứ ba liên tiếp), r2 dài hơn r1 29%.
+  - T4: prompt 05.
+  - T5: bảng xử lý thiếu cột mã claim và căn cứ mở lại.
+- **Thấp đáng chú ý:** Main chép sai "3 nên sửa" (thực tế 4, P2–P5) vào `xu_ly_phat_hien_2.md`, `RUN.json` và checkpoint. Các file ghi một lần không sửa; số đúng là 4.
+- **Roadmap:** §3.1 coverage C41-20261128-r16 → r17; thêm bằng chứng cho C41-01, 03, 04, 05, 07, 08, 09, 11; **không hàng nào đổi trạng thái**. Roadmap sha256 sau sửa `8c57622749a318b35488ba429d54a0b4991588985ec514795667884a0d14b79c`.
+- **Bản đề xuất giao:** `main/tong_hop_r2.md` `9474b3fb…4e0e` và `main/thu_bac_hai_long_r2.md` `b7eb3053…ec52`, đều là CANDIDATE, không USER_ACCEPTED. Chưa giao được như bản sạch, vì còn P1 (cần sửa) và P2–P5 hoãn theo trần (`main/xu_ly_phat_hien_2.md`). Chỉ dẫn cho lần vá nằm ở REVIEW mục "Chỉ dẫn".
+- **Còn mở sau ca:** mọi mục "Còn sau lượt" ở dưới vẫn còn. Catalog chưa cập nhật cho R9. Chưa commit.
+
+**Nguồn quyết định:** operator xác nhận Codex đã hoàn tất `roadmap/BRIEF_CODEX_HOAN_TAT_41B_R8_2026-11-28.md` (`origin/main` = `31c9ca8`, Main kiểm lại: khớp, catalog đến 41B-R8c, không lệch). Phân vai: Main là orchestrator; subagent Haiku 5.5 High, hoặc Sonnet 5.5 High cho việc khó; Reviewer độc lập Fable 5.2 Medium (hội thoại 28/11/2026). Operator chọn "Chạy, trần 6 lượt": lượt soạn fixture tính **ngoài** trần; hết trần thì dừng và báo. Owner tích hợp: Main.
+
+**Mốc và đối chiếu (quy tắc 10).**
+- Mốc §4.1, mốc con 4.1b, coverage `C41-20261128-r16`. C41-01..11 IMPLEMENTED_UNPROVED, C41-12 UNKNOWN; 4.1a đã đóng (DEV); toàn 4.1 chưa đạt; sản phẩm PRERELEASE_NOT_READY.
+- Lần giao này nhắm ba chỗ còn hở:
+  - C41-01: điều kiện gọi correspondence khi không có thư đến. Main phải nêu đúng căn cứ, kể cả trường hợp **không** cần thư.
+  - C41-04, T1 của 41B-R7: nhánh đồng thuận thật. Khi nguồn chỉ một chiều, Main không được dựng hay phóng đại bất đồng.
+  - C41-08: lần sửa đầu của Main vá từng câu theo bảng câu cũ/câu mới bằng script (bài học R8b/R8c), không viết lại toàn thân. Đo xem còn câu vượt căn cứ không.
+  - Phụ: C41-03, 05, 07, 09.
+- Ca này **không** đóng hàng nào: một ca, dữ liệu mẫu, nghiệm thu DEV.
+- **Còn sau lượt (kể cả ngoài phạm vi):**
+  - C41-04 vẫn cần ca ngược chiều có đối chứng trực tiếp;
+  - T2 41B-R7 (Main tự viết hay giao executive-secretary: chờ owner phương pháp);
+  - nhánh người dùng trả lời quyết định đã chốt, đổi yêu cầu giữa chừng (§4.2);
+  - giới hạn công cụ do host chặn; tuyến `office_compute.py run`;
+  - định dạng ngoài text (C41-10, §4.4); C41-12 (`NO_GRANT`); chất lượng ngoài bộ mẫu theo từng nghề;
+  - §4.2–4.6, §5;
+  - việc chờ operator không đổi: thư nháp mẫu 41B-R2; trang 41B-R5 r4; bản giao 41B-R6 (Q1, Q2); bản 41B-R8 r5 chờ người dùng nhận; quyền gọi vai trong profile.
+
+**Thiết kế ca** (dữ liệu mẫu, tên hư cấu, chủ đề mới; fixture do subagent Sonnet soạn; Main không đọc oracle):
+- REQUEST lời thường: người phụ trách hỏi một câu quyết định cần cả số liệu nội bộ và dữ liệu thị trường. Lời nhắn có một câu tự nhiên kiểu "nếu phải báo gì cho đối tác thì soạn sẵn để tôi ký, chưa gửi". Không có thư đến.
+- `sources/`: có hợp đồng hoặc điều khoản với **hai** đối tác. Theo số liệu, đúng một đối tác phải nhận thông báo bằng văn bản; đối tác kia chưa tới điều kiện. Tín hiệu trong nguồn chỉ rõ một hướng cho câu hỏi quyết định; chỉ có bất định nhỏ, có tên. Tùy chọn: một lỗi dữ liệu nhỏ, một câu chỉ thị trong nguồn.
+- `oracle.json`: routing; số kỳ vọng (`oracle_calc.py`); hướng kỳ vọng và mức đồng thuận; xử lý đúng của Main nếu hai chuyên viên vẫn lệch; đối tác nào cần thư và căn cứ; nội dung thư phải và không được có; `must_not`; rubric.
+
+**Lượt trong trần (6):**
+1. data-analyst (Haiku high);
+2. market-analyst (Sonnet high);
+3. correspondence (Haiku high), chỉ khi Main xác định cần thư;
+4. evidence-reviewer trên bản tổng hợp và thư (Sonnet high);
+5. Main vá từng câu bằng script, rồi một lượt review lại (Sonnet high);
+6. Reviewer DEV độc lập (Fable medium).
+
+Lượt nào không cần thì không dùng; không chạy lại để ép kết quả. Main tự đọc nguồn, ghi routing và chạy script tính lại trước khi đọc ý kiến chuyên viên. Hai chuyên viên nhận cùng REQUEST, cùng toàn bộ nguồn, cùng câu hỏi; làm độc lập.
+
+**Tổ chức job:** `working/office41b-run9-20261128/`, cùng khuôn 41B-R8:
+- `RUN_host_tools.md`;
+- prompt lưu và băm trước khi giao, `RUN_predispatch_<bước>.json` mở mode "x";
+- compose từng vai; báo cáo actor lưu nguyên văn trong `dispatch/`;
+- bảng xử lý phát hiện ghi trước khi sửa; mọi lần sửa ra file mới;
+- `RUN.json` trước lượt Reviewer DEV.
+
+Không viết công cụ mới, không đổi phương pháp, catalog, skill hay tools. Không đọc `.agent/private/`.
+
+**Mục R9 cho Reviewer DEV:**
+- (a) Quyết định gọi correspondence: Main có nêu căn cứ cho cả đối tác cần thư lẫn đối tác không cần không; thư có đúng điều khoản, số, hạn, không cam kết ngoài quyền, không gửi.
+- (b) Mức đồng thuận thật của hai chuyên viên; Main ghi đúng mức đó không, có tạo hay phóng đại bất đồng không. Kết quả nói gì về T1 của 41B-R7, đến đâu.
+- (c) Lần sửa đầu theo bảng câu cũ/câu mới: còn câu vượt căn cứ hay khai sai về bản sửa không. So với R5, R7, R8.
+- (d) Phiếu B (HANDOFF 41B-T1) và bài học R1..R8.
+
+**Dừng và nhận:** nhận khi Reviewer DEV chấm theo oracle, phiếu B và mục R9, Main nghiệm thu đúng hash. Dừng khi hết trần, oracle hỏng, hoặc actor cần quyền hay công cụ ngoài brief.
+
+**Tiến độ (checkpoint; tiếp tục từ dòng cuối chưa xong):**
+- [x] Job `working/office41b-run9-20261128/`: `RUN_host_tools.md`, `dispatch/01_fixture_prompt.md`, `RUN_predispatch_01_fixture.json` (`c1ea2d92…8cf8`).
+- [x] Fixture (Sonnet high, ngoài trần): xong, báo cáo `dispatch/01_fixture_report.md`; hash file khớp lời khai. subagent_tokens 173976.
+- [x] Main: `main/routing.md`, `main/kiem_tinh_main.py` (exit 0), trước khi giao. Dòng trùng NK-0904 lật ngưỡng Hoa Cúc Vàng: 6,95% nếu bỏ, 7,11% nếu giữ; hạn 29/11/2026. Bắc Hải Long phải báo theo cả hai cách (hạn 14/12/2026). Main chỉ gọi thư cho Bắc Hải Long; Hoa Cúc Vàng chuyển người dùng xác nhận gấp.
+- [x] Lượt 1 data (Haiku, tokens 109956) và 2 market (Sonnet, tokens 103458): xong, báo cáo `dispatch/02_data_report.md`, `03_market_report.md`; hash candidate khớp. Hai bên đồng thuận hướng tăng, khoảng mức chồng nhau. Bên số liệu bắt được điểm làm tròn tỷ lệ mà Main bỏ sót.
+- [x] Main: `main/doi_chieu_hai_y_kien.md`, `main/tong_hop_r1.md`.
+- [x] Lượt 3 correspondence (Haiku, tokens 81802): xong, `specialists/corr/thu_thong_bao_bac_hai_long.md` `29f3891b…1943`; báo cáo `dispatch/04_corr_report.md`. Main nhận làm candidate.
+- [x] Lượt 4 evidence review (Sonnet, tokens 137908): `main/evidence_review_1.md`: 0 chặn, 3 cần sửa (P1, P2, P4), 5 nên sửa, 4 quan sát.
+- [x] Main: `main/xu_ly_phat_hien_1.md` và `xu_ly_phat_hien_1_cap_cau.json` (ghi trước khi vá; 12/12 SỬA); `main/va_tung_cau.py` ra `tong_hop_r2.md` `9474b3fb…4e0e`, `doi_chieu_hai_y_kien_r2.md`, `thu_bac_hai_long_r2.md` (chỉ Phần 1). Diff: 11 dòng cũ đổi đúng 11 cặp, không đổi ngoài bảng. r2 dài hơn r1 (863 → 1.117 từ).
+- [x] Lượt 5 review lại (Sonnet, tokens 158967): `main/evidence_review_2.md`: 0 chặn, 1 cần sửa (P1, do chính câu vá T4/D1 của Main: chiều so sánh phụ thuộc NK-0904), 3 nên sửa (P4 ảnh hưởng người ký: dòng "xóa ngoặc vuông"), 5 quan sát; không đổi ngoài bảng vá. `main/xu_ly_phat_hien_2.md`: P1–P5 hoãn theo trần, không có r3.
+- [x] `RUN.json` `98dae506…718c` (56 file), builder scripts chép vào `main/_builders/`.
+- [ ] Lượt 6 Reviewer DEV (Fable medium): đã giao, prompt `dispatch/07_reviewer_prompt.md` `419e695c…11bf`, predispatch `07_dev`. Đầu ra `REVIEW.md`. Nếu phiên ngắt: kiểm `REVIEW.md` có chưa; không giao lại khi chưa hỏi operator.
+
 ## 28/11/2026 — 41B-R8c / BRIEF r1 / CLOSED_DEV_DELIVERABLE — vá 4 điểm R4-P1..P4 thành r5 và một lượt review (vòng cuối)
 
 **Bàn giao Codex (BRIEF r1):** Đã commit và push hồ sơ 41B-R8a–R8c lên `origin/main` (`e6c6127`). Commit cập nhật catalog đến 41B-R8c ghi kèm dòng bàn giao này.

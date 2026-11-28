@@ -105,7 +105,7 @@ class Catalog(unittest.TestCase):
         self.assertEqual(tuple(info['methods']), METHODS)
         seen = set()
         for mid, m in info['methods'].items():
-            version = 2 if mid in ('data-analyst', 'market-analyst') else 1
+            version = 2 if mid in ('data-analyst', 'market-analyst', 'evidence-reviewer') else 1
             self.assertEqual((m['base_role'], m['method_version'], m['preset_mode']), (BASE[mid], version, 'INHERIT_CORE_PROFILE'))
             self.assertEqual(m['contract'], 'roles/office/%s.md' % mid)
             self.assertEqual(tuple(m['sections']) and list(office.sections(m['contract_bytes'].decode('utf-8'))[0]), list(office.SECTION_KEYS))
@@ -904,7 +904,7 @@ class MainAssistedDigest(tf.FlowBase):
             t['context_refs'] = []
 
         def other_method(t):
-            [r for r in t['acceptance']['requirements'] if r['req_id'].startswith('OFFICE-METHOD')][0]['req_id'] = 'OFFICE-METHOD:evidence-reviewer:v1'
+            [r for r in t['acceptance']['requirements'] if r['req_id'].startswith('OFFICE-METHOD')][0]['req_id'] = 'OFFICE-METHOD:evidence-reviewer:v2'
         cases = [('legacy task: both missing, guard_task alone says []', legacy, 'OFFICE_MARKER_AND_CONTEXT_REQUIRED'),
                  ('marker without context', lambda t: t.__setitem__('context_refs', []), 'OFFICE_MARKER_AND_CONTEXT_REQUIRED'),
                  ('context without marker', drop_marker, 'OFFICE_MARKER_AND_CONTEXT_REQUIRED'),
