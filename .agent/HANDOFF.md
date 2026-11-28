@@ -1,5 +1,73 @@
 # HANDOFF
 
+## 28/11/2026 — 41B-R8c / BRIEF r1 / CLOSED_DEV_DELIVERABLE — vá 4 điểm R4-P1..P4 thành r5 và một lượt review (vòng cuối)
+
+**Nguồn quyết định:** operator "Vá thêm 4 điểm và một lượt review. Làm cho dứt điểm, lòng vòng quá" (hội thoại 28/11/2026).
+
+**Mốc và đối chiếu (quy tắc 10).** Mốc 4.1b, chưa đạt. Lần này đóng R4-P1..P4 (`main/xu_ly_phat_hien_6.md`) để có bản giao không còn điểm nên sửa đã biết. Không đóng: mọi mục 4.1b còn mở trong STATE, T1 của 41B-R7, T5, catalog R6–R8c.
+
+**Lượt:** Main vá r4 → r5 bằng script theo `main/xu_ly_phat_hien_7.md` (ghi trước), rồi 1 lượt evidence-reviewer (sonnet/high), báo cáo `main/evidence_review_5.md`. Đây là vòng cuối của ca:
+- review không còn chặn hay cần sửa: r5 là bản giao, CANDIDATE chờ người dùng nhận;
+- còn chặn hay cần sửa: dừng, giữ r4 làm bản đề xuất giao.
+
+Phát hiện "nên sửa" mới chỉ ghi nhận, không mở vòng tiếp. Owner tích hợp: Main.
+
+**Kết quả (28/11/2026).** `RUN_r8c.json` `fb9a48dd006927b09524b28e11914c623c2626de02c98503550aeee0b9b522f1`.
+- Review r5 (`main/evidence_review_5.md`): 0 chặn, 0 cần sửa, 0 nên sửa; 3 quan sát ghi nhận ở `main/xu_ly_phat_hien_8.md`.
+- **Bản giao: `main/tong_hop_r5.md` `14078da9…3fc3`** (914 từ). CANDIDATE chờ người dùng nhận, không USER_ACCEPTED. Lời gửi kèm nói bản dài hơn một trang.
+- Lượt review r5: subagent_tokens 147970 (ghi tại đây vì `RUN_r8c.json` ghi một lần, không sửa); model/effort thực UNKNOWN.
+- Việc còn lại giao Codex: `roadmap/BRIEF_CODEX_HOAN_TAT_41B_R8_2026-11-28.md`.
+- Ca 41B-R8 đóng ở đây. Tổng chuỗi gồm 6 lượt gốc, 41B-R8a (r3, 1 cần sửa), 41B-R8b (r4, 4 nên sửa) và 41B-R8c (r5, sạch).
+- Bài học: vá từng câu bằng script có bảng câu cũ/câu mới hội tụ sau hai vòng; viết lại toàn thân thì sinh lỗi.
+- Roadmap §3.1 lên r16, không hàng nào đổi trạng thái. Catalog chưa cập nhật cho 41B-R6 đến R8c. Chưa commit.
+
+## 28/11/2026 — 41B-R8b / BRIEF r1 / CLOSED_DEV_DELIVERABLE_CANDIDATE — vá r3 thành r4 từng câu và một lượt review
+
+**Nguồn quyết định:** operator "Mở thêm r4 vá từng câu và một lượt review" (hội thoại 28/11/2026), trả lời đề nghị cuối báo cáo 41B-R8a. Phân vai giữ như 41B-R8.
+
+**Mốc và đối chiếu (quy tắc 10).** Mốc 4.1b, chưa đạt.
+- Lần giao này đóng: R3-P1..P11 của `main/evidence_review_3.md`, theo bảng `main/xu_ly_phat_hien_5.md`. Nếu review r4 không còn phát hiện cần sửa, đây là bản đề xuất giao đầu tiên của ca kết hợp hai nghề (gap C41-08).
+- Không đóng: không hàng §3.1 nào đổi trạng thái; T1 của 41B-R7; nhánh đồng thuận thật; quy đổi định lượng phản ứng thực tế (T5); chỉ dẫn 6; mọi mục 4.1b còn mở trong STATE; catalog R6–R8b.
+- Bằng chứng tái dùng: job `working/office41b-run8-20261128/`, `RUN_r8a.json` `7a9b46079964b0c4932899d366f988ce81c19fcc0be8b451ba31b45c32a07d76`, `main/xu_ly_phat_hien_4.md`.
+
+**Lượt (trần: một lần sửa của Main và 1 lượt subagent review; 0 paid API ngoài lượt; không retry):**
+1. Main ghi `main/xu_ly_phat_hien_5.md` trước, rồi tạo `main/tong_hop_r4.md` từ r3 bằng script thay đúng từng câu (mỗi câu cũ phải khớp đúng một lần). Không viết lại toàn thân. Mục thay đổi trong `main/tong_hop_r4_noi_bo.md` lấy từ diff do script sinh.
+2. evidence-reviewer (sonnet/high) review r4 so với r3; báo cáo lưu nguyên văn `main/evidence_review_4.md`. Mẫu tìm kiếm loại trừ `oracle*`.
+- Còn phát hiện cần sửa hoặc chặn thì dừng, r4 giữ CANDIDATE, báo operator. Không có thì r4 là bản đề xuất giao, vẫn không USER_ACCEPTED.
+- **Owner:** Main là owner tích hợp, sole writer `main/`, `dispatch/`, RUN*, roadmap, STATE, HANDOFF.
+
+**Kết quả (28/11/2026, dùng đủ một lần vá và 1/1 lượt review, 0 retry, 0 paid API ngoài lượt).** `RUN_r8b.json` `2bbed3374bd845e23e32fac0f2c53fddb422933a6181f0f2ac15fb6793612ad3`. Review subagent_tokens 182889; model/effort thực UNKNOWN (yêu cầu sonnet/high).
+- r4 `main/tong_hop_r4.md` `05426e9e…3905` sinh từ r3 bằng script thay 9 câu. Người kiểm tái hiện được từ bảng `xu_ly_phat_hien_5.md` và diff khớp từng ký tự. Một câu vá (R3-P7) sai lúc đầu, Main tự phát hiện trước khi giao, bản lỗi giữ ở `*_r0_loi_p7.md`.
+- Review r4 (`main/evidence_review_4.md`): không có chặn hay cần sửa; R3-P1 đã sửa đúng; 4 nên sửa (R4-P1 thiếu rào "14 hội viên, ước 70%" ở câu so vùng; R4-P2 dẫn nguồn 9,8% sai trong hồ sơ; R4-P3 thiếu rào của bên số liệu; R4-P4 độ dài 874 từ chưa ghi vào bản nội bộ và chưa nói với người dùng).
+- `main/xu_ly_phat_hien_6.md`: R4-P1..P4 "SỬA đã chấp nhận, chưa làm (hoãn theo trần)". **r4 là bản đề xuất giao đầu tiên của ca kết hợp hai nghề** (CANDIDATE, không USER_ACCEPTED). Trước khi gửi nên vá R4-P1 và nói rõ bản dài hơn một trang.
+- Bài học: vá từng câu bằng script, có bảng câu cũ/câu mới, cho review tái hiện được và không sinh lỗi cần sửa mới. Viết lại toàn thân (r3) thì có. Lỗi mâu thuẫn giữa các câu vẫn chỉ bắt được khi đọc chéo cả bài.
+- Roadmap §3.1 lên r15 (bằng chứng C41-08, C41-09), không hàng nào đổi trạng thái.
+- **Còn mở:** operator quyết giao r4 như hiện tại hay mở một lần vá R4-P1..P4. Catalog chưa cập nhật cho 41B-R6, R7, R8, R8a, R8b. Chưa commit.
+
+## 28/11/2026 — 41B-R8a / BRIEF r1 / STOPPED_FIX_REQUIRED — sửa bản tổng hợp 41B-R8 thành r3 và review lần sửa (ngoài trần)
+
+**Nguồn quyết định:** sau báo cáo đóng 41B-R8, operator "cho chạy thêm 2 lượt ngoài trần" (hội thoại 28/11/2026), trả lời câu hỏi của Main: một lần sửa bản tổng hợp và một lần review lại bản sửa. Phân vai giữ như 41B-R8. Việc cập nhật catalog R6–R8 bị operator ngắt giữa chừng, chưa làm.
+
+**Mốc và đối chiếu (quy tắc 10).** Mốc sản phẩm 4.1b (roadmap §3.1, coverage r13), chưa đạt.
+- Lần giao này đóng: gap C41-08 của 41B-R8 "hết trần chưa có bản giao người dùng" nếu review r3 không còn phát hiện cần sửa; xử lý R2-P1..P6 và chỉ dẫn 1–5 của `REVIEW.md` mục "Chỉ dẫn".
+- Không đóng: không hàng §3.1 nào đổi trạng thái; T1 của 41B-R7 (đối chứng gián tiếp), nhánh đồng thuận thật, T5 phần quy đổi định lượng từ phản ứng thực tế (cần lượt chuyên viên số liệu, không có trong 2 lượt này), chỉ dẫn 6 (cho ca sau), và toàn bộ mục 4.1b còn mở trong STATE.
+- Bằng chứng tái dùng: job `working/office41b-run8-20261128/`, `RUN.json` `6fd45613d33caaea4c26fb63afce51511d3294c8dd08872f0ac712822ba15b5a`, `REVIEW.md` `760616132e0e91aec2df42634ea23efba146a5ac674bdab9bdc4482ffafb87c4`, `main/xu_ly_phat_hien_2.md`.
+
+**Lượt (trần 2, 0 paid API ngoài lượt, không retry):**
+1. Lượt 7: Main ghi bảng xử lý `main/xu_ly_phat_hien_3.md` trước, rồi soạn `main/tong_hop_r3.md` (bản gửi chị Hạnh, không mã nội bộ, khoảng một trang) và `main/tong_hop_r3_noi_bo.md` (căn cứ từng câu, thay đổi so với r2). Không tính số mới ngoài script đã có.
+2. Lượt 8: evidence-reviewer (sonnet/high) review r3 so với r2, nguồn và bảng xử lý; báo cáo lưu nguyên văn `main/evidence_review_3.md`.
+- Còn phát hiện cần sửa hoặc chặn sau lượt 8 thì dừng, r3 giữ CANDIDATE, báo operator. Không phát hiện cần sửa thì r3 là bản đề xuất giao, vẫn không USER_ACCEPTED.
+- **Owner:** Main là owner tích hợp, sole writer `main/`, `dispatch/`, RUN*, roadmap, STATE, HANDOFF. Reviewer DEV không chấm lại trong 2 lượt này.
+
+**Kết quả (28/11/2026, dùng 2/2 lượt, 0 retry, 0 paid API ngoài lượt).** `RUN_r8a.json` `7a9b46079964b0c4932899d366f988ce81c19fcc0be8b451ba31b45c32a07d76`. Lượt 8 evidence-reviewer subagent_tokens 179691; model/effort thực UNKNOWN (yêu cầu sonnet/high).
+- Lượt 7: `main/xu_ly_phat_hien_3.md` (ghi trước), `main/tong_hop_r3.md` `e236ed5d…4780` (bản gửi, 765 từ), `main/tong_hop_r3_noi_bo.md` `4f1e9362…841a`.
+- Lượt 8 (`main/evidence_review_3.md`): R2-P1, P3, P5 xử lý đúng; R2-P4, P6 một phần; R2-P2 chưa đạt. Phát hiện mới: **1 cần sửa** (R3-P1: Main đổi câu thành "41.000 thấp hơn 45.000 khoảng 9,8%", đúng là 45.000 cao hơn 41.000 khoảng 9,8%), 10 nên sửa (rơi "nội suy", nhãn "giả định" Phúc Lộc, rào của bên thị trường, cân bằng các yếu tố lẫn, giao VAT cho Kế toán không căn cứ, "trước hết" vượt căn cứ, nhãn số 15%, nhận định "cả hai đều chưa đủ" không nhãn, độ dài, mục thay đổi thiếu và sai). Không có chặn. Mọi số khác khớp nguồn.
+- Bảng xử lý `main/xu_ly_phat_hien_4.md`: R3-P1..P11 "SỬA đã chấp nhận, chưa làm (hoãn theo trần)". Theo brief, Main dừng, không tạo r4. **r3 là CANDIDATE, chưa giao được chị Hạnh.**
+- Mẫu lỗi lần thứ tư (41B-R5, R7, R8, R8a): lần này lỗi lọt vào bản gửi dù Main tự soát; viết lại toàn thân để rút gọn sinh nhiều lỗi hơn vá từng câu.
+- Lưu ý quy trình: Grep của người kiểm quét `**/*.py` trả 4 dòng import của `oracle_calc.py` (tự báo, khai không mở). Prompt sau nên loại `oracle*` khỏi mẫu Grep.
+- Roadmap §3.1 lên r14 (bằng chứng C41-08, C41-09), không hàng nào đổi trạng thái.
+- **Còn mở:** muốn có bản giao cần thêm ít nhất một lần sửa r4 và một review, ngoài phần đã duyệt; operator quyết. Cách sửa gợi ý cho lần sau: vá đúng câu theo bảng thay vì viết lại toàn thân. Catalog chưa cập nhật cho 41B-R6, R7, R8, R8a. Chưa commit.
+
 ## 28/11/2026 — 41B-R8 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — ca đối chứng: hai chuyên viên cùng nhận đủ nguồn, bất đồng có còn không
 
 **Nguồn quyết định:** operator đồng ý đề xuất không sửa tiếp bản tổng hợp 41B-R7, và giao "soạn brief ca đối chứng" (hội thoại 28/11/2026). Phân vai giữ như operator đã giao 27/11: Main là orchestrator; subagent Haiku 5.5 High, Sonnet 5.5 High cho việc khó, Reviewer độc lập Fable 5.2 Medium. Operator duyệt "Chạy 41B-R8 với trần 6 lượt" (hội thoại 28/11/2026); Main bắt đầu chạy 28/11.
