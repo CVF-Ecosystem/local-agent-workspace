@@ -2,6 +2,8 @@
 
 ## 28/11/2026 — 41B-R8c / BRIEF r1 / CLOSED_DEV_DELIVERABLE — vá 4 điểm R4-P1..P4 thành r5 và một lượt review (vòng cuối)
 
+**Bàn giao Codex (BRIEF r1):** Đã commit và push hồ sơ 41B-R8a–R8c lên `origin/main` (`e6c6127`). Commit cập nhật catalog đến 41B-R8c ghi kèm dòng bàn giao này.
+
 **Nguồn quyết định:** operator "Vá thêm 4 điểm và một lượt review. Làm cho dứt điểm, lòng vòng quá" (hội thoại 28/11/2026).
 
 **Mốc và đối chiếu (quy tắc 10).** Mốc 4.1b, chưa đạt. Lần này đóng R4-P1..P4 (`main/xu_ly_phat_hien_6.md`) để có bản giao không còn điểm nên sửa đã biết. Không đóng: mọi mục 4.1b còn mở trong STATE, T1 của 41B-R7, T5, catalog R6–R8c.
