@@ -168,9 +168,22 @@ of Claude, Codex or Antigravity. It does not change any app's global configurati
 - Knowledge specific to one domain: a domain pack in `packs/`, installed with `python tools/pack.py add <name>`.
 - Before handing over a deliverable: `python tools/check_output.py <file>` and the checklist in `office-documents`.
 
-## License
+## License and credits
 
-MIT, see `LICENSE`. The guides, skills and templates are under the same license.
+The parts written for LAW (guides, tools, skills, templates) are under the [MIT](../LICENSE) license. LAW is shared free
+of charge and is not distributed commercially. LAW makes use of some outside repositories; to respect their authors, each
+source is credited below and keeps its original license:
+
+| Part of LAW | Source | License of the source | How it is used |
+|---|---|---|---|
+| Pack `packs/academic-research` (skill `law-academic-research`) | [academic-research-skills](https://github.com/Imbad0202/academic-research-skills/tree/77e77e871aeccf5b5740a3086903f914e58c4204) by Cheng-I Wu (Imbad0202), commit `77e77e8` | [CC BY-NC 4.0](../packs/academic-research/skills/law-academic-research/references/licenses/ARS-LICENSE.txt): non-commercial use only, attribution required | Adapted from the source; the verbatim LICENSE and NOTICE ship in the pack (`packs/academic-research/skills/law-academic-research/references/licenses/`), changes are listed in `packs/academic-research/skills/law-academic-research/references/upstream-notice.md` and `packs/academic-research/skills/law-academic-research/references/integration-map.md`. This part is **not** under MIT. |
+| Skills `office-documents`, `internal-comms`, `doc-coauthoring`, `vietnamese-editing`, `data-charts`, `html-reports`, and the general skill-writing approach (ideas from skill-creator) | [everything-everywhere-for-antigravity](https://github.com/sharkrebel/everything-everywhere-for-antigravity/tree/68a4398e3dd32c83831bc4720024ed95a91c6757) by sharkrebel, commit `68a4398` | LAW's records note only lieflat-charts: [PolyForm Noncommercial 1.0.0](https://github.com/sharkrebel/everything-everywhere-for-antigravity/blob/68a4398e3dd32c83831bc4720024ed95a91c6757/skills/lieflat-charts/LICENSE); other components not recorded | Ideas only, rewritten in Vietnamese; no code, templates or layouts copied. |
+| Pack `packs/phap-ly` | Skill `tu-van-phap-luat` version 1.0 by Nguyễn Duy Tùng | Terms of the original not yet confirmed | Rewritten from ideas; no lists or examples copied. |
+| Skills `vn-admin-documents`, `office-documents`, `html-reports` (in part) | Skill `xu-ly-van-phong` version 2.0 by Nguyễn Duy Tùng | Terms of the original not yet confirmed | Rewritten from ideas; settings adjusted to Decree 30/2020/ND-CP. |
+
+To use or distribute LAW commercially, remove the `academic-research` pack or obtain the author's permission, and check
+the terms of the sources not yet confirmed. Details per source (Vietnamese): [reference sources](../docs/NGUON_THAM_KHAO_VI.md).
+This is a credit list, not legal advice.
 
 ## Keeping it light in use
 

@@ -1,5 +1,17 @@
 # HANDOFF
 
+## 29/11/2026 — GHI_NHAN_LICENSE_README / r1 / REVIEWED_FIXED (owner Claude Main)
+
+Operator (29/11): "chúng ta tận dụng các repos để làm việc, không phân phối thương mại. Và để tôn trọng bản quyền, thì các repos này sẽ được ghi nhận rõ lisence trong readme".
+- README.md và en/README.md: thay câu license cũ bằng mục "Giấy phép và ghi nhận nguồn" / "License and credits". LAW theo MIT, chia sẻ miễn phí, không phân phối thương mại; bảng bốn nguồn lấy từ `docs/NGUON_THAM_KHAO_VI.md` và hồ sơ gói:
+  - academic-research-skills (Cheng-I Wu, `77e77e8`, CC BY-NC 4.0, không theo MIT);
+  - everything-everywhere-for-antigravity (sharkrebel, `68a4398`; hồ sơ chỉ ghi license lieflat là PolyForm Noncommercial);
+  - `tu-van-phap-luat` 1.0 và `xu-ly-van-phong` 2.0 của Nguyễn Duy Tùng (chưa xác nhận điều khoản).
+- Có câu lưu ý: dùng thương mại thì bỏ gói học thuật hoặc xin phép.
+- Reviewer độc lập (yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh): ĐẠT CÓ GIỚI HẠN. Main đã sửa đủ 1 cần sửa và 4 nên sửa: thêm `vn-admin-documents` và tên tác giả `xu-ly-van-phong`; câu license repo sharkrebel đúng mức hồ sơ; thêm skill-creator; thêm `integration-map.md`; link CC BY-NC tới `ARS-LICENSE.txt`.
+- Kiểm: `check_package.py --release` exit 0 (1 cảnh báo CRLF sẵn có), `build_guides_html.py --check` exit 0, LF giữ nguyên.
+- Chưa kiểm: license thật của các thành phần khác trong repo sharkrebel; điều khoản hai skill của Nguyễn Duy Tùng. Operator bổ sung nếu biết.
+
 ## 29/11/2026 — DUONG_NANG_CVF_MACHINE / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
 
 Brief: `roadmap/BRIEF_CODEX_DUONG_NANG_CVF_MACHINE_2026-11-29.md`. Mở đường nâng hợp lệ từ rc1/rc2/rc4/rc5 lên source hiện hành. Hướng sửa: ghi cố định trong source các bộ hash closure file máy của từng bản đã giao; chỉ cho nâng khi khớp trọn một bộ; khớp một phần hoặc bị sửa tay thì vẫn chặn. Migration có đụng `ROUTING_POLICY.json`, nên cần review độc lập. Mốc 4.5.

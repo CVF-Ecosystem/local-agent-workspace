@@ -106,4 +106,19 @@ Xem [danh mục kỹ năng](skills/local/shared/README.md) và [hướng dẫn c
 
 Tài liệu lưu local không có nghĩa mô hình AI chạy offline. Khả năng đọc file, dùng công cụ và gọi vai phụ thuộc ứng dụng AI cùng quyền bạn đã cấp.
 
-Giấy phép [MIT](LICENSE).
+## Giấy phép và ghi nhận nguồn
+
+Phần do LAW biên soạn (hướng dẫn, công cụ, skill, mẫu) theo giấy phép [MIT](LICENSE). LAW được chia sẻ miễn phí,
+không phân phối thương mại. LAW tận dụng một số repo bên ngoài; để tôn trọng bản quyền, mỗi nguồn được ghi nhận dưới đây
+và giữ giấy phép của tác giả gốc:
+
+| Thành phần trong LAW | Nguồn | Giấy phép của nguồn | Cách dùng |
+|---|---|---|---|
+| Gói `packs/academic-research` (skill `law-academic-research`) | [academic-research-skills](https://github.com/Imbad0202/academic-research-skills/tree/77e77e871aeccf5b5740a3086903f914e58c4204) của Cheng-I Wu (Imbad0202), commit `77e77e8` | [CC BY-NC 4.0](packs/academic-research/skills/law-academic-research/references/licenses/ARS-LICENSE.txt): chỉ dùng phi thương mại, phải ghi nguồn | Điều chỉnh từ nguồn; LICENSE và NOTICE nguyên văn kèm trong gói (`packs/academic-research/skills/law-academic-research/references/licenses/`), phần thay đổi ghi ở `packs/academic-research/skills/law-academic-research/references/upstream-notice.md` và `packs/academic-research/skills/law-academic-research/references/integration-map.md`. Phần này **không** theo MIT. |
+| Skill `office-documents`, `internal-comms`, `doc-coauthoring`, `vietnamese-editing`, `data-charts`, `html-reports`, và cách viết skill chung (ý tưởng từ skill-creator) | [everything-everywhere-for-antigravity](https://github.com/sharkrebel/everything-everywhere-for-antigravity/tree/68a4398e3dd32c83831bc4720024ed95a91c6757) của sharkrebel, commit `68a4398` | Hồ sơ LAW chỉ ghi giấy phép của lieflat-charts: [PolyForm Noncommercial 1.0.0](https://github.com/sharkrebel/everything-everywhere-for-antigravity/blob/68a4398e3dd32c83831bc4720024ed95a91c6757/skills/lieflat-charts/LICENSE); thành phần khác chưa ghi nhận | Chỉ tham khảo ý tưởng, viết mới bằng tiếng Việt; không chép mã, mẫu hay bố cục. |
+| Gói `packs/phap-ly` | Skill `tu-van-phap-luat` bản 1.0 của Nguyễn Duy Tùng | Chưa xác nhận điều khoản của bản gốc | Viết lại từ ý tưởng, không chép danh mục hay ví dụ. |
+| Skill `vn-admin-documents`, `office-documents`, `html-reports` (một phần) | Skill `xu-ly-van-phong` bản 2.0 của Nguyễn Duy Tùng | Chưa xác nhận điều khoản của bản gốc | Viết lại từ ý tưởng; thông số chỉnh theo Nghị định 30/2020/NĐ-CP. |
+
+Muốn dùng hay phân phối LAW cho mục đích thương mại thì phải bỏ gói `academic-research` hoặc xin phép tác giả, và tự kiểm
+điều khoản của các nguồn chưa xác nhận. Chi tiết từng nguồn: [Nguồn tham khảo](docs/NGUON_THAM_KHAO_VI.md). Đây là ghi nhận
+nguồn, không phải ý kiến pháp lý.
