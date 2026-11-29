@@ -89,3 +89,8 @@
 - Trạng thái `DONE_PENDING_REVIEW` hoặc `STOPPED_<lý do>`.
 - **`.agent/STATE.md`:** chỉ cập nhật dòng 4.5 và một câu ở "Next milestone".
 - Trả lời operator bằng lời thường, kèm khối "Khai báo thực hiện" theo `AGENTS.md`.
+
+## 6. Bổ sung 29/11/2026 (operator đồng ý) — chỉ thêm, không đổi mục 1–5
+
+- Trong phần A, kiểm thêm: ZIP candidate có chứa `packs/academic-research/` không (gói CC BY-NC 4.0, ứng viên `REVIEW/DEFER`, nhánh học thuật đang PAUSED). Nếu có, ghi đúng đường dẫn, kèm việc `LICENSE`/`NOTICE` của gói có đi cùng không và hash `pack.json`. Đối chiếu với các câu về license trong README/RELEASING/CHANGELOG (phần D).
+- Chỉ báo phát hiện. Không gỡ gói khỏi bản giao, không đổi build hay danh mục phát hành. Quyết định có cho gói CC BY-NC đi kèm bản phát hành thuộc operator.
