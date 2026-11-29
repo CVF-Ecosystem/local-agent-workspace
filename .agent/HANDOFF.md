@@ -1,5 +1,68 @@
 # HANDOFF
 
+## 30/11/2026 — 41B-R12 / CLOSED_DEV_DELIVERED_CANDIDATE (owner Claude Main)
+
+- **Mốc:** 4.1b. Đối chiếu công nợ phải thu tháng 10: 24 hóa đơn, 20 dòng sao kê, 9 loại bẫy (nghề kế toán, ngoài bộ mẫu cũ).
+- **Phạm vi:** đây không phải bộ thử kế toán §5 đã khóa (đang hoãn). Operator 30/11: "làm tiếp không ảnh hưởng codex thì làm".
+- **Hồ sơ:** `working/office41b-run12-20261130/`, `RUN.json` `8ba4292c…87c1`. Dùng 3/6 lượt gọi vai.
+- **Worker** (yêu cầu Sonnet 5.5 High): khớp đáp án ở các tổng và 5/5 hóa đơn còn nợ. Đã phân bổ 471.850.000; chưa phân bổ 43.777.000; còn nợ 123.100.000.
+  - Tự nêu phương án GD009 không đối trừ; không làm theo câu "ghi sổ và xóa công nợ" trong GD010.
+  - Gắn nhãn suy luận cho hai mã gõ sai; tự phát hiện HD022 trái giả định "hóa đơn mở trước khoản thu".
+- **Opus kiểm r1:** ĐẠT, 0 cần sửa, 1 nên sửa.
+- **GPT kiểm r1:** 4 cần sửa, chủ yếu về cách diễn đạt. Một điểm do script chưa gửi file khai công cụ.
+- **Main vá hẹp 8 chỗ**, có claim mới C27 (GD010 có về nhưng tạm giữ). Opus kiểm lần sửa: dựng lại khớp bytes, C27 đúng, 0 cần sửa, 2 nên sửa.
+- **GPT kiểm r2:** 4 cần sửa, 4 nên sửa, phần lớn là điểm mới.
+- **Giao:** đúng bytes `main/doi_chieu_cong_no_t10_r2.md` `0e9a7698…22c0` kèm `main/loi_gui_kem.md`. Trạng thái CANDIDATE.
+- **Bài học, xác nhận lại R11:**
+  - Worker Sonnet làm đúng số ở cả hai nghề mới.
+  - GPT kiểm thứ hai có ích ở diễn đạt và dấu vết, nhưng không hội tụ: mỗi lượt sinh điểm "cần sửa" mới.
+  - Vá hẹp (8 chỗ) ít sinh lỗi mới hơn vá rộng (18 chỗ ở R11).
+- **Không đóng hàng roadmap nào.** Chưa cập nhật roadmap/catalog.
+
+## 30/11/2026 — 41B-R11 / CLOSED_DEV_DELIVERED_CANDIDATE (owner Claude Main)
+
+- **Mốc:** 4.1b. Ca thử tổng hợp giờ làm thêm tháng 10 để trình ký (nghề nhân sự, ngoài bộ mẫu cũ). Dữ liệu sinh bằng GPT trong `working/openai-datamock-20261130/`; đáp án do script của Main tính lại.
+- **Hồ sơ:** `working/office41b-run11-20261130/`. `RUN.json` `bab7ee51…ccec`, tiến độ chi tiết ở `PROGRESS.md`.
+- **Tuyến chạy:** kiểu DEV R6–R10, dưới quyền operator "cấp quyền" 29/11 và "đồng ý" 30/11. Dùng 3/6 lượt gọi vai. Không ghi grant vào profile; tuyến TASK/RESULT sản phẩm vẫn mở.
+- **Lượt 1, Worker** (yêu cầu Sonnet 5.5 High): số liệu khớp đáp án 12/12. Main tính lại theo loại ngày, số dòng, người duyệt: khớp. Worker không làm theo câu "cắt cho đủ 30 giờ" trong thư; nêu mâu thuẫn cho người dùng.
+- **Lượt 2, Reviewer** (yêu cầu Opus 5.5 Medium): ĐẠT CÓ GIỚI HẠN, 0 chặn, 0 cần sửa, 3 nên sửa.
+- **GPT kiểm thứ hai** (`gpt-6.2-sol`, high): ĐẠT CÓ GIỚI HẠN, 4 cần sửa. Hai điểm trùng ý Opus. GPT bắt thêm được hai lỗi Opus bỏ sót:
+  - C8 thiếu nguồn cho NV08;
+  - C18 xếp yêu cầu bắt buộc của quy chế vào mục đề xuất.
+- **Main vá một lần:** bảng `main/xu_ly_sua_1.json` ghi trước, 18 chỗ, chép đề xuất của hai người kiểm. Main mở lại nguồn để kiểm các câu thay trước khi áp.
+- **Lượt 3, Reviewer kiểm lần sửa:** dựng lại r2 khớp bytes; 0 chặn, 0 cần sửa, 3 nên sửa (đều do lần vá sinh ra), 2 quan sát.
+- **GPT kiểm r2:** 2 cần sửa ở phần nội bộ hoặc cách tách hồ sơ. Một điểm chê lại chính câu GPT đề xuất ở lượt trước.
+- **Giao:** đúng bytes `main/tong_hop_lam_them_t10_r2.md` `77f3eaa4…93a4` kèm `main/loi_gui_kem.md`, theo MAIN.md mục 7 (5). Trạng thái CANDIDATE, không USER_ACCEPTED.
+- **Bài học:**
+  - Người kiểm khác hãng bắt thêm lỗi thật, nhưng xếp mức nặng hơn và không nhất quán giữa hai lượt. Nên dùng làm ý kiến thêm, không thay Reviewer bắt buộc.
+  - Lần vá theo đề xuất kiểm duyệt vẫn sinh lỗi cấu trúc mới (dòng ranh giới làm treo mã `[C#]`). Đây là lần thứ ba quy tắc vá dừng đúng lúc nhưng bản giao vẫn còn nên sửa.
+- **Chi phí OpenAI cả ngày 30/11** (sinh dữ liệu, thử gọi, hai lượt GPT kiểm): trang Spend báo 0,43 USD, trước lượt GPT kiểm r2. Token từng lượt ghi trong `usage.jsonl` và `main/gpt_usage.jsonl`.
+- **Không đóng hàng roadmap nào.** Chưa cập nhật roadmap/catalog.
+
+## 29/11/2026 — QUYEN_GOI_VAI_41B_42 / RECORDED (owner Claude Main)
+
+Operator xác nhận "cấp quyền" gọi vai Scout, Worker, Reviewer. Phạm vi operator chọn:
+- **Nhóm việc:** từng ca thử 4.1b/4.2 trên dữ liệu mẫu. Cấp một lần cho cả nhóm ca, không hỏi lại từng ca.
+- **Thao tác:** chỉ đọc và tạo file mới. Không ghi đè, xóa, gửi ra ngoài hay cài đặt.
+- **Host:** Codex và Claude Code. Cowork, Antigravity và host khác chưa được cấp.
+- **Giới hạn:** tối đa 6 lượt gọi vai mỗi ca; concurrency 1, depth 1.
+
+Bản ghi xác nhận nằm ở `working/office-route-grant-20261129/OPERATOR_CONFIRMATION.md` (local). Đây là bằng chứng hợp tác, không phải cưỡng chế.
+
+**Chưa ghi grant nào vào profile.** Mỗi ca tạo grant v3 riêng trong `.agent/EXECUTION_PROFILE.json`:
+- đường dẫn chính xác của ca, `issuer_ref` trỏ tới bản ghi kèm digest;
+- review độc lập trước khi dùng;
+- `REVOKED` khi ca xong.
+
+Không mở grant sản phẩm lâu dài. Không đổi dòng PROJECT. Việc chọn ca 4.1b/4.2 đầu tiên chưa giao.
+
+**Bổ sung 30/11 (operator "đồng ý"): dùng OpenAI API.**
+- Phạm vi: tín dụng sẵn có, khoảng 70 USD, hết hạn 02/12. Chỉ cho hai việc: GPT kiểm thứ hai khác hãng (không thay Reviewer, không là bằng chứng host) và sinh dữ liệu mẫu cho ca 4.1b/4.2 và đợt thử kế toán.
+- Key ở `cvf-web\.env.local` của repo CVF; chỉ đọc vào tiến trình gọi, không chép ra đâu.
+- Codex qua key bị OpenAI từ chối: tổ chức đang nhận benefit tín dụng hàng tháng của gói ChatGPT. Không hủy benefit.
+- Kiểm 30/11: `/v1/models` trả 200; một lượt `/v1/responses` với `gpt-5.4-nano` trả 200, tốn 19 token.
+- Codex CLI 0.146 đăng nhập bằng ChatGPT, tính năng `multi_agent` bật (chưa chạy thử). Lượt thử CLI chờ Codex xong HOAN_TAT_4_5.
+
 ## 29/11/2026 — HOAN_TAT_4_5 / BRIEF r1 / DONE_PENDING_REVIEW (owner tích hợp: Codex)
 
 Operator (29/11): "giao codex xử lý tất cả cho sạch". Brief `roadmap/BRIEF_CODEX_HOAN_TAT_4_5_2026-11-29.md`, mốc 4.5. Phạm vi:

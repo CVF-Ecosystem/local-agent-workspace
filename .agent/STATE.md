@@ -27,7 +27,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Open items
 
-- 4.1b: điều kiện gọi thư tín khi không có thư đến (41B-R9 làm được bằng điều khoản hợp đồng, nhưng phương pháp thư tín chưa viết cho trường hợp này, chờ owner phương pháp); hai chuyên viên kết luận ngược nhau (41B-R7 chia nguồn; 41B-R8 đủ nguồn vẫn nghiêng ngược chiều nhẹ; 41B-R9 nhánh đồng thuận thật; vẫn chỉ gián tiếp, cần ca ngược chiều có đối chứng trực tiếp); lần sửa của Main hay sinh câu vượt căn cứ (41B-R5, R7, R8, R8a; R9 vá từng câu ngay lần đầu vẫn sinh 1 câu cần sửa); giữ quyết định đã chốt và ranh giới sửa nhỏ của Reviewer (mỗi mục mới một ca, 41B-R6); Main tự sửa hay giao người soạn lần sửa (chờ owner phương pháp); chất lượng ngoài bộ mẫu theo từng nghề; định dạng ngoài text; route sản phẩm trên host công bố.
+- 4.1b: ca 41B-R11 (30/11, nhân sự, ngoài bộ mẫu cũ) đã giao bản nháp. Số liệu đúng; Worker không làm theo chỉ thị trái quy chế trong thư. Có thêm GPT kiểm thứ hai: bắt được lỗi Opus bỏ sót, nhưng xếp mức nặng và không nhất quán. Chi tiết ở HANDOFF 41B-R11. Ca 41B-R12 (30/11, kế toán: đối chiếu công nợ) cũng giao bản nháp; Worker đúng số; Opus chấm ĐẠT ở r1. Còn: điều kiện gọi thư tín khi không có thư đến (41B-R9 làm được bằng điều khoản hợp đồng, nhưng phương pháp thư tín chưa viết cho trường hợp này, chờ owner phương pháp); hai chuyên viên kết luận ngược nhau (41B-R7 chia nguồn; 41B-R8 đủ nguồn vẫn nghiêng ngược chiều nhẹ; 41B-R9 nhánh đồng thuận thật; vẫn chỉ gián tiếp, cần ca ngược chiều có đối chứng trực tiếp); lần sửa của Main hay sinh câu vượt căn cứ (41B-R5, R7, R8, R8a; R9 vá từng câu ngay lần đầu vẫn sinh 1 câu cần sửa); giữ quyết định đã chốt và ranh giới sửa nhỏ của Reviewer (mỗi mục mới một ca, 41B-R6); Main tự sửa hay giao người soạn lần sửa (chờ owner phương pháp); chất lượng ngoài bộ mẫu theo từng nghề; định dạng ngoài text; route sản phẩm trên host công bố.
 - 4.2: sửa yêu cầu và tiếp phiên đúng việc; nguồn đổi giữa chừng, kết quả về muộn, dừng việc. Phần gọi vai bị chặn vì profile chưa cấp quyền.
 - 4.3: nguồn đúng phạm vi, bảo toàn dữ liệu khi lưu, gián đoạn, khôi phục.
 - 4.4: kiểm Word, Excel, HTML theo host thật. Nếu giao Excel173 thì còn phải tính, lưu, mở lại, in bằng Excel thật.
@@ -37,12 +37,13 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Waiting on user
 
-- Quyết định có cấp quyền gọi vai (Scout, Worker, Reviewer) trong profile hay không. Đây là điều kiện để làm route sản phẩm ở 4.1b và 4.2.
+- Không còn việc chờ về quyền gọi vai (operator đã cấp 29/11, xem Decisions).
 
 ## Decisions
 
 - Bám roadmap và form CVF 1.4 (tiếp nhận 27/11/2026); đổi phạm vi cần operator quyết, không tự đóng mốc từ số test.
 - Giao việc bảo trì: Main điều phối; subagent Haiku 5.5 High, Sonnet 5.5 High cho việc khó; reviewer độc lập Opus 5.5 Medium (operator 29/11/2026; trước đó Fable 5.2 Medium từ 27/11). Phân vai cũ Terra/Sol/Astra áp cho việc đã giao trước đó; chi tiết ở HANDOFF.
+- Quyền gọi vai (operator 29/11/2026: "cấp quyền"): áp cho các ca thử 4.1b/4.2 trên dữ liệu mẫu, host Codex và Claude Code. Vai chỉ đọc và tạo file mới; tối đa 6 lượt gọi vai mỗi ca. Mỗi ca có grant riêng đúng thư mục ca, được review độc lập trước khi dùng và thu hồi khi xong. Bản ghi xác nhận ở working/office-route-grant-20261129/. Bổ sung 30/11 (operator "đồng ý"): dùng tín dụng OpenAI API (khoảng 70 USD, hết hạn 02/12) cho hai việc: GPT kiểm thứ hai khác hãng, và sinh dữ liệu mẫu cho các ca đó. Không dùng Codex qua key, không đụng dữ liệu thật.
 - Ưu tiên 4.1 rồi 4.2; chuẩn 4.3–4.4 áp xuyên suốt. Dùng native khi đủ; gói chỉ bổ sung phần thiếu đã tiếp nhận.
 - Khóa Alibaba dùng chung ở .agent/private/model_gateway/alibaba/, không đưa vào Git, không đọc khi không cần.
 - Không chạy lại artifact54 hay Excel COM khi chưa có bằng chứng mới; không tự cộng hay đặt lại chi phí đã ghi.
