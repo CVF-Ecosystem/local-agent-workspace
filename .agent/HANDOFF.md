@@ -1,5 +1,9 @@
 # HANDOFF
 
+## 29/11/2026 — KIEM_CANDIDATE_4_5 / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
+
+Operator (29/11): "giao codex xử phần còn lại đi", sau khi CI `39c6062` xanh 5/5. Brief: `roadmap/BRIEF_CODEX_KIEM_CANDIDATE_4_5_2026-11-29.md`. Mốc 4.5 và phần source sạch của 4.0. Kiểm candidate cố định từ CI: ZIP và checksum, clone sạch toàn bộ test, tạo mới VI/EN, adopt/upgrade/downgrade theo T39, mở APP, tài liệu khớp thực tế. Không tag hay publish, không sửa mã. Ngoài phạm vi: quyền phát hành, artifact54, luồng 4.1–4.2 trên bản đóng gói, đợt thử kế toán (operator và Main chạy song song; Codex không sửa thư mục của đợt đó, chỉ ghi HANDOFF/STATE một lần ở cuối).
+
 ## 29/11/2026 — ACCOUNTING_NATIVE_ADOPTION / BRIEF r2 / REVIEWED — 4B ĐẠT; bộ thử sẵn sàng, chờ operator chạy runbook r2
 
 **Review độc lập do Claude Main gọi (yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh):**
