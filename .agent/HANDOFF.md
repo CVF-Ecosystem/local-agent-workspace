@@ -1,5 +1,19 @@
 # HANDOFF
 
+## 29/11/2026 — DUONG_NANG_CVF_MACHINE / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
+
+Brief: `roadmap/BRIEF_CODEX_DUONG_NANG_CVF_MACHINE_2026-11-29.md`. Mở đường nâng hợp lệ từ rc1/rc2/rc4/rc5 lên source hiện hành. Hướng sửa: ghi cố định trong source các bộ hash closure file máy của từng bản đã giao; chỉ cho nâng khi khớp trọn một bộ; khớp một phần hoặc bị sửa tay thì vẫn chặn. Migration có đụng `ROUTING_POLICY.json`, nên cần review độc lập. Mốc 4.5.
+
+## 29/11/2026 — Review độc lập KIEM_CANDIDATE_4_5 (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
+
+- **Commit tài liệu `4971fb9`: ĐẠT CÓ GIỚI HẠN.** Không câu nào khẳng định đã phát hành hay nghiệm thu; khớp HANDOFF; VI/EN cùng nội dung. `build_guides_html.py --check` exit 0 (10 trang); `check_package.py --release` exit 0, 1 cảnh báo CRLF sẵn có. `gh release view v1.8.0`: Latest là tag `v1.8.0`, asset `local-agent-workspace-v1.9.0-rc2.zip`, nhưng tiêu đề trang release là "Local Agent Workspace v1.9.0"; README chưa nêu tiêu đề này. RELEASING mục 5 chỉ nêu rc5, trong khi blocker rộng hơn.
+- **Blocker nâng cấp: guard đúng như code, thiếu đường nâng hợp lệ.**
+  - Chặn ở `check_package.py` `cvf_target_problems`: file máy `.cvf` phải trùng bytes bản giao mới, không xét VERSION. Ngoại lệ "bytes nguyên bản gói cũ" chỉ áp cho `CVF_DEPENDENCIES`. `--force` không vượt được. Lời `block_steps` dẫn người dùng vào vòng lặp.
+  - Tái hiện trong thư mục tạm riêng (đã xóa): preview exit 1 `CVF_MACHINE_DIFFERS` tại `loader.py`, `changes:false`, 316 file trước/sau không đổi.
+  - So blob: rc1 = rc2 = rc4, khác hiện hành ở `ROUTING_POLICY.json` và `loader.py`; rc5 khác ở `loader.py`. **Người dùng rc4 (bản đang công bố) cũng bị chặn.** Bản 1.8.0 không có `.cvf`, không bị chặn này. Bytes rc4 thật trong ZIP phát hành chưa tải về đối chiếu.
+- **License:** README EN dòng 173 nói guides/skills/templates đều MIT, mâu thuẫn với skill `law-academic-research` theo CC BY-NC 4.0 có trong ZIP (`ARS-LICENSE.txt` `b3848009…`). README VI dòng 109 không sai nhưng thiếu ghi chú ngoại lệ. Chờ operator quyết.
+- Reviewer không sửa file.
+
 ## 29/11/2026 — KIEM_CANDIDATE_4_5 / BRIEF r1 / STOPPED_RC5_UPGRADE_BLOCKED
 
 Owner tích hợp Codex. Mốc 4.5 và phần kiểm source sạch 4.0. Lúc chọn sau `git fetch`, workspace sạch, HEAD và `origin/main` khớp `bf791ec`, sổ live cờ `S`. Candidate cố định `54e94a9e7d44ae4e408f89c810f8c174e704285a`, chứa `ae998ca`, có đủ 5/5 job xanh và 5 artifact. Hai commit đến `bf791ec` chỉ đổi HANDOFF/STATE và roadmap, ZIP không chứa các commit đó. [GitHub Actions 46259947903](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46259947903)
