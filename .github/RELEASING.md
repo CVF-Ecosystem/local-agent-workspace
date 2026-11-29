@@ -22,9 +22,9 @@ Maintainer guide for the source repository. The `.github/` folder is never packa
 
 Chỉ coi một ô là hỗ trợ chính thức khi job CI tương ứng đã chạy xanh trên commit sắp phát hành; các skip và phạm vi sử dụng vẫn phải được xem xét.
 
-### Bằng chứng candidate CI nội bộ ngày 29/11/2026
+### Bằng chứng candidate CI nội bộ ngày 30/11/2026
 
-Commit `54e94a9e7d44ae4e408f89c810f8c174e704285a`, [CI 46259947903](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46259947903). Cả năm job đều đạt và mỗi ZIP đi kèm báo cáo 4/4 cổng đạt. Mỗi cổng hành vi chạy 1.837 ca.
+Commit `9a7ac44e1a4ecddb77ae1ab59205fe8214b64e6e`, [CI 46288251252](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46288251252). Cả năm job đều đạt. Mỗi ZIP có báo cáo 4/4 cổng đạt. Bước kiểm hành vi riêng và cổng hành vi trong build cùng chạy 1.843 ca mỗi job, 0 lỗi.
 
 | Runner CI | Python | Skip ở cổng hành vi |
 |---|---|---|
@@ -32,7 +32,7 @@ Commit `54e94a9e7d44ae4e408f89c810f8c174e704285a`, [CI 46259947903](https://gith
 | Ubuntu | 3.8.18 và 3.12.16 | 475 mỗi job |
 | macOS | 3.12.10 | 475 |
 
-Báo cáo `.gate.json` ghi từng lý do skip, gồm Chromium hoặc thư viện tùy chọn vắng mặt và các ca chỉ chạy trên Windows/NTFS. Ma trận này ghi bằng chứng kỹ thuật của đúng snapshot CI nội bộ; phạm vi sử dụng trên host người dùng và quyết định hỗ trợ chính thức cần bằng chứng riêng.
+Báo cáo `.gate.json` ghi từng lý do skip, gồm Chromium hoặc thư viện tùy chọn vắng mặt và các ca chỉ chạy trên Windows/NTFS. Ca file symlink mới của nâng cấp CVF đạt ở cả năm job. Các ô CI ghi bằng chứng kỹ thuật của đúng candidate nội bộ. Phạm vi trên host người dùng và quyết định hỗ trợ chính thức cần bằng chứng riêng.
 
 ### Prototype văn phòng nội bộ và RC4
 
@@ -80,13 +80,15 @@ Trạng thái cổng: `passed` (đạt), `failed` (lỗi), `skipped` (bỏ qua v
 - **Báo cáo** `<ZIP>.gate.json`, schema `local-agent-workspace/release-gate-v1`: `version`, `kind` (`official` hoặc `rc`), `rc`, `skip_check`, `archive`, `archive_sha256`, `gates` (tên, trạng thái, `duration_s`, `detail`), `platform` (`system`, `release`), `python`, `git` (`commit`, `dirty`; `null` nếu không có git), `branding`, `generated_utc`.
 - **Nhận diện đơn vị**: logo, `assets/branding.json` và font trong `assets/fonts/` của thư mục nguồn được đóng kèm ZIP; `assets/branding.js` dựng lại từ `branding.json`. Danh sách ghi ở `branding` trong báo cáo. Các file này không vào MANIFEST nên nâng cấp không ghi đè. Bỏ bằng `--no-branding` (ví dụ bản công khai chung). File khác trong `assets/` vẫn làm cổng không đạt.
 - Ngân sách gate hành vi là 1.800 giây. CI Windows/Python 3.12 đã chạy thành công bước hành vi trong 1.108 giây; build RC2 đầu tại `30b7abe` hết 900 giây và không tạo ZIP. Tăng ngân sách giữ nguyên mọi test và điều kiện đạt; hết thời gian vẫn `failed`, không tạo artifact.
-- Thời gian của từng mục ZIP được cố định, không lấy giờ build. So SHA-256 của ZIP trong đúng phạm vi môi trường build. Các ZIP của run 46259947903 có cùng danh sách và nội dung file; SHA-256 của hai artifact Windows khác SHA-256 trên Ubuntu/macOS do byte nhận diện hệ điều hành đã tạo mục trong metadata ZIP. Dùng `archive_sha256` trong báo cáo của từng ZIP. `MANIFEST.sha256` đối chiếu theo quy tắc EOL của `check_package.py --verify`; phép so liên nền tảng có thể đối chiếu thêm hash bytes thô của từng file.
+- Thời gian của từng mục ZIP được cố định, không lấy giờ build. So SHA-256 của ZIP trong đúng phạm vi môi trường build. Năm ZIP của run 46288251252 có cùng danh sách và bytes của 312 file. SHA-256 của hai ZIP Windows khác SHA-256 trên Ubuntu/macOS do 312 byte nhận diện hệ điều hành tạo mục trong metadata ZIP. Dùng `archive_sha256` trong báo cáo của từng ZIP. `MANIFEST.sha256` đối chiếu theo quy tắc EOL của `check_package.py --verify`; phép so liên nền tảng có thể đối chiếu thêm hash bytes thô của từng file.
 
 ## 5. Quay lại khi nâng cấp (cho người dùng)
 
 Trước khi nâng cấp, giữ một bản sao của project (mục 1 trong `docs/HUONG_DAN_CHUYEN_DOI_PROJECT_CO_SAN_VI.md`). Để quay lại, dùng bản sao đó để khôi phục phần không phù hợp (mục 8 của cùng hướng dẫn). Công cụ nâng cấp mặc định chỉ báo cáo và không xóa file. Nếu nâng cấp bị gián đoạn giữa chừng, dùng `python tools/transaction.py resume|rollback <mã>` hoặc trang "Tình trạng ứng dụng" (mục 9). Bản tiếng Anh: `docs/en/EXISTING_PROJECT_UPGRADE_GUIDE.md`, mục 1, 8 và 9.
 
-Guard cũ chặn rc1, rc2, rc4 và rc5 vì file máy của chúng khác bộ đến dù có cùng VERSION 1.9.0. rc1/rc2/rc4 khác policy v3 và loader, rc5 chỉ khác loader. Bản sửa nhận đúng hai bộ hash byte thô đo từ ZIP đã giao và cập nhật closure bằng một giao dịch. Preview nêu `.cvf/rules/v3/ROUTING_POLICY.json` nếu file quyền đóng gói sẽ đổi. Profile và grant được giữ. Closure thiếu, thừa hoặc ngoài các bộ đã biết vẫn bị chặn; giữ project và báo người bảo trì. Candidate `54e94a9` vẫn mang guard cũ. Cần kiểm lại đường nâng và phục hồi trên ZIP mới trước khi xét phát hành.
+Guard cũ chặn rc1, rc2, rc4 và rc5 vì file máy của chúng khác bộ đến dù có cùng VERSION 1.9.0. rc1/rc2/rc4 khác policy v3 và loader, rc5 chỉ khác loader. Bản sửa nhận đúng hai bộ hash byte thô đo từ ZIP đã giao và cập nhật closure bằng một giao dịch. Preview nêu `.cvf/rules/v3/ROUTING_POLICY.json` nếu file quyền đóng gói sẽ đổi. Thông báo có trong kết quả có cấu trúc và hiện trong đầu ra lệnh của APP. Profile và grant hiện có được giữ. Với closure thiếu, thừa hoặc ngoài các bộ đã biết, công cụ dừng trước khi ghi. Khi đó hãy giữ project và báo người bảo trì.
+
+Trên ZIP Windows/Python 3.12 của candidate `9a7ac44`, đã tạo mới VI/EN, adopt dự án mẫu và nâng từ ZIP thật rc4, rc5 và rc2. Đã kiểm resume, rollback từ rc4 và từ chối hạ. APP mở được trang chính, Gói lĩnh vực và Cập nhật bộ công cụ trên project mới và project đã nâng rc4/rc5. Các phép kiểm local chạy trên Windows 11/NTFS với Python 3.11.9. Chưa chạy lại đường rc1 hoặc vòng đời và APP bằng Python 3.8. Candidate đang chờ review độc lập.
 
 ## 6. Giới hạn còn lại
 
@@ -118,9 +120,9 @@ Anything without evidence of a run is listed as unconfirmed. A CI configuration 
 
 A cell counts as officially supported only when its CI job has passed on the commit being released; skips and intended use still need review.
 
-### Internal CI candidate evidence on 29 November 2026
+### Internal CI candidate evidence on 30 November 2026
 
-Commit `54e94a9e7d44ae4e408f89c810f8c174e704285a`, [CI 46259947903](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46259947903). All five jobs succeeded and every ZIP has a report with four passing gates. Each behaviour gate ran 1,837 tests.
+Commit `9a7ac44e1a4ecddb77ae1ab59205fe8214b64e6e`, [CI 46288251252](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46288251252). All five jobs succeeded. Every ZIP has a report with four passing gates. The standalone behaviour step and the build's behaviour gate each ran 1,843 tests per job, with zero failures or errors.
 
 | CI runner | Python | Behaviour gate skips |
 |---|---|---|
@@ -128,7 +130,7 @@ Commit `54e94a9e7d44ae4e408f89c810f8c174e704285a`, [CI 46259947903](https://gith
 | Ubuntu | 3.8.18 and 3.12.16 | 475 per job |
 | macOS | 3.12.10 | 475 |
 
-The `.gate.json` reports list the reasons for each skip, including unavailable Chromium or optional libraries and tests that require Windows/NTFS. This matrix records technical evidence for the exact internal CI snapshot. User-host workflows and official support require their own evidence.
+The `.gate.json` reports list the reasons for each skip, including unavailable Chromium or optional libraries and tests that require Windows/NTFS. The new CVF upgrade file-symlink test passed on all five jobs. The CI entries record technical evidence for this internal candidate. Official support and user-host workflows require separate evidence.
 
 ### Internal office Prototype and RC4
 
@@ -176,13 +178,15 @@ Gate statuses: `passed`, `failed`, `skipped` (by `--skip-check`, or no `tests/` 
 - **Report** `<ZIP>.gate.json`, schema `local-agent-workspace/release-gate-v1`: `version`, `kind` (`official` or `rc`), `rc`, `skip_check`, `archive`, `archive_sha256`, `gates` (name, status, `duration_s`, `detail`), `platform` (`system`, `release`), `python`, `git` (`commit`, `dirty`; `null` when git is unavailable), `branding`, `generated_utc`.
 - **Organization branding**: the logo, `assets/branding.json` and fonts in `assets/fonts/` of the source folder are packed into the ZIP; `assets/branding.js` is rebuilt from `branding.json`. The list is in `branding` in the report. These files are not in MANIFEST, so upgrades never overwrite them. Leave them out with `--no-branding` (for example a generic public build). Any other file in `assets/` still fails the gate.
 - The behaviour gate budget is 1,800 seconds. The Windows/Python 3.12 CI behaviour step passed in 1,108 seconds; the first RC2 build at `30b7abe` exceeded 900 seconds and created no ZIP. The larger budget keeps every test and pass condition; timeout still means `failed` and no artifact.
-- ZIP entries use fixed timestamps. Compare archive SHA-256 within the same build environment. The ZIPs from run 46259947903 have identical file lists and contents. The two Windows artifacts have a different SHA-256 from the Ubuntu/macOS artifacts because of the originating-OS byte in the ZIP entry metadata. Use the `archive_sha256` in each ZIP's report. `check_package.py --verify` applies its EOL rules to `MANIFEST.sha256`; for a cross-platform comparison, also check the raw bytes of each file.
+- ZIP entries use fixed timestamps. Compare archive SHA-256 within the same build environment. The five ZIPs from run 46288251252 contain the same 312 file paths and bytes. The two Windows ZIPs have a different SHA-256 from the Ubuntu/macOS ZIPs because 312 originating-OS bytes differ in the ZIP entry metadata. Use the `archive_sha256` in each ZIP's report. `check_package.py --verify` applies its EOL rules to `MANIFEST.sha256`; for a cross-platform comparison, also check the raw bytes of each file.
 
 ## 5. Rolling back an upgrade (for users)
 
 Before upgrading, keep a copy of the project (section 1 of `docs/en/EXISTING_PROJECT_UPGRADE_GUIDE.md`). To roll back, use that copy to restore the parts that do not fit (section 8 of the same guide). The upgrade tool only reports by default and does not delete files. If an upgrade is interrupted, use `python tools/transaction.py resume|rollback <id>` or the "App status" page (section 9). Vietnamese version: `docs/HUONG_DAN_CHUYEN_DOI_PROJECT_CO_SAN_VI.md`, sections 1, 8 and 9.
 
-The older guard blocks rc1, rc2, rc4 and rc5 because their machine bytes differ from the incoming set despite sharing VERSION 1.9.0. Rc1/rc2/rc4 differ in the v3 policy and loader; rc5 differs in the loader. The correction accepts two exact raw hash sets measured from shipped ZIPs and updates the closure in one transaction. The preview identifies `.cvf/rules/v3/ROUTING_POLICY.json` if that shipped authority file will change. Profiles and grants are preserved. Missing, extra or unknown closure files remain blocked; keep the project and contact the maintainer. Candidate `54e94a9` still has the older guard. Upgrade and recovery must be checked against the new ZIP before release consideration.
+The older guard blocks rc1, rc2, rc4 and rc5 because their machine bytes differ from the incoming set despite sharing VERSION 1.9.0. Rc1/rc2/rc4 differ in the v3 policy and loader; rc5 differs in the loader. The correction accepts two exact raw hash sets measured from shipped ZIPs and updates the closure in one transaction. The preview identifies `.cvf/rules/v3/ROUTING_POLICY.json` if that shipped authority file will change. The notice is in the structured result and appears in the APP command output. Existing profiles and grants are preserved. If closure files are missing, extra or unknown, the tool stops before writing. In that case, keep the project and contact the maintainer.
+
+On the Windows/Python 3.12 ZIP for candidate `9a7ac44`, the team created new VI/EN projects, adopted a sample project and upgraded from the actual rc4, rc5 and rc2 ZIPs. Resume and rollback from rc4 and downgrade refusal were verified. APP opened Home, Domain Packs and Update Package on both new projects and the upgraded rc4/rc5 projects. Local checks ran on Windows 11/NTFS with Python 3.11.9. The rc1 path and the lifecycle and APP on Python 3.8 were not checked in this run. The candidate is pending independent review.
 
 ## 6. Remaining limits
 
