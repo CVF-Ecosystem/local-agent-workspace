@@ -4,7 +4,7 @@
 
 **Owner:** Codex là owner tích hợp duy nhất khi operator giao, chỉ trong phạm vi dưới đây.
 
-**Trạng thái:** BRIEF r1 / READY_TO_ASSIGN.
+**Trạng thái:** BRIEF r1 / DONE_PENDING_REVIEW. Commit sửa `860c668`, CI `46275255325` xanh 5/5. Claude Main review độc lập; còn kiểm đường nâng và phục hồi trên ZIP CI mới.
 
 ## 1. Mốc và đối chiếu (AGENTS quy tắc 10)
 

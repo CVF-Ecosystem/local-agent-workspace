@@ -1,11 +1,37 @@
 # HANDOFF
 
-## 29/11/2026 — DUONG_NANG_CVF_MACHINE / BRIEF r1 / ACTIVE
+## 29/11/2026 — DUONG_NANG_CVF_MACHINE / BRIEF r1 / DONE_PENDING_REVIEW
 
 - Owner tích hợp Codex, nhận ở `98dbc80`, cây sạch và trùng `origin/main`. Brief `roadmap/BRIEF_CODEX_DUONG_NANG_CVF_MACHINE_2026-11-29.md`. Mốc 4.5/T39: candidate trước đã đạt ZIP, clone sạch, tạo/adopt và phục hồi cùng baseline; lượt này chỉ mở đường nâng các RC đã giao. Còn review độc lập, ZIP mới và kiểm phần C đúng ZIP, luồng 4.1–4.2, phản hồi 4.6, artifact54 và quyền phát hành. Quyết định operator về ghi nhận license giữ theo mục của Main bên dưới.
 - Đã tự kiểm mã: guard so bytes thô với bản đến; ngoại lệ theo plan chỉ áp dụng owner dependency. Từ ZIP thật rc4 và rc5, preview cũ exit 1 với `CVF_MACHINE_DIFFERS`, giữ nguyên lần lượt 278 và 317 file. ZIP có báo cáo cổng và SHA khớp. rc1/rc2/rc4 dùng chung closure 11 file, rc5 là bộ thứ hai; với hiện hành, cặp cũ khác policy v3 và loader, rc5 chỉ khác loader. Đường 1.8.0 không có `.cvf` giữ nguyên.
 - LAW-DA02/03/04/05: chỉ upgrade được công nhận từ bộ hash cố định, kiểm source/owner/closure như hiện hành, snapshot raw trước ghi, dùng journal/resume/rollback hiện có. Preview nêu đúng file quyền sẽ cập nhật; kiểm giữ dữ liệu, profile và grant. Tái dùng ZIP/bằng chứng lần trước, 4 giờ, không gọi agent phụ. Claude Main review độc lập sau khi giao.
-- Kiểm trước push: nâng từ cả bốn ZIP thật vào cây projection tạm đạt preview/apply/verify, giữ profile và dữ liệu thử. Bộ rc4 ngắt sau lần ghi policy, resume và rollback riêng đều đạt. Closure trộn bị chặn. Local: lifecycle 16, release gate 20, package v3 42, current draft 53, tổng 131 ca exit 0. Package check, Guides và EOL đạt. Chờ CI của commit sửa để ghi kết quả chung.
+- Commit mã và hướng dẫn `860c668e1317b80791841707d06e2e5fe1cf65f0`. Guard adopt giữ mặc định nghiêm ngặt. Chỉ upgrade với package nguồn đã qua guard mới xét hai bộ SHA-256 byte thô. Không dùng MANIFEST đích để quyết định hoặc phân loại ghi 11 file máy. Closure thiếu, thừa, trộn, sửa tay hoặc có link vẫn bị chặn. Không cho dùng ngoại lệ này để đi giữa hai bộ lịch sử. Bộ nguồn hợp lệ được ghi trong một journal và ghim hash file đích trước ghi; file trùng bytes được giao dịch giữ nguyên. Apply mới từ chối trước khi lập kế hoạch khi còn journal dở. Với closure lạ, hướng dẫn báo mã chặn và tên file cho bảo trì. Giữ nguyên ROUTING_POLICY, hợp đồng, schema và templates ở source.
+
+**Nguồn hai bộ SHA-256** — toàn bộ 11 hash mỗi bộ theo thứ tự `CVF_MACHINE` trong `tools/check_package.py` tại `860c668`. Đã so trực tiếp byte giải trong bốn ZIP và khớp SHA ZIP trong báo cáo cổng. Ba asset công khai cũng khớp digest và kích thước do GitHub cung cấp. Bộ 1 gồm rc1/rc2/rc4, policy `af141b37c242119c07fe0b6268a498a66ea89efd8caacb9a95cbfb06e7235084`. Bộ 2 là rc5, policy `4577f71406997acbb492c6e163bdb0a2322810ef9664e7c0580489cc1eae2ca2`. Mười hash còn lại giống nhau giữa hai bộ, gồm loader cũ `0a50424e8e767ce8630698da82d44fba373753521dedad3e50dfbcd2d96f99a2`. Đã kiểm ZIP 1.8.0 `a27eb50e1b93cf65cbfb1489412e3d14b5ca228c734c24038e042204cc924bc7` ở `dist/` không có `.cvf`.
+
+| Bộ | ZIP | Commit ghi trong gate | SHA-256 ZIP |
+| --- | --- | --- | --- |
+| 1 | [rc1](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/download/v1.9.0-rc1/local-agent-workspace-v1.9.0-rc1.zip) | `6f39c60b` | `3b0ea0888496a653b9c1ece77d1a13fdd13d5996ffdc2bc5f212775026c703f4` |
+| 1 | [rc2](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/download/v1.9.0-rc2/local-agent-workspace-v1.9.0-rc2.zip) | `5335f68e` | `53a85eac42982cdb0a422fac4d7b59a644fbc2305d4c677094024120dfa9b323` |
+| 1 | [rc4](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/download/v1.9.0-rc4/local-agent-workspace-v1.9.0-rc4.zip) | `2552d7d7` | `645fe02c5d36f0dd6726cf44bc6f0313083eae2d331f9b6c88d6d34274057129` |
+| 2 | rc5, `working/release-closure-20261031/attempt2/artifacts/` | `8db7589f` | `29fbeeed44adeb494ce9f3c822a2a9baf3a5c0750a6019c9301726adfc8713af` |
+
+**Kiểm 1–4.** Ba test mới trong `test_upgrade_lifecycle.py` kiểm hai bộ hoàn chỉnh, closure trộn/thiếu/thừa/sửa một byte kèm MANIFEST giả, và resume/rollback sau gián đoạn. Cả bốn module exit 0, không skip local: `test_upgrade_lifecycle` 16 ca (205,986 s), `test_release_gate` 20 (1.042,748 s), `test_package_v3` 42 (672,650 s), `test_current_draft` 53 (110,272 s). Đây cũng là các module có tham chiếu CVF_MACHINE và pin liên quan. Package check exit 0, 0 lỗi, 1 cảnh báo CRLF sẵn có ở `tools/source_response.py`; Guides đồng bộ 10 trang, EOL và diff exit 0. Không chạy lệnh build RC toàn repo trên máy này.
+
+- Từ cây bản giao tạm do `check_package.materialize` dựng, preview/apply/verify từ project tạo bằng ZIP thật rc1, rc2, rc4 và rc5 đều exit 0. Preview không đổi bytes. rc1/2/4 thay policy đóng gói và loader; preview ghi rõ đường dẫn policy và giữ profile/grant. rc5 chỉ thay loader. Cả 11 file máy khớp bản đến; không có `.new` trong closure. Trên rc4/rc5 giữ byte của PROJECT, STATE, profile, tài liệu nguồn, output và sổ nguồn Excel; tra lại dòng nguồn cùng kết quả. Closure trộn thử từ rc4 bị chặn, không ghi.
+- Trên hai bản sao rc4, dùng điểm ngắt thử sẵn có `kill:1`, exit 70 sau lần ghi policy và trước loader. Apply mới exit 1 với đúng ID journal. Resume exit 0, verify exit 0 và giữ file người dùng. Rollback exit 0, khôi phục bytes trước giao dịch ngoài nhật ký runtime. Không còn giao dịch dở.
+
+**Kiểm 5 — CI xanh 5/5.** Run [46275255325](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46275255325) đúng `860c668`; cả năm job đạt Behaviour, build và upload. Ba test migration mới có dòng `ok` trên cả năm job. Mỗi lượt hành vi chạy 1.840 ca, 0 fail/error. Windows 64 skip, Ubuntu/macOS 475 skip mỗi job, theo giới hạn runner sẵn có. Các tên bên dưới là artifact và kích thước GitHub báo cho gói upload, chưa tải kiểm ZIP bên trong.
+
+| Job | Behaviour / hành vi trong build (giây) | Artifact | Byte |
+| --- | --- | --- | ---: |
+| Windows 3.12 | 1.227,840 / 1.224,372 | `release-candidate-windows-latest-py3.12` | 1.426.022 |
+| Windows 3.8 | 1.611,003 / 1.565,355 | `release-candidate-windows-latest-py3.8` | 1.425.706 |
+| Ubuntu 3.12 | 471,887 / 461,476 | `release-candidate-ubuntu-latest-py3.12` | 1.438.625 |
+| Ubuntu 24.04 / 3.8 | 442,373 / 441,413 | `release-candidate-ubuntu-24.04-py3.8` | 1.436.134 |
+| macOS 3.12 | 553,418 / 499,753 | `release-candidate-macos-latest-py3.12` | 1.438.653 |
+
+**File và phần còn lại.** Sửa `tools/check_package.py`, `tools/upgrade_package.py`, `tests/test_upgrade_lifecycle.py`, hai README, `.github/RELEASING.md`, hướng dẫn nâng cấp VI/EN và bốn HTML sinh từ hướng dẫn. GitHub Latest xác nhận đúng tên trang, tag lịch sử và asset; phần license của hai README giữ từng byte. Không chạm đợt kế toán, không tag/publish. Thời gian khoảng 86 phút. Giữ biên nhận và cây thử ở `C:\Users\DELL\AppData\Local\Temp\law-cvf-up-bd86457e37` phục vụ review. Còn review độc lập do Claude Main gọi và kiểm phần C (nâng/khôi phục rc4/rc5) trên ZIP CI mới, áp dụng quyết định license đã ghi khi xét bản giao, luồng 4.1–4.2, phản hồi 4.6, artifact54 và quyền phát hành. Mốc 4.5 chưa đóng.
 
 ## 29/11/2026 — GHI_NHAN_LICENSE_README / r1 / REVIEWED_FIXED (owner Claude Main)
 
