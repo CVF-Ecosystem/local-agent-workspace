@@ -4,7 +4,7 @@
 
 **Owner:** Codex là owner tích hợp duy nhất khi operator giao, chỉ trong phạm vi dưới đây.
 
-**Trạng thái:** BRIEF r2 / READY_TO_ASSIGN. r2 thay bản r1 của CVF (`BRIEF_CLAUDE_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`, chỉ dùng làm nguồn). Bản r2 đã tiếp thu đánh giá của Codex và phản biện của Claude (`roadmap/REVIEW_CLAUDE_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`). Nếu brief r2 và prompt CVF khác nhau, theo brief r2.
+**Trạng thái:** BRIEF r2 / ACTIVE. Operator giao Codex điều phối ngày 29/11/2026 và cho phép gọi Terra 6.1 High, Sol 6.2 Medium khi cần và Astra 6.2 Medium review độc lập. r2 thay bản r1 của CVF (`BRIEF_CLAUDE_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`, chỉ dùng làm nguồn). Bản r2 đã tiếp thu đánh giá của Codex và phản biện của Claude (`roadmap/REVIEW_CLAUDE_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`). Nếu brief r2 và prompt CVF khác nhau, theo brief r2.
 
 ## 1. Mốc và đối chiếu (AGENTS quy tắc 10)
 

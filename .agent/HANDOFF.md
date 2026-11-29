@@ -1,5 +1,11 @@
 # HANDOFF
 
+## 29/11/2026 — ACCOUNTING_NATIVE_ADOPTION / BRIEF r2 / ACTIVE
+
+- Owner tích hợp Codex. Baseline `39c6062` trùng `origin/main`, có `fc720c9`; không còn phần ghi CI chưa commit khi nhận. Cờ sổ live `S`. Brief ở `roadmap/BRIEF_CODEX_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`.
+- Mốc §5, nhánh kế toán mở lại cho DEV. Gói 0.2.0 `DEFER/SUPPLEMENT`, fixture có đáp án Claude đã tính lại, hiện mới có thông tin plugin đã cài. Lượt này đóng cảnh báo nguồn, kiểm host hoặc làm runbook theo điều kiện dừng, và thử R01/G03 nếu host cho phép. Còn R02/P01/L01/L02/W01/F01, thẩm định chuyên môn, sáu điều kiện tiếp nhận và quyết định giữ/bổ sung/thay. Các mốc 4.1b–4.6 vẫn mở.
+- LAW-DA01/04: kiểm host bằng giao diện được hỗ trợ, tách phiên khỏi bằng chứng dùng và tách vai bảo trì khỏi grant sản phẩm. LAW-DA02: 4B chỉ gắn nhãn ba file, so khối intake nguyên trạng, kiểm package và có Astra review độc lập theo chỉ định mới của operator. LAW-DA05: dùng lại fixture và phản biện Claude, trần 120 phút cho cả chuẩn bị/chấm, tối đa 10 phiên DEV, 0 chạy lại. Terra có thể hỗ trợ phần tài liệu còn thiếu; Sol chỉ dùng nếu có việc khó cần giao. Không giao trùng vùng ghi.
+
 ## 29/11/2026 — ACCOUNTING_NATIVE_ADOPTION / BRIEF r2 / READY_TO_ASSIGN (owner khi giao: Codex)
 
 Operator (29/11): "nếu nhánh gói kế toán vừa đề cập khả thi thì cho mở lại. promt giao codex làm". Main đánh giá là khả thi, với các điều kiện: mỗi nhánh chạy trong thư mục riêng ngoài kho, gói chỉ cài trong project thử `arm-BC`, có điểm dừng nếu Codex không tự mở được phiên desktop mới (khi đó soạn runbook cho operator), trần 120 phút và 10 phiên. Brief: `roadmap/BRIEF_CODEX_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`, thay bản r1 của CVF. Mốc §5 (nhánh `ke-toan-noi-bo` mở lại cho đợt thử DEV), gói giữ `DEFER`. Điều kiện bắt đầu: HEAD trùng `origin/main` và chứa commit sửa build 3.8; chỉ còn phần ghi CI của Claude chưa commit.
