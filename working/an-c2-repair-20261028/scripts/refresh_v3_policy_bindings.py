@@ -60,8 +60,10 @@ def safe_path(root, rel):
         s = p.lstat()
         if stat.S_ISLNK(s.st_mode) or getattr(s, 'st_file_attributes', 0) & 0x400:
             raise Refused('linked target')
-    if not p.resolve().is_relative_to(root.resolve()):
-        raise Refused('escaped root')
+    try:
+        p.resolve().relative_to(root.resolve())
+    except ValueError as exc:
+        raise Refused('escaped root') from exc
     return p
 
 
