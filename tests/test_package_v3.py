@@ -620,14 +620,19 @@ class Readiness(unittest.TestCase):
         r = self.run_with(
             "import importlib.metadata as m\n"
             "from types import SimpleNamespace\n"
+            "old = SimpleNamespace(version='4.17.3')\n"
             "_discover = m.Distribution.discover\n"
+            "_from_name = m.Distribution.from_name\n"
             "def discover(cls, **kwargs):\n"
             "    context = kwargs.get('context')\n"
             "    name = kwargs.get('name') if context is None else context.name\n"
             "    if name == 'jsonschema':\n"
-            "        return iter([SimpleNamespace(version='4.17.3')])\n"
+            "        return iter([old])\n"
             "    return _discover(**kwargs)\n"
-            "m.Distribution.discover = classmethod(discover)")
+            "def from_name(cls, name):\n"
+            "    return old if name == 'jsonschema' else _from_name(name)\n"
+            "m.Distribution.discover = classmethod(discover)\n"
+            "m.Distribution.from_name = classmethod(from_name)")
         self.assertEqual((r['usable'], r['reason'], r['jsonschema']), (False, 'DEPENDENCY_MISSING', '4.17.3'))
 
     @NEED

@@ -1004,7 +1004,8 @@ class Routes(unittest.TestCase):
         import test_ui_browser as ub
         cls.ub = ub
         cls.tmp = tempfile.TemporaryDirectory(prefix='law-b02-routes-')
-        cls.pkg = ub.copy_package(Path(cls.tmp.name) / 'package')
+        temp_root = Path(cls.tmp.name).resolve()
+        cls.pkg = ub.copy_package(temp_root / 'package')
         ub.init_project(cls.pkg)
         assert ub.run_tool(cls.pkg, 'library.py', 'init').returncode == 0
         path = cls.pkg / 'references' / 'source-documents' / 'a.txt'
@@ -1018,8 +1019,8 @@ class Routes(unittest.TestCase):
                'origin': 'USER_FILE', 'recorded_by': 'tester',
                'dependencies': [{'kind': 'SOURCE', 'id': 'SRC-000001', 'revision': 1, 'sha256': rec['law_sha']}]}
         artifacts.register_apply(root, req, artifacts.register_plan(root, req)['plan_token'])
-        cls.open_log = Path(cls.tmp.name) / 'open.log'
-        cls.panel = ub.Panel(cls.pkg, cls.tmp.name)
+        cls.open_log = temp_root / 'open.log'
+        cls.panel = ub.Panel(cls.pkg, temp_root)
         cls.panel.env = {'LOCAL_AGENT_WORKSPACE_TEST_OPEN_LOG': str(cls.open_log)}
         cls.panel.start()
 
