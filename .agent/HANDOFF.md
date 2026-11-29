@@ -1,6 +1,21 @@
 # HANDOFF
 
-## 29/11/2026 — ACCOUNTING_NATIVE_ADOPTION / BRIEF r2 / DONE_PENDING_REVIEW
+## 29/11/2026 — ACCOUNTING_NATIVE_ADOPTION / BRIEF r2 / REVIEWED — 4B ĐẠT; bộ thử sẵn sàng, chờ operator chạy runbook r2
+
+**Review độc lập do Claude Main gọi (yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh):**
+- **4B `ae998ca`: ĐẠT.** Chỉ gắn nhãn theo ngày giao dịch, giữ lịch sử kỳ, không khẳng định NĐ 254/TT 91 đã thay văn bản cũ, không trích nguyên văn, không thêm kết luận VAT. `intake` giống `39c6062`, version 0.2.0, vi/en cùng nội dung. `check_package.py --release` exit 0; `pack.py list` exit 0. `test_skill_intake.PackIntake` dừng sau khoảng 18 phút, 7 ca đạt, 0 lỗi, chưa xong cả lớp.
+- **Runbook và cô lập: ĐẠT CÓ GIỚI HẠN.**
+  - Đã khớp: ba hash Codex báo; `arm-A` và `arm-BC` không chứa đáp án, rubric hay checker (tìm cả tên file lẫn nội dung); CSV cùng hash; `arm-BC` không có `tests/`, `roadmap/`, `.git`, gói ghi đã cài `REVIEW`, chưa xác nhận; prompt đúng nguyên văn.
+  - Cần sửa: `grader\` nằm ngay cạnh hai thư mục nhánh.
+  - Nên sửa: runbook bắt operator chạy PowerShell và tự xét trượt cứng; H01 nên ghi danh sách plugin trước khi chọn.
+- **Main sửa sau review (không gọi thêm vòng review vì chỉ đổi chỗ để file và lời hướng dẫn):**
+  - `grader/` chuyển sang `working/accounting-native-audit-20261129/grader/`; năm file giữ nguyên SHA-256.
+  - Runbook lên r2 (`dc936a97…c0ac`). Operator chỉ thao tác trên Codex desktop và nhắn Main `bắt đầu/xong <mã phiên>`; Main chụp hash, so sánh, lưu câu trả lời, chấm. Ba prompt đã kiểm khớp nguyên văn `EXECUTOR_PROMPTS.md`.
+  - Hàm chụp hash của Codex tách nguyên văn ra `scripts/Save-AccountingSnapshot.ps1` (`577cd4c6…7660`).
+  - `RUN.md` thêm ghi chú về các thay đổi trên (`dd1b2069…0a63`).
+- Còn: 0/10 phiên đã chạy. Codex desktop có thể cho tác tử đọc ngoài thư mục nhánh, chụp hash không phát hiện việc đọc. Mọi mục "Mốc §5 còn mở" dưới đây giữ nguyên.
+
+### Báo cáo Codex (DONE_PENDING_REVIEW)
 
 - Owner tích hợp Codex. Baseline `39c6062` trùng `origin/main`, có `fc720c9`; không còn phần ghi CI chưa commit khi nhận. Cờ sổ live `S`. Brief ở `roadmap/BRIEF_CODEX_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`.
 - Mốc §5, nhánh kế toán mở lại cho DEV. Gói 0.2.0 `DEFER/SUPPLEMENT`, fixture có đáp án Claude đã tính lại, hiện mới có thông tin plugin đã cài. Lượt này đóng cảnh báo nguồn, kiểm host hoặc làm runbook theo điều kiện dừng, và thử R01/G03 nếu host cho phép. Còn R02/P01/L01/L02/W01/F01, thẩm định chuyên môn, sáu điều kiện tiếp nhận và quyết định giữ/bổ sung/thay. Các mốc 4.1b–4.6 vẫn mở.
@@ -20,14 +35,14 @@
 
 Operator (29/11): "nếu nhánh gói kế toán vừa đề cập khả thi thì cho mở lại. promt giao codex làm". Main đánh giá là khả thi, với các điều kiện: mỗi nhánh chạy trong thư mục riêng ngoài kho, gói chỉ cài trong project thử `arm-BC`, có điểm dừng nếu Codex không tự mở được phiên desktop mới (khi đó soạn runbook cho operator), trần 120 phút và 10 phiên. Brief: `roadmap/BRIEF_CODEX_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`, thay bản r1 của CVF. Mốc §5 (nhánh `ke-toan-noi-bo` mở lại cho đợt thử DEV), gói giữ `DEFER`. Điều kiện bắt đầu: HEAD trùng `origin/main` và chứa commit sửa build 3.8; chỉ còn phần ghi CI của Claude chưa commit.
 
-## 29/11/2026 — SUA_GATE_PY38_SYS_PATH / r1 / REVIEWED_PASS_WITH_LIMITS (owner Claude Main)
+## 29/11/2026 — SUA_GATE_PY38_SYS_PATH / r1 / REVIEWED_PUSHED_CI_GREEN (owner Claude Main)
 
 - Mốc 4.5. Lần này đóng lỗi build trên hai job Python 3.8 của run `46233845086`, nếu CI xác nhận. Còn lại: chạy cả bộ test trên clone sạch ở commit cuối, tải và kiểm ZIP, cài mới/nâng cấp, quyền phát hành, artifact54.
 - Nguyên nhân (suy luận từ log CI và mã, chưa tái hiện vì máy không có 3.8): cổng hành vi chạy tiến trình con bằng `python -B -c`, nên `sys.path[0]` là `''`. `importlib.metadata` của 3.8 thử mở `''` như zip, và test `test_control_check_v2.NoObservation...` ghi thư mục checkout là lượt mở lạ. Bước Behaviour của CI chạy `-m`, `sys.path[0]` là cwd tuyệt đối, nên không gặp.
 - Sửa: `tools/build_release.py` bootstrap đổi `sys.path[0]` rỗng thành `os.getcwd()`, giống `-m`. Thêm `tests/test_release_gate.py` `test_child_sys_path_matches_python_m_not_empty_entry`. Không đổi test cũ, loader v2, timeout. LF giữ nguyên.
 - Kiểm: ca mới exit 0 với bản sửa, exit 1 với `build_release.py` của HEAD (`'' unexpectedly found`). `check_package.py --release` exit 0 (1 cảnh báo CRLF sẵn có).
 - Reviewer độc lập (yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh): ĐẠT CÓ GIỚI HẠN, 0 chặn/cần sửa/nên sửa. Reviewer tự chạy lại: lớp `BehaviourGateDurableDiagnosticsTests` 8 OK; chiều lỗi trên bản HEAD trong thư mục tạm (đã xóa); hai file LF; check_package exit 0. Ghi chú: (1) nếu đặt `PYTHONSAFEPATH` (3.11+) thì ca mới đỏ, rủi ro thấp; (2) chú thích trong code khẳng định cơ chế 3.8 như đã kiểm. Main sửa chú thích (2) thành "inferred, not reproduced locally" sau review, không đổi mã.
-- Chỉ CI xác nhận được hai job 3.8. Kết quả CI ghi sau push.
+- Push `244792a..39c6062` (`fc720c9` sửa, `39c6062` hồ sơ). [CI run 46258499422](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46258499422) ở `39c6062`: **success 5/5 job** (Ubuntu latest/3.12, Windows latest/3.12, macOS latest/3.12, Ubuntu 24.04/3.8, Windows latest/3.8), lần đầu CI xanh toàn bộ trong chuỗi sửa này. Năm artifact ZIP (byte GitHub): windows-py3.8 1.419.841; windows-py3.12 1.420.158; ubuntu-24.04-py3.8 1.430.269; macos-py3.12 1.432.790; ubuntu-py3.12 1.432.764. Chưa tải hay kiểm ZIP. Bộ test local `test_release_gate` + `test_control_check_v2` trên 3.11: 82 ca OK, exit 0, 2.245 giây. Run `46259947903` ở `54e94a9` (commit của Codex) đang chạy lúc ghi, 4/5 job đã success.
 
 ## 29/11/2026 — ACCOUNTING_NATIVE_ADOPTION — Đánh giá Codex, Claude đã phản biện (đã thay bằng brief r2 ở trên)
 
