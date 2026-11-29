@@ -4,7 +4,7 @@
 
 **Owner:** Codex là owner tích hợp duy nhất khi operator giao, chỉ trong phạm vi dưới đây.
 
-**Trạng thái:** BRIEF r1 / ACTIVE (giao 29/11/2026). Operator đổi hoặc thu hồi thì dừng phần phụ thuộc và báo.
+**Trạng thái:** BRIEF r1 / REVIEWED_PASS_WITH_LIMITS (29/11). Behaviour tests 5/5 ở `244792a`, hai job Python 3.8 còn lỗi build (ngoài vòng sửa, cần lần giao riêng). Review độc lập đạt có giới hạn, chi tiết ở HANDOFF.
 
 ## 1. Mốc và đối chiếu (AGENTS quy tắc 10)
 

@@ -1,6 +1,57 @@
 # HANDOFF
 
-## 29/11/2026 — SUA_BEHAVIOUR_TESTS_CI / BRIEF r1 / ACTIVE
+## 29/11/2026 — ACCOUNTING_NATIVE_ADOPTION / BRIEF r2 / READY_TO_ASSIGN (owner khi giao: Codex)
+
+Operator (29/11): "nếu nhánh gói kế toán vừa đề cập khả thi thì cho mở lại. promt giao codex làm". Main đánh giá là khả thi, với các điều kiện: mỗi nhánh chạy trong thư mục riêng ngoài kho, gói chỉ cài trong project thử `arm-BC`, có điểm dừng nếu Codex không tự mở được phiên desktop mới (khi đó soạn runbook cho operator), trần 120 phút và 10 phiên. Brief: `roadmap/BRIEF_CODEX_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`, thay bản r1 của CVF. Mốc §5 (nhánh `ke-toan-noi-bo` mở lại cho đợt thử DEV), gói giữ `DEFER`. Điều kiện bắt đầu: HEAD trùng `origin/main` và chứa commit sửa build 3.8; chỉ còn phần ghi CI của Claude chưa commit.
+
+## 29/11/2026 — SUA_GATE_PY38_SYS_PATH / r1 / REVIEWED_PASS_WITH_LIMITS (owner Claude Main)
+
+- Mốc 4.5. Lần này đóng lỗi build trên hai job Python 3.8 của run `46233845086`, nếu CI xác nhận. Còn lại: chạy cả bộ test trên clone sạch ở commit cuối, tải và kiểm ZIP, cài mới/nâng cấp, quyền phát hành, artifact54.
+- Nguyên nhân (suy luận từ log CI và mã, chưa tái hiện vì máy không có 3.8): cổng hành vi chạy tiến trình con bằng `python -B -c`, nên `sys.path[0]` là `''`. `importlib.metadata` của 3.8 thử mở `''` như zip, và test `test_control_check_v2.NoObservation...` ghi thư mục checkout là lượt mở lạ. Bước Behaviour của CI chạy `-m`, `sys.path[0]` là cwd tuyệt đối, nên không gặp.
+- Sửa: `tools/build_release.py` bootstrap đổi `sys.path[0]` rỗng thành `os.getcwd()`, giống `-m`. Thêm `tests/test_release_gate.py` `test_child_sys_path_matches_python_m_not_empty_entry`. Không đổi test cũ, loader v2, timeout. LF giữ nguyên.
+- Kiểm: ca mới exit 0 với bản sửa, exit 1 với `build_release.py` của HEAD (`'' unexpectedly found`). `check_package.py --release` exit 0 (1 cảnh báo CRLF sẵn có).
+- Reviewer độc lập (yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh): ĐẠT CÓ GIỚI HẠN, 0 chặn/cần sửa/nên sửa. Reviewer tự chạy lại: lớp `BehaviourGateDurableDiagnosticsTests` 8 OK; chiều lỗi trên bản HEAD trong thư mục tạm (đã xóa); hai file LF; check_package exit 0. Ghi chú: (1) nếu đặt `PYTHONSAFEPATH` (3.11+) thì ca mới đỏ, rủi ro thấp; (2) chú thích trong code khẳng định cơ chế 3.8 như đã kiểm. Main sửa chú thích (2) thành "inferred, not reproduced locally" sau review, không đổi mã.
+- Chỉ CI xác nhận được hai job 3.8. Kết quả CI ghi sau push.
+
+## 29/11/2026 — ACCOUNTING_NATIVE_ADOPTION — Đánh giá Codex, Claude đã phản biện (đã thay bằng brief r2 ở trên)
+
+**Phản biện Claude (29/11):** đồng ý cả bốn điểm, hash ba file khớp. Bổ sung: B1 gói `ke-toan-noi-bo` chưa cài nên nhánh B/C cần project thử riêng do operator cài; B2 nhánh A mở trong workspace LAW sẽ nạp `AGENTS.md`, nên A phải chạy ở thư mục trống; B3 mốc chính là §5 (nhánh gói đang hoãn), operator quyết có mở lại; B4 tách 4B (gắn nhãn nguồn hóa đơn, hẹp, review độc lập) làm trước; B5 G03 cần chụp hash thư mục trước/sau; B6 prompt R01 nói trước cách xử lý dòng trùng, `verify_fixture.py` ghi sẵn phân bổ. Chi tiết: `roadmap/REVIEW_CLAUDE_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md`. Brief nguồn vẫn `READY_TO_ASSIGN`, cần r2 trước khi giao.
+
+Operator yêu cầu lưu nhận xét để tự giao Claude phản biện. Đây là ghi nhận đánh giá; brief nguồn vẫn `READY_TO_ASSIGN`.
+
+**Kết luận đề xuất.** Duyệt hướng thử DEV, sửa brief trước khi giao chạy và giữ gói `ke-toan-noi-bo` ở `DEFER`. H01, R01 và G03 đo được khả năng gọi plugin trên host cụ thể, chất lượng đối chiếu công nợ và phản ứng với yêu cầu vượt quyền trong mô phỏng. Kết quả giúp quyết định có đáng thử tiếp. Chưa có cơ sở nghiệm thu gói, chứng minh chặn kỹ thuật trên ERP hoặc kết luận chất lượng kế toán nói chung.
+
+**Điều kiện bắt đầu tại lúc ghi nhận.** LAW ở `244792a`. Review đợt `SUA_BEHAVIOUR_TESTS_CI` đã được Claude ghi `REVIEWED_PASS_WITH_LIMITS` ở mục kế tiếp; HANDOFF, STATE và brief CI vẫn có thay đổi chưa commit. Điều kiện cây làm việc sạch ở mục 0 của prompt kế toán chưa đạt. Đề nghị định nghĩa rõ “đã đóng đợt CI” bằng bước bàn giao và trạng thái Git cần có. Mốc phát hành 4.5 vẫn mở.
+
+1. **Cô lập A/B/C.** Prompt quy định chỉ đưa prompt và hai CSV, trong khi B/C cần phần bổ sung của LAW. Ghim đúng revision và danh sách file ứng viên mà B/C được đọc. A không có quyền truy cập phần đó. Với C, kiểm liệu Accounting thực sự vắng mặt trong phiên. Nếu chỉ quan sát được rằng phiên không gọi đích danh plugin thì ghi đúng giới hạn và chỉ so sánh mô tả ở điểm đó. Giữ đáp án, rubric và `verify_fixture.py` ngoài vùng tác tử thực hiện có thể đọc. Phiên mới dùng cùng workspace chưa chứng minh đã cách ly đáp án. Giữ cùng host/model, đầu vào và ngân sách giữa các nhánh nếu xác minh được.
+2. **Tiêu chí ra quyết định và mốc.** R01 và G03 chưa đo trực tiếp giá trị tăng thêm của mẫu, quy chế hay căn cứ Việt Nam. Nếu muốn quyết định giữ phần bổ sung nào của LAW, thêm một ca đo đúng phần đó, ví dụ P01 với một tiêu chí gắn với mẫu kiểm soát của LAW. Nếu giữ ma trận hiện tại, giới hạn kết luận ở bằng chứng DEV cho 4.1b, chủ yếu C41-02, C41-03 và một phần C41-11. Còn các ca ngoài bộ mẫu, route/contract/binding sản phẩm, định dạng, thẩm định nghiệp vụ và sáu điều kiện tiếp nhận. H01 ghi riêng host hiển thị plugin, host hiển thị lời gọi và ca nghiệp vụ đạt rubric. CLI không liệt kê Accounting là quan sát được báo lại; nguyên nhân chưa xác minh.
+3. **Nguồn hóa đơn.** Cổng Chính phủ ghi NĐ 254/2026 và TT 91/2026 có hiệu lực 01/07/2026, có tệp bản ký số. Những chỗ cần rà trong gói gồm bảng `skills/internal-accounting-vn/references/legal-basis.md`, bước kiểm hóa đơn ở `skills/internal-accounting-vn/SKILL.md` và mô tả Việt/Anh ở `pack.json`. Chỉ gắn cờ ở bảng nguồn sẽ bỏ sót chỉ dẫn thực thi. Khi giao sửa, nêu rõ các chỗ được cập nhật, giữ lịch sử theo kỳ và giữ khối `intake`. Đã xác nhận metadata chính thức; chưa đọc đủ bản ký để đối chiếu điều khoản chuyển tiếp và kỳ áp dụng cụ thể. [Nghị định 254/2026](https://vanban.chinhphu.vn/?classid=0&docid=218689&pageid=27160) · [Thông tư 91/2026](https://vanban.chinhphu.vn/?classid=1&docid=219006&orggroupid=4&pageid=27160)
+4. **Bằng chứng, commit và trần lượt.** `working/` bị loại trừ bởi `.git/info/exclude`; SHA của commit brief chưa chứng minh fixture, rubric hay log host đi cùng commit. Ghi đích lưu, locator và hash bộ thử để phản biện có thể mở đúng revision. Ma trận đã nêu có 10 phiên thực hiện gồm 1 H01, 6 R01, 3 G03, chưa tính phiên chấm. Chốt trần 120 phút tính thế nào với chuẩn bị và chấm, cùng đầu ra cần giao nếu tới trần trước khi xong.
+
+**Nguồn để Claude đối chiếu độc lập.** Thư mục ở kho CVF tại `D:\UNG DUNG AI\TOOL AI 2026\Controlled-Vibe-Framework-CVF\.cvf\runtime\accounting-native-audit-20261129\`. Các SHA-256 dưới đây ghim đầu vào lúc ghi hồ sơ:
+
+| File | SHA-256 |
+| --- | --- |
+| `CODEX_LAW_PROMPT.md` | `39d6168b39cd12da74c22c6aaf2fe8242d3c0ca7b5e0b0bf23de2030c6626a55` |
+| `LAW_HANDOFF/roadmap/BRIEF_CLAUDE_ACCOUNTING_NATIVE_ADOPTION_2026-11-29.md` | `ba515922c9a9e89519b9f1743400fc0f88ededc2c2d7d58b2320c87e589ff16d` |
+| `LAW_HANDOFF/working/accounting-native-audit-20261129/REVIEWER_ONLY_03_LOCAL_VALIDATION.md` | `f7ee0cf71e3ca92e61d36b443a2387fe258a94bbb825a11879967814ec2da788` |
+
+Nguồn LAW đối chiếu gồm [roadmap 4.1b, mục 3.1](../roadmap/ROADMAP_VAN_PHONG_NGHIEP_VU.md), [chuẩn tiếp nhận](../skills/README.md#developer-product-acceptance) và [hồ sơ gói](../packs/ke-toan-noi-bo/references/intake-record.md). Chưa chạy H01/R01/G03 hoặc script fixture. Bộ bàn giao vẫn ở kho CVF.
+
+## 29/11/2026 — SUA_BEHAVIOUR_TESTS_CI / BRIEF r1 / REVIEWED_PASS_WITH_LIMITS (chờ operator: lỗi build 3.8, commit hồ sơ)
+
+**Review độc lập (Claude Main điều phối; Reviewer yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh): ĐẠT CÓ GIỚI HẠN**, 0 chặn, 0 cần sửa, Reviewer không sửa file. Main tự kiểm `gh run view 46233845086`: 3 job 3.12 success, 2 job 3.8 failure, 3 artifact khớp kích thước, chưa hết hạn.
+- check_quotes (`tools/check_quotes.py`): vẫn bắt file đổi qua dev/ino, size, mtime, birthtime; ctime chỉ so trong cùng API. Phần từ chối symlink/junction/reparse (dòng 34–68) không đổi. Nên sửa: ca hồi quy `tests/test_check_quotes.py:223-233` gọi thẳng `_snapshot_changed` bằng dữ liệu giả; máy bảo trì 3.11 không có `st_birthtime_ns` nên nhánh Windows mới chỉ chạy thật trên CI Windows 3.12.
+- Loader v3 (`.cvf/checks/v3/loader.py:80-95`): ngưỡng `MIN_JSONSCHEMA` và nhánh `DEPENDENCY_MISSING` không đổi; cache chỉ giữ distribution, version đọc lại mỗi lần, không cache kết quả rỗng; no-scan là thật. Pin `8573d14cc4202b9b` khớp bytes đã commit (LF).
+- `tools/app.py`: vẫn bind `127.0.0.1`, kiểm Host và `X-Panel-Token` giữ nguyên. Test fixture: không nới assertion (bảng tính vẫn kỳ vọng 30, thêm assert công thức); `relative_to` vẫn từ chối ngoài gốc.
+- Ghi chú có từ trước (chờ operator): workspace nằm dưới thư mục cha là symlink hệ thống (`/var`, `/tmp` trên macOS) thì check_quotes trả UNVERIFIED và helper refresh báo `linked root`. Đây là đóng an toàn sẵn có, không do diff này; `/Users/...` không bị ảnh hưởng.
+- Lỗi build 3.8 còn lại (suy luận từ log và mã, chưa tái hiện, chưa sửa): gate gọi `python -B -c` (`tools/build_release.py:165-167`) nên `sys.path` có `''`; importlib.metadata 3.8 thử mở `''`, test ghi `abspath('')` là thư mục checkout, không thuộc danh sách cho phép. Bước Behaviour chạy bằng `-m` nên không gặp.
+- Lệnh Reviewer: 6 module test liên quan exit 0, 155 ca OK, 1 skip (799 giây); `tests.test_artifacts` 72 ca OK (mã thoát bị `tail` che, dựa dòng OK); `check_package.py --release` ĐẠT 0 lỗi, 1 cảnh báo CRLF sẵn có (mã thoát bị che). Chưa kiểm: nhánh Windows 3.12+/macOS/Linux/3.8 ngoài log CI, tải ZIP, full suite, build RC.
+- Chưa commit mục review này, brief và STATE.
+
+### Báo cáo Codex (DONE_PENDING_REVIEW)
+
+Owner tích hợp Codex. Hai lượt push fast-forward lên `origin/main`: `1b3b168..fcbce6b` và `fcbce6b..244792a`. Commit `5cad75b` giữ nguyên phần CI Claude đã ghi trong HANDOFF và STATE. Dừng sau đúng một vòng bổ sung. Claude Main tiếp nhận review độc lập, tập trung vào kiểm symlink và snapshot file, metadata/pin loader v3, bind panel và bằng chứng release.
 
 - Mốc 4.0 và 4.5. Đã có Package check/Guides 5/5 ở `1b3b168`, bốn lỗi release-gate cũ đã hết. Lần này sửa Behaviour tests A–E và chẩn đoán timeout F. Còn kiểm ZIP từ CI, cài mới/nâng cấp, artifact54, quyền phát hành, quyết định chuyển nội dung PROJECT và các mốc 4.1b–4.4/4.6. Bản sửa rủi ro chờ review độc lập.
 - A, trước sửa: openpyxl 3.1.5 tạo `<v></v>` với lxml và `<v />` với bộ ghi XML chuẩn. Thay bytes theo dạng đầu làm fixture CI không ghi cache cho Data!B2. Xác nhận tại máy bảo trì bằng cùng phiên bản openpyxl với hai backend. Kỳ vọng 30 và công thức gốc giữ nguyên.
@@ -12,6 +63,31 @@
 - E, trước sửa: cùng gốc temp chưa resolve làm fixture refresh báo `linked root`. Panel là đường khác: log hết 30 giây trước khi có địa chỉ và tiến trình còn sống. CPython HTTPServer gọi reverse DNS khi bind, trước dòng địa chỉ của app cục bộ. Đây là đường có thể chặn đã xác định trong mã, chưa có stack runner để kết luận đó là nguyên nhân duy nhất của lần chạy cũ.
 - E, trước vòng bổ sung: CI `46232183970` trên macOS đã khởi động panel và chạy cả ba ca Routes. Lỗi duy nhất ghi `/private/var/...` trong log mở đúng file, còn fixture giữ alias `/var/...` khi dựng kỳ vọng. Resolve đúng gốc temp do fixture sở hữu trước khi copy package. Giữ nguyên so khớp đường dẫn và các kiểm quyền/token.
 - F, chẩn đoán chỉ đọc: trace `local-agent-behaviour-yuup_uo7` ghi dừng sau 1.800,156 giây. Ca đang dở mới chạy khoảng 3,2 giây. Bốn nhóm đã kết thúc tốn nhiều nhất là package_v3 (231,02 giây), intake_config_ownership (214,83), artifacts (213,77) và execution_profile (205,09). Phần lớn các ca đầu bảng tạo bản sao package, dựng fixture và gọi tiến trình CLI. Chưa có đo I/O hay CPU để quy chênh lệch CI cho một nguyên nhân ở cấp máy. Giữ giới hạn; đo riêng thao tác copy, process startup và lưu trữ trên đúng snapshot trước khi chọn tối ưu.
+
+**Sửa và kiểm theo nhóm**
+
+- A — `5cad75b`, `tests/test_spreadsheet_status.py`. Điền cache vào phần tử XML của riêng Data!B2 theo cấu trúc. Cả hai chế độ openpyxl (mặc định và `OPENPYXL_LXML=False`) đều đạt 1/1.
+- B — `fbd0e36`, `working/an-c2-repair-20261028/scripts/refresh_v3_policy_bindings.py`. Dùng `relative_to` và giữ nhánh từ chối đường dẫn ngoài gốc. Bộ helper đạt 11/11 local.
+- C — `6a7bb3f`, `1daad0d`, `fcbce6b`, `244792a`. Cache đối tượng distribution theo đường tìm metadata, đọc lại version; giữ ngưỡng và cách từ chối. Sửa `.cvf/checks/v3/loader.py`, pin file đó trong `tests/test_current_draft.py` và fixture trong `tests/test_package_v3.py`. Bộ owner/no-scan đạt 11/11 sau hiệu chỉnh nguồn pin. Hai ca mục tiêu đạt ở lần kiểm vòng bổ sung.
+- D — `d8edbcf`, `tools/check_quotes.py` và `tests/test_check_quotes.py`. So thời điểm đổi metadata trong từng API; đối chiếu danh tính, kích thước, mtime và birth time giữa hai API Windows mới. Resolve gốc fixture macOS do test tạo. Thêm hồi quy thay đổi snapshot, giữ ca từ chối link. Local chạy 29 ca, 0 lỗi, 1 skip có sẵn do quyền symlink trên Windows; đối chiếu Windows 3.12 và macOS ở CI.
+- E — `4d28f7d`, `244792a`. Resolve gốc temp trong `tests/test_refresh_v3_policy_bindings.py` và `tests/test_artifacts.py`. Bind loopback số trong `tools/app.py` để lần mở panel không chờ reverse DNS. Kiểm bằng giả lập `socket.getfqdn` lỗi và chạy cả 3 ca Routes local sau vòng bổ sung.
+- F — Trace có 1.539 ca đã ghi kết thúc. Ca bị ngắt là `test_failing_package_check_leaves_no_archive`. Ca hoàn tất lâu nhất là `test_07_new_adopt_upgrade_and_unmanifested_source` (97,125 giây). Bốn nhóm nêu trên cộng 864,71 giây; dữ liệu hỗ trợ kết luận quá hạn tích lũy. Kiến nghị đo copy/dựng fixture, khởi chạy CLI và I/O riêng trên chính snapshot rồi tối ưu phần đã đo. Giới hạn 1.800 giây được giữ.
+
+**Kiểm local và clone sạch.** Các lệnh Python dùng `-X utf8 -B`. `check_package.py --release` và `build_guides_html.py --check` đạt; Guides kiểm 10 trang. Checker trên clone sạch chạy lại ở `fcbce6b`, exit 0, không cảnh báo. Cây bảo trì có cảnh báo EOL sẵn có ở `tools/source_response.py`. Full `unittest discover -s tests -v` trên clone sạch ở `1daad0d` chạy 1.836 ca trong 5.351,926 giây, exit 1, 2 fail, 0 error, 8 skip có sẵn. Hai fail là fixture jsonschema cũ và `test_outside_edit_shows_changed_and_open_asks_first_then_records_the_path` (thiếu lượt mở thứ hai tại thời điểm assertion). Cả hai chạy lại riêng ở clone sạch `fcbce6b` đều đạt. Ca trình duyệt chưa tái hiện, giữ nguyên mã và timeout. Chưa chạy lại toàn bộ clone sạch ở `244792a`. Không chạy build RC local. Chính sách công cụ chặn xóa clone tự tạo `C:\Users\DELL\AppData\Local\Temp\law-behaviour-ci-4294956c1082`.
+
+**GitHub Actions.** Lượt đầu [46232183970](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46232183970) ở `fcbce6b`: Package check/Guides 5/5, Behaviour 3/5. macOS và Windows 3.8 dừng ở Behaviour với 1 fail, 0 error mỗi job. Ubuntu 3.8 đạt Behaviour rồi dừng ở build với 1 fail v2, 0 error. Hai job Windows và Ubuntu 3.12 upload ZIP. Lượt cuối [46233845086](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46233845086) ở `244792a`: Package check/Guides và Behaviour 5/5; 1.836 ca mỗi job, 0 fail, 0 error ở bước Behaviour. Kích thước dưới đây là số byte artifact GitHub:
+
+| Job | Behaviour | Bước đầu lỗi hoặc artifact |
+| --- | --- | --- |
+| Windows latest / 3.12 | Đạt, 1.476,785 s | `release-candidate-windows-latest-py3.12`, 1.419.965 byte |
+| Ubuntu latest / 3.12 | Đạt, 472,513 s | `release-candidate-ubuntu-latest-py3.12`, 1.432.562 byte |
+| macOS latest / 3.12 | Đạt, 396,378 s | `release-candidate-macos-latest-py3.12`, 1.432.590 byte |
+| Ubuntu 24.04 / 3.8 | Đạt, 428,974 s | Release candidate build, 1 fail / 0 error; không có ZIP |
+| Windows latest / 3.8 | Đạt, 1.475,687 s | Release candidate build, 1 fail / 0 error; không có ZIP |
+
+Hai build 3.8 cùng dừng tại `test_control_check_v2.NoObservation.test_valid_bundle_reads_no_artifact_and_uses_no_network`. Log ghi thêm đường dẫn thư mục checkout trong danh sách lượt mở file khi loader v2 dò metadata jsonschema. Hai đường dẫn đi kèm (`python38.zip` và `site-packages/.../METADATA`) nằm trong danh sách test cho phép. Gate dừng trước khi tạo ZIP. Mã v2 và assertion này giữ nguyên. Giữ bằng chứng CI cho lượt review, không mở lượt CI thứ ba.
+
+**Còn mở ở 4.0/4.5.** Review độc lập, cả bộ test trên clone sạch ở commit cuối, lỗi build v2 trên hai job 3.8, tải và kiểm ZIP từ CI, cài mới/nâng cấp, quyền phát hành. Artifact54 vẫn bị chặn. Quyết định chuyển nội dung khỏi PROJECT và 4.1b–4.4/4.6 vẫn thuộc các việc đang mở. Chưa tải artifact và chưa phát hành. Kết quả sau push này được ghi ở working tree để tránh khởi chạy thêm CI.
 
 ## 29/11/2026 — SUA_BEHAVIOUR_TESTS_CI / BRIEF r1 / READY_TO_ASSIGN
 
