@@ -129,6 +129,15 @@ class BehaviourGateDurableDiagnosticsTests(unittest.TestCase):
         self.assertEqual(records[-1]['current_unfinished'], None)
         self.assertEqual(records[-1]['returncode'], 0)
 
+    def test_child_sys_path_matches_python_m_not_empty_entry(self):
+        # Python 3.8 importlib.metadata probes '' as a zip and opens the cwd (CI 46233845086).
+        gate, path, records, waits = self.run_fixture(
+            'import os,sys,unittest\nclass P(unittest.TestCase):\n'
+            ' def test_path(self):\n'
+            '  self.assertNotIn("", sys.path)\n'
+            '  self.assertIn(os.getcwd(), sys.path)\n')
+        self.assertEqual(gate['status'], 'passed', (path / 'stderr.log').read_text())
+
     def test_failure_and_subtest_failures_preserve_exit(self):
         for body in ['self.fail("synthetic")',
                      'with self.subTest(n=1): self.fail("subtest")']:

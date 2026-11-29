@@ -162,7 +162,12 @@ def gate_behaviour_tests():
     diagnostic = tempfile.mkdtemp(prefix='local-agent-behaviour-')
     events = os.path.join(diagnostic, 'events.jsonl')
     outpath, errpath = (os.path.join(diagnostic, name) for name in ('stdout.log', 'stderr.log'))
-    bootstrap = ('import sys; sys.path.insert(0, %r); import build_release; '
+    # `-c` leaves '' as sys.path[0]; `python -m unittest` (the CI Behaviour step) puts the
+    # absolute cwd there. On Python 3.8 the '' entry made the v2 no-observation test record
+    # the checkout root (CI 46233845086; inferred, not reproduced locally), so the child
+    # mirrors `-m` before importing anything else.
+    bootstrap = ('import os, sys; sys.path[:1] = [sys.path[0] or os.getcwd()]; '
+                 'sys.path.insert(0, %r); import build_release; '
                  'build_release.run_behaviour_child(%r)') % (HERE, events)
     command = [sys.executable, '-B', '-c', bootstrap]
     begin, timed_out = time.monotonic(), False
