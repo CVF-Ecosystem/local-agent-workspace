@@ -43,7 +43,7 @@ HEADINGS = cu.STATE_HEADINGS
 # The v3 loader pin includes the Python 3.8 metadata lookup fix (SUA_BEHAVIOUR_TESTS_CI, pending review).
 OWNER_PINS = {
     'tools/publish_new.py': '8a4e5914d0892ea1', 'tools/context_update.py': '65fd87929e886393', 'tools/transaction.py': '5aa6482007e0c0c2',
-    '.cvf/checks/v3/observer.py': '7c0a089e5eb03475', '.cvf/checks/v3/workflow.py': '3019bd55a70281d0', '.cvf/checks/v3/loader.py': '3d75e800bb6dd217',
+    '.cvf/checks/v3/observer.py': '7c0a089e5eb03475', '.cvf/checks/v3/workflow.py': '3019bd55a70281d0', '.cvf/checks/v3/loader.py': '8573d14cc4202b9b',
     '.cvf/checks/v3/canon.py': '7ab1bf8e6b94e2b0', '.cvf/checks/v3/binding.py': 'f227eda4a8f73e5e', '.cvf/checks/v3/routing.py': '37845b6bc357ad24',
     '.cvf/checks/v3/refs.py': '33761fd35bd6b8f6', '.cvf/checks/control_check_v3.py': 'e4bcbf35faa3392d',
     '.cvf/rules/v3/ROUTING_POLICY.json': '4577f71406997acb', '.cvf/contracts/v3/control.schema.json': '21d3b192151b84f6',

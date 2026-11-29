@@ -14,7 +14,6 @@ import importlib.metadata
 import json
 import os
 import re
-import sys
 from pathlib import Path
 
 from . import (BIND_VERSION, EVALUATION_BASIS, MAX_INPUT_BYTES, MIN_JSONSCHEMA, POLICY_STATUS, POLICY_VERSION, SCHEMA_ID,
@@ -87,7 +86,8 @@ def _jsonschema_distribution(search_path):
 
 def _jsonschema_version():
     try:
-        search_path = tuple(os.path.abspath(path) for path in sys.path)
+        context = importlib.metadata.DistributionFinder.Context()
+        search_path = tuple(os.path.abspath(path) for path in context.path)
         text = _jsonschema_distribution(search_path).version
         match = re.match(r'^(\d+)\.(\d+)', text) if text is not None else None
     except Exception:
