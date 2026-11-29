@@ -208,7 +208,7 @@ Nếu công cụ báo **CHƯA GHI GÌ**, các file đích của thao tác chưa 
 
 ## 10. Nền tảng đã kiểm và chính sách phiên bản
 
-Đã kiểm: Windows 11 với Python 3.11. Chưa kiểm: macOS; Python 3.8 (công cụ được viết để chạy từ Python 3.8, nhưng chưa chạy thử trên 3.8); các hệ điều hành và phiên bản Python khác. Nếu gặp lỗi trên nền tảng chưa kiểm, báo lại kèm kết quả của `python tools/check_package.py --verify` và gói chẩn đoán từ bảng điều khiển.
+Các bước thao tác trong hướng dẫn này có bằng chứng kiểm trực tiếp trên Windows 11 với Python 3.11. CI của candidate nội bộ `54e94a9` (run 46259947903) cũng đã chạy các cổng trên Windows và Ubuntu với Python 3.8/3.12, và trên macOS với Python 3.12. Các job CI có ca skip; khả năng chạy một luồng nâng cấp thực tế trên từng môi trường cần được kiểm riêng. Nếu gặp lỗi, báo lại kèm kết quả của `python tools/check_package.py --verify` và gói chẩn đoán từ bảng điều khiển.
 
 Luồng nháp có kiểm soát (thẻ "Nháp hiện tại", bản ứng viên `.cvf` v3) chỉ chạy trên Windows, ổ NTFS cục bộ, bằng đúng Python đang mở bảng điều khiển và phải có thư viện `jsonschema` từ 4.18 trở lên.
 Đã chạy thật: Windows 11, Python 3.11 với jsonschema 4.23.0. Python 3.13 không có jsonschema chỉ mới được kiểm là báo "chưa dùng được" (thẻ không làm gì); chưa chạy luồng thật trên 3.13. Chưa kiểm: macOS, Python 3.8, ổ mạng hoặc thư mục đồng bộ đám mây.

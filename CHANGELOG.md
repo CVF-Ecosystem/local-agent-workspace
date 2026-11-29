@@ -5,6 +5,9 @@
 
 ## Chưa phát hành / Unreleased — Prototype văn phòng
 
+- Sửa lỗi bộ kiểm hành vi theo môi trường và bước build CI trên Python 3.8. Gói kế toán nội bộ đánh dấu căn cứ kiểm hóa đơn cần xác minh lại từ 01/07/2026 và giữ trạng thái DEFER.
+- EN: Fix environment-specific behaviour test failures and the Python 3.8 CI build step. The internal accounting pack flags invoice references for revalidation from 1 July 2026 and remains DEFER.
+
 - Bổ sung ý kiến Claude tại LAW: ba lớp kiểm kỹ thuật/nghiệm thu sản phẩm/feedback nghiệp vụ; mẫu intake năm câu ánh xạ sáu điều kiện, bằng chứng theo rủi ro, nguồn/ngày kiểm và ma trận môi trường/luồng mới+nâng cấp. Mẫu không tự tạo quyết định intake; nâng CVF nền hoãn theo operator.
 - EN: Incorporate Claude's LAW feedback: technical checks, developer product acceptance and business feedback; a five-question intake template covering all six conditions, proportionate evidence, source check dates and delivered new/upgrade workflows. No automatic intake decision; foundational CVF changes are deferred.
 

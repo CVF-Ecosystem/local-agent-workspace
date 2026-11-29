@@ -211,7 +211,7 @@ If the tool reports **NOTHING WRITTEN**, the operation has not changed its targe
 
 ## 10. Tested platforms and version policy
 
-Tested: Windows 11 with Python 3.11. Not yet tested: macOS; Python 3.8 (the tools are written to run on Python 3.8, but have not been run on 3.8); other operating systems and Python versions. If you hit a problem on an untested platform, report it with the output of `python tools/check_package.py --verify` and a diagnostics bundle from the control panel.
+The steps in this guide have hands-on evidence on Windows 11 with Python 3.11. CI for internal candidate `54e94a9` (run 46259947903) also ran the gates on Windows and Ubuntu with Python 3.8/3.12, and on macOS with Python 3.12. The jobs contain skips. A live upgrade workflow still needs separate checks in each environment. If you hit a problem, report it with the output of `python tools/check_package.py --verify` and a diagnostics bundle from the control panel.
 
 The controlled draft flow (the "Current draft" card, candidate `.cvf` v3) runs only on Windows with a local NTFS drive, using the exact Python that opened the control panel, and needs the `jsonschema` library 4.18 or newer.
 Actually run: Windows 11, Python 3.11 with jsonschema 4.23.0. Python 3.13 without jsonschema was only checked to report "not usable" (the card does nothing); the real flow has not been run on 3.13. Not tested: macOS, Python 3.8, network drives or cloud-synced folders.

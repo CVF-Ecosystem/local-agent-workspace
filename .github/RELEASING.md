@@ -22,6 +22,18 @@ Maintainer guide for the source repository. The `.github/` folder is never packa
 
 Chỉ coi một ô là hỗ trợ chính thức khi job CI tương ứng đã chạy xanh trên commit sắp phát hành; các skip và phạm vi sử dụng vẫn phải được xem xét.
 
+### Bằng chứng candidate CI nội bộ ngày 29/11/2026
+
+Commit `54e94a9e7d44ae4e408f89c810f8c174e704285a`, [CI 46259947903](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46259947903). Cả năm job đều đạt và mỗi ZIP đi kèm báo cáo 4/4 cổng đạt. Mỗi cổng hành vi chạy 1.837 ca.
+
+| Runner CI | Python | Skip ở cổng hành vi |
+|---|---|---|
+| Windows | 3.8.10 và 3.12.10 | 64 mỗi job |
+| Ubuntu | 3.8.18 và 3.12.16 | 475 mỗi job |
+| macOS | 3.12.10 | 475 |
+
+Báo cáo `.gate.json` ghi từng lý do skip, gồm Chromium hoặc thư viện tùy chọn vắng mặt và các ca chỉ chạy trên Windows/NTFS. Ma trận này ghi bằng chứng kỹ thuật của đúng snapshot CI nội bộ; phạm vi sử dụng trên host người dùng và quyết định hỗ trợ chính thức cần bằng chứng riêng.
+
 ### Prototype văn phòng nội bộ và RC4
 
 Ma trận Prototype trong README VI/EN gắn với đúng source/artifact được kiểm. RC4 là Prototype Windows/DATAMOCK đã công bố, không chứng minh usability người thật, các host khác hoặc hỗ trợ chính thức trên HEAD hiện tại. Năm ca file-symlink local bị skip được quan sát đạt trên CI Windows/Python 3.12 của đúng nguồn RC4; không suy mọi loại liên kết hay môi trường đều đạt. Giữ các skip và giới hạn hợp tác trong báo cáo.
@@ -67,11 +79,13 @@ Trạng thái cổng: `passed` (đạt), `failed` (lỗi), `skipped` (bỏ qua v
 - **Báo cáo** `<ZIP>.gate.json`, schema `local-agent-workspace/release-gate-v1`: `version`, `kind` (`official` hoặc `rc`), `rc`, `skip_check`, `archive`, `archive_sha256`, `gates` (tên, trạng thái, `duration_s`, `detail`), `platform` (`system`, `release`), `python`, `git` (`commit`, `dirty`; `null` nếu không có git), `branding`, `generated_utc`.
 - **Nhận diện đơn vị**: logo, `assets/branding.json` và font trong `assets/fonts/` của thư mục nguồn được đóng kèm ZIP; `assets/branding.js` dựng lại từ `branding.json`. Danh sách ghi ở `branding` trong báo cáo. Các file này không vào MANIFEST nên nâng cấp không ghi đè. Bỏ bằng `--no-branding` (ví dụ bản công khai chung). File khác trong `assets/` vẫn làm cổng không đạt.
 - Ngân sách gate hành vi là 1.800 giây. CI Windows/Python 3.12 đã chạy thành công bước hành vi trong 1.108 giây; build RC2 đầu tại `30b7abe` hết 900 giây và không tạo ZIP. Tăng ngân sách giữ nguyên mọi test và điều kiện đạt; hết thời gian vẫn `failed`, không tạo artifact.
-- ZIP không chứa timestamp: hai lần dựng từ cùng nguồn phải cho cùng SHA-256.
+- Thời gian của từng mục ZIP được cố định, không lấy giờ build. So SHA-256 của ZIP trong đúng phạm vi môi trường build. Các ZIP của run 46259947903 có cùng danh sách và nội dung file; SHA-256 của hai artifact Windows khác SHA-256 trên Ubuntu/macOS do byte nhận diện hệ điều hành đã tạo mục trong metadata ZIP. Dùng `archive_sha256` trong báo cáo của từng ZIP. `MANIFEST.sha256` đối chiếu theo quy tắc EOL của `check_package.py --verify`; phép so liên nền tảng có thể đối chiếu thêm hash bytes thô của từng file.
 
 ## 5. Quay lại khi nâng cấp (cho người dùng)
 
 Trước khi nâng cấp, giữ một bản sao của project (mục 1 trong `docs/HUONG_DAN_CHUYEN_DOI_PROJECT_CO_SAN_VI.md`). Để quay lại, dùng bản sao đó để khôi phục phần không phù hợp (mục 8 của cùng hướng dẫn). Công cụ nâng cấp mặc định chỉ báo cáo và không xóa file. Nếu nâng cấp bị gián đoạn giữa chừng, dùng `python tools/transaction.py resume|rollback <mã>` hoặc trang "Tình trạng ứng dụng" (mục 9). Bản tiếng Anh: `docs/en/EXISTING_PROJECT_UPGRADE_GUIDE.md`, mục 1, 8 và 9.
+
+Kiểm nội bộ ngày 29/11/2026: preview nâng project thử tạo từ rc5 (`8db7589f`) lên candidate `54e94a9` bị chặn ở `CVF_MACHINE_DIFFERS` do hai bản giao có bytes khác nhau tại `.cvf/checks/v3/loader.py`. Cả hai cùng mang VERSION 1.9.0. Đường nâng từ rc5 còn mở; giữ bản sao project cũ và chuyển lỗi cho người bảo trì. Việc khôi phục đúng file rc5 chỉ trả về baseline rc5.
 
 ## 6. Giới hạn còn lại
 
@@ -102,6 +116,18 @@ Anything without evidence of a run is listed as unconfirmed. A CI configuration 
 | Any other combination (for example Python 3.9, 3.10, 3.13) | — | Not tested in this RC4 evidence; do not infer support. |
 
 A cell counts as officially supported only when its CI job has passed on the commit being released; skips and intended use still need review.
+
+### Internal CI candidate evidence on 29 November 2026
+
+Commit `54e94a9e7d44ae4e408f89c810f8c174e704285a`, [CI 46259947903](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46259947903). All five jobs succeeded and every ZIP has a report with four passing gates. Each behaviour gate ran 1,837 tests.
+
+| CI runner | Python | Behaviour gate skips |
+|---|---|---|
+| Windows | 3.8.10 and 3.12.10 | 64 per job |
+| Ubuntu | 3.8.18 and 3.12.16 | 475 per job |
+| macOS | 3.12.10 | 475 |
+
+The `.gate.json` reports list the reasons for each skip, including unavailable Chromium or optional libraries and tests that require Windows/NTFS. This matrix records technical evidence for the exact internal CI snapshot. User-host workflows and official support require their own evidence.
 
 ### Internal office Prototype and RC4
 
@@ -148,11 +174,13 @@ Gate statuses: `passed`, `failed`, `skipped` (by `--skip-check`, or no `tests/` 
 - **Report** `<ZIP>.gate.json`, schema `local-agent-workspace/release-gate-v1`: `version`, `kind` (`official` or `rc`), `rc`, `skip_check`, `archive`, `archive_sha256`, `gates` (name, status, `duration_s`, `detail`), `platform` (`system`, `release`), `python`, `git` (`commit`, `dirty`; `null` when git is unavailable), `branding`, `generated_utc`.
 - **Organization branding**: the logo, `assets/branding.json` and fonts in `assets/fonts/` of the source folder are packed into the ZIP; `assets/branding.js` is rebuilt from `branding.json`. The list is in `branding` in the report. These files are not in MANIFEST, so upgrades never overwrite them. Leave them out with `--no-branding` (for example a generic public build). Any other file in `assets/` still fails the gate.
 - The behaviour gate budget is 1,800 seconds. The Windows/Python 3.12 CI behaviour step passed in 1,108 seconds; the first RC2 build at `30b7abe` exceeded 900 seconds and created no ZIP. The larger budget keeps every test and pass condition; timeout still means `failed` and no artifact.
-- The ZIP contains no timestamps: two builds from the same source must produce the same SHA-256.
+- ZIP entries use fixed timestamps. Compare archive SHA-256 within the same build environment. The ZIPs from run 46259947903 have identical file lists and contents. The two Windows artifacts have a different SHA-256 from the Ubuntu/macOS artifacts because of the originating-OS byte in the ZIP entry metadata. Use the `archive_sha256` in each ZIP's report. `check_package.py --verify` applies its EOL rules to `MANIFEST.sha256`; for a cross-platform comparison, also check the raw bytes of each file.
 
 ## 5. Rolling back an upgrade (for users)
 
 Before upgrading, keep a copy of the project (section 1 of `docs/en/EXISTING_PROJECT_UPGRADE_GUIDE.md`). To roll back, use that copy to restore the parts that do not fit (section 8 of the same guide). The upgrade tool only reports by default and does not delete files. If an upgrade is interrupted, use `python tools/transaction.py resume|rollback <id>` or the "App status" page (section 9). Vietnamese version: `docs/HUONG_DAN_CHUYEN_DOI_PROJECT_CO_SAN_VI.md`, sections 1, 8 and 9.
+
+Internal check on 29 November 2026: an upgrade preview from a project created with rc5 (`8db7589f`) to candidate `54e94a9` returned `CVF_MACHINE_DIFFERS` because the shipped bytes of `.cvf/checks/v3/loader.py` differ. Both packages report VERSION 1.9.0. The rc5 upgrade path remains open. Keep the original project backup and report the issue to the maintainer. Restoring the rc5 file returns the project to the rc5 baseline.
 
 ## 6. Remaining limits
 
