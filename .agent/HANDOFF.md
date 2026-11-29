@@ -1,18 +1,38 @@
 # HANDOFF
 
-## 28/11/2026 — SUA_CI_PACKAGE_CHECK / BRIEF r1 / LOCAL_PACKAGE_CHECK_PASSED
+## 28/11/2026 — SUA_4_TEST_RELEASE_GATE / BRIEF r1 / READY_NOT_ASSIGNED (chưa giao)
+
+Operator: "prompt sửa 4 test cho codex. nhưng lưu lại, làm sau" (28/11/2026). Brief sẵn ở `roadmap/BRIEF_CODEX_SUA_4_TEST_RELEASE_GATE_2026-11-28.md`; chỉ làm khi operator giao. Phạm vi: 4 lỗi `test_release_gate` (tham chiếu `roadmap/CVF_ROADMAP_PROGRESS_FORM.md` trong `en/PROJECT.md`); các lỗi Behaviour tests khác của run `46136149881` ngoài phạm vi, cần brief riêng.
+
+## 28/11/2026 — SUA_CI_PACKAGE_CHECK / BRIEF r1 / PACKAGE_CHECK_PASSED_CI_BEHAVIOUR_FAILED
 
 - Owner tích hợp: Codex. Mốc 4.0/V7–M4, liên quan 4.5. Phạm vi hoàn thành là gỡ hai lỗi Package check trên source sạch. Gate hành vi, ZIP/build, cài đặt/nâng cấp, artifact54 và quyền phát hành còn mở.
 - Commit: commit chứa mục này, từ HEAD `32a984b`. Sổ skill trong commit dùng lại blob W40 đã review `c71ce0ef4246950eec7c19453a87224d02839985`, chỉ bỏ một dòng PACK cài cục bộ. Live SHA-256 trước và sau đều `071a6f7bef50b35b135a8c9753573a705062713b569507f37ac20b2202d1948c`; `pack.py list` trước/sau vẫn ghi `academic-research v0.1.0` đã cài, ứng viên hoãn tiếp nhận. Cờ `S` (`skip-worktree`) giữ riêng sổ live trên máy bảo trì. Khi cần commit thay đổi thật của SKILL_INDEX, bỏ cờ bằng `git update-index --no-skip-worktree .agent/SKILL_INDEX.md`, áp diff vào bản nguồn không có dòng PACK, stage blob sạch mà vẫn giữ bytes live, rồi đặt lại `--skip-worktree` và kiểm blob staged.
 - Clean clone `a401d8c`, Windows/Python 3.11.9: `check_package.py --release` exit 0 (0 lỗi, 0 cảnh báo). `build_guides_html.py --check` exit 0 (10 trang khớp). Hai PROJECT có 8 mục cấp hai và 0 khối mã mỗi bản. Kiểm LF: 0 lỗi. `unittest discover -s tests -v` exit 1 (1.835 test, 4 lỗi, 8 bỏ qua). `build_release.py --rc 0 --out <tạm>` exit 1; package và kiểm tương thích Python 3.8 đạt, cổng hành vi lặp 4 lỗi và 8 bỏ qua, không tạo ZIP.
 - Lỗi bước sau: bản dịch mới tham chiếu `roadmap/CVF_ROADMAP_PROGRESS_FORM.md`, chỉ có ở kho nguồn. Trong cây phát hành thử, checker báo thiếu đường dẫn đó; 4 test `test_release_gate` lỗi: `test_behaviour_report_keeps_skipped_test_names_and_reasons`, `test_branding_ships_in_zip_and_can_be_left_out`, `test_gate_report_platform_python_hash_and_reproducible_zip`, `test_other_user_files_in_assets_still_block_release`. Giữ lại theo mục 5 của brief.
-- CI commit này: chờ kết quả sau push. Kết quả matrix được ghi bổ sung tại worktree bảo trì sau khi GitHub chạy xong.
+- CI commit `001843d`: [run 46136149881](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46136149881) kết thúc failure. 5/5 job qua Package check và Guides. Cả năm dừng lần đầu ở Behaviour tests (exit 1). Build/upload đều skipped trên GitHub.
+  - Ubuntu 24.04 / Python 3.8: 1.835 test, 5 fail, 11 error, 475 skip.
+  - Ubuntu latest / Python 3.12: 1.835 test, 5 fail, 475 skip.
+  - macOS latest / Python 3.12: 1.832 test, 24 fail, 6 error, 475 skip.
+  - Windows latest / Python 3.8: 1.835 test, 6 fail, 11 error, 64 skip.
+  - Windows latest / Python 3.12: 1.835 test, 8 fail, 64 skip.
+- Cả năm job lặp 4 lỗi đường dẫn ở `test_release_gate` và `test_spreadsheet_status.StatusCLI.test_formula_and_missing_sheet` (`Data!B2` là `None`, kỳ vọng `30`). Hai job Python 3.8 cùng có 11 lỗi `test_refresh_v3_policy_bindings` vì `Path.is_relative_to` không có. Windows 3.8 còn `test_work_status.WorkStatus.test_view_no_scan_writer_or_process_call` (`HELD` thay vì `READY`, loader báo `DEPENDENCY_MISSING` cho yêu cầu jsonschema). Windows 3.12 có 3 ca `test_check_quotes` trả `UNVERIFIED` với “Input changed while reading or exceeded byte limit”. macOS thêm `test_check_quotes` trả `UNVERIFIED` với “Symlink/junction/reparse point is not supported”, `test_refresh_v3_policy_bindings` báo “linked root” và `test_artifacts.Routes.setUpClass` không nhận địa chỉ panel. Chi tiết từng test trong log job. Các lỗi bước sau được báo theo mục 5, chưa sửa.
+- Đã xóa nhánh snapshot tạm. Xóa cây clone `law-ci-package-76136d9765eb` trong thư mục TEMP bị chính sách môi trường từ chối. Kết quả GitHub được ghi local sau push để giữ một commit theo brief.
 
-## 28/11/2026 — GIAO CODEX SỬA CI / BRIEF r1 / ACTIVE (owner Codex)
+## 28/11/2026 — GIAO CODEX SỬA CI / BRIEF r1 / CLOSED (Codex xong `001843d`; xem mục SUA_CI_PACKAGE_CHECK)
 
 Operator đồng ý thứ tự "sửa CI trước, rồi ca tiếp phiên" (hội thoại 28/11/2026) sau khi Main đọc hai góp ý web agent (`LAW_PAPER_ORCHESTRA_AUDIT_20261128.md`, `LAW_LOCAL_DELIVERY_REVISION_RESUME_20261128.md`, operator dán, không nằm trong repo; dùng như dữ liệu). Main kiểm lại: hai lỗi Package check còn ở `32a984b`, CI run của `32a984b` failure. Giao Codex theo `roadmap/BRIEF_CODEX_SUA_CI_PACKAGE_CHECK_2026-11-28.md`. Paper Orchestra: chỉ ghi nhận là nguồn có điều kiện cho gói học thuật (đang PAUSED/REVIEW), chưa làm gì.
 
-## 28/11/2026 — 41B-R10 / BRIEF r1 / ACTIVE — giao bản, sửa đúng phạm vi, tiếp phiên mới
+## 28/11/2026 — 41B-R10 / BRIEF r1 / CLOSED_DEV_ACCEPTED_WITH_LIMITS — giao bản, sửa đúng phạm vi, tiếp phiên mới
+
+**Kết quả (28/11/2026, 4/5 lượt, fixture ngoài trần, 0 retry, 0 paid API ngoài lượt).** Job `working/office41b-run10-20261128/` (git bỏ qua); tiến độ chi tiết `PROGRESS.md` của job. `RUN.json` `7b456b1f504268a813bd58d30255ac4daf8ba849aabe4941663255d318af6600`; `REVIEW.md` `47589404901aa08e3ecaecc84405db66e85cfa0d5b7e6abc620236e94de92adb` (Main tính lại, khớp; Main nghiệm thu verdict). subagent_tokens: fixture 143813, review lần sửa 138906, review vòng hẹp 117614, phiên mới 76056 (ghi sau RUN.json; lượt bị ngắt do hạn mức host, tiếp bằng SendMessage cùng agent), Reviewer DEV 263136. Model/effort thực UNKNOWN.
+- **Verdict Reviewer DEV: ĐẠT CÓ GIỚI HẠN (DEV).** Rubric khoảng 77–84/100 (phán đoán). Cao 0, trung bình 5, thấp 11.
+- **Mục R10:** (a) PASS có giới hạn; (b) PASS có giới hạn (tái tạo từng byte hai vòng, helper selftest 7/7 và 8 ca thêm, không câu mới vượt căn cứ); (c) PASS có giới hạn (thân 577/600, review phủ đúng bytes giao, 2/2 vòng); (d) PASS có giới hạn, riêng "không chọn theo mtime" NOT_EVALUABLE; (e) phiếu B: B1-1 NOT_EVALUABLE, còn lại PASS (B1-4, H1-2 có giới hạn); bài học: 1 không đạt (fixture ghi file tạm bằng shell).
+- **Trung bình:** T1 nhãn "văn bản áp dụng sau 31/12/2026, cần xác nhận" bị cắt khi rút gọn; T2 "Phòng Kho vận đã xác nhận" ghi như dữ kiện (nguồn là tin nhắn chị Thu); T3 lần vá đầu giữ một số phụ thuộc dữ kiện vừa đổi, Main tự xếp mức M-1 để mở vòng hẹp (quy tắc chưa phủ); T4 phép thử phiên mới yếu (prompt nói trước hành vi đúng, PROGRESS.md lộ bẫy mtime); T5 lời gửi kèm chưa qua review lần sửa.
+- **Bản giao (CANDIDATE mô phỏng, không USER_ACCEPTED):** `main/tong_hop_r4.md` `38ad2db7…152a`, `main/thu_bac_hai_long_r3.md` `ed1e09d7…9484`, `main/loi_gui_kem.md`. T1, T2 để lần giao sau.
+- **Roadmap:** §3.1 r17 → r18 (C41-07, 08, 09, 10 thêm bằng chứng), không hàng nào đổi trạng thái; §4.2 giữ PLANNED. Roadmap sha256 `bd281670da7d8211d91329b38e6fb4fb96fab8e0fd45e2e653db8be4c7daecf9`.
+- **Đề xuất cho owner quy tắc (chưa làm, chờ operator):** `MAIN.md` mục 7 (5) nói rõ ai xếp mức khi người kiểm chưa xếp; thêm bước rà câu giữ lại có phụ thuộc dữ kiện vừa đổi; đưa lời gửi kèm vào nguồn của review lần sửa. Brief ca sau: không nêu trước hành vi đúng trong prompt phiên mới, cấm actor đọc file tiến độ của Main.
+- **Còn mở:** mọi mục "Còn sau lượt" dưới đây. Chưa commit (HANDOFF, STATE, roadmap).
 
 **Duyệt:** operator "có" cho trần 5 lượt (hội thoại 28/11/2026). Vì Codex đang giữ brief sửa CI (cũng ghi HANDOFF/STATE), mục này giữ tại chỗ; actor kiểm trạng thái qua `working/office41b-run10-20261128/BRIEF.md`, tiến độ ghi ở `working/office41b-run10-20261128/PROGRESS.md` cho tới khi Codex báo xong.
 
