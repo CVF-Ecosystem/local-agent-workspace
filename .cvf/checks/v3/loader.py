@@ -7,11 +7,14 @@ Reads only the bundle bytes handed in by the entry and the two fixed owners next
 Thứ tự kiểm bundle / bundle order: parse strict → version → basis → literal của binding → schema Draft 2020-12 → miền canonical của phần bound.
 Sai literal version/basis/binding và phần bound ngoài miền canonical = UNSUPPORTED (từ chối, không diễn giải); sai cấu trúc còn lại = DENY.
 """
+import functools
 import hashlib
 import importlib
 import importlib.metadata
 import json
+import os
 import re
+import sys
 from pathlib import Path
 
 from . import (BIND_VERSION, EVALUATION_BASIS, MAX_INPUT_BYTES, MIN_JSONSCHEMA, POLICY_STATUS, POLICY_VERSION, SCHEMA_ID,
@@ -75,12 +78,20 @@ def _import_jsonschema():
     return importlib.import_module('jsonschema')
 
 
+@functools.lru_cache(maxsize=1)
+def _jsonschema_distribution(search_path):
+    # On Python 3.8 discovery lists directories even after a warm-up call.
+    # Cache the location only. Read its metadata again for each version check.
+    return next(importlib.metadata.Distribution.discover(name='jsonschema', path=search_path))
+
+
 def _jsonschema_version():
     try:
-        text = importlib.metadata.version('jsonschema')
+        search_path = tuple(os.path.abspath(path) for path in sys.path)
+        text = _jsonschema_distribution(search_path).version
+        match = re.match(r'^(\d+)\.(\d+)', text) if text is not None else None
     except Exception:
         return None
-    match = re.match(r'^(\d+)\.(\d+)', text)
     return (int(match.group(1)), int(match.group(2))) if match else None
 
 
