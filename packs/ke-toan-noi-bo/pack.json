@@ -7,8 +7,8 @@
     "en": "Internal accounting: advances, payments, vouchers, invoices, reconciliations, retention"
   },
   "description": {
-    "vi": "Lập và kiểm tra đề nghị tạm ứng, thanh toán, hoàn ứng, bảng kê, đối chiếu công nợ; kiểm chứng từ và hóa đơn trước khi trình ký; thời hạn lưu trữ tài liệu kế toán theo Luật Kế toán, Thông tư 99/2025/TT-BTC, Nghị định 123/2020/NĐ-CP sửa đổi. Kèm bảng căn cứ có ngày đối chiếu.",
-    "en": "Preparing and checking advance, payment and settlement requests, schedules, balance confirmations; checking vouchers and invoices before signing; retention of accounting records under the Accounting Law, Circular 99/2025/TT-BTC and amended Decree 123/2020/ND-CP. With a dated legal-basis table."
+    "vi": "Lập và kiểm tra đề nghị tạm ứng, thanh toán, hoàn ứng, bảng kê, đối chiếu công nợ và chứng từ trước khi trình ký. Tra thời hạn lưu trữ theo Luật Kế toán và Thông tư 99/2025/TT-BTC. Kiểm hóa đơn theo kỳ áp dụng, tham khảo NĐ 123/2020/NĐ-CP và NĐ 70/2025/NĐ-CP cho kỳ trước 01/07/2026 sau khi kiểm hiệu lực tại ngày giao dịch. Cần kiểm lại từ 01/07/2026 vì NĐ 254/2026/NĐ-CP và TT 91/2026/TT-BTC có thể đã thay đổi căn cứ hóa đơn [chưa đối chiếu toàn văn]. Kèm bảng căn cứ có ngày đối chiếu.",
+    "en": "Prepare and check advance, payment and settlement requests, schedules, balance confirmations and vouchers before signing. Consult the Accounting Law and Circular 99/2025/TT-BTC for record retention. For invoice checks before 1 July 2026, consult Decrees 123/2020/ND-CP and 70/2025/ND-CP as applicable on the transaction date. Recheck invoice requirements from 1 July 2026 because Decree 254/2026/ND-CP and Circular 91/2026/TT-BTC may have changed the applicable rules [full text not cross-checked]. Includes a dated legal-basis table."
   },
   "domain": "accounting",
   "skills": [

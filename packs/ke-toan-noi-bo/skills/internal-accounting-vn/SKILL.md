@@ -38,8 +38,10 @@ Tên và số hiệu chứng từ; ngày, tháng, năm lập; tên, địa chỉ
 ## Kiểm hồ sơ trước khi trình ký
 
 1. Đủ chữ ký theo hạn mức phê duyệt của quy chế đơn vị.
-2. Hóa đơn: đủ nội dung theo Nghị định 123/2020/NĐ-CP đã sửa bởi Nghị định 70/2025/NĐ-CP; thông tin người mua đúng; tra cứu hóa đơn
-   điện tử trên hệ thống của cơ quan thuế.
+2. Hóa đơn: đối chiếu nội dung với quy định áp dụng tại ngày giao dịch, kiểm thông tin người mua và tra cứu hóa đơn điện tử
+   trên hệ thống của cơ quan thuế. Với kỳ trước 01/07/2026, tra NĐ 123/2020/NĐ-CP và kiểm thời điểm áp dụng của sửa đổi
+   tại NĐ 70/2025/NĐ-CP. **Cần kiểm lại từ 01/07/2026.** NĐ 254/2026/NĐ-CP và TT 91/2026/TT-BTC có thể đã thay đổi căn cứ
+   [chưa đối chiếu toàn văn]. Đối chiếu văn bản chính thức và điều khoản chuyển tiếp trước khi kết luận.
 3. Khấu trừ thuế giá trị gia tăng đầu vào: hàng hóa, dịch vụ từ 5 triệu đồng trở lên (giá đã có thuế) phải có chứng từ thanh
    toán không dùng tiền mặt (Luật Thuế GTGT 48/2024/QH15; Nghị định 181/2025/NĐ-CP). Nhiều lần mua trong ngày của cùng người bán
    cộng lại để xét ngưỡng.
