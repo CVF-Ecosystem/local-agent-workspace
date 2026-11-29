@@ -31,7 +31,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 - 4.2: sửa yêu cầu và tiếp phiên đúng việc; nguồn đổi giữa chừng, kết quả về muộn, dừng việc. Phần gọi vai bị chặn vì profile chưa cấp quyền.
 - 4.3: nguồn đúng phạm vi, bảo toàn dữ liệu khi lưu, gián đoạn, khôi phục.
 - 4.4: kiểm Word, Excel, HTML theo host thật. Nếu giao Excel173 thì còn phải tính, lưu, mở lại, in bằng Excel thật.
-- 4.5: Codex đã xong A–D, chờ review độc lập (`DONE_PENDING_REVIEW`). Candidate `9a7ac44`/CI `46288251252` xanh 5/5, 5 ZIP đã kiểm. ZIP Windows đạt tạo VI/EN, adopt, nâng rc4/rc5/rc2, phục hồi rc4, từ chối hạ và APP. Tài liệu đã cập nhật theo kết quả. Luồng 4.1–4.2, quyền phát hành và artifact54 vẫn mở.
+- 4.5: Codex đã xong A–D. Review độc lập 30/11: đạt có giới hạn, không có cần sửa. Còn một nên sửa: ghim bộ hash theo thứ tự để bản phát hành sau không chặn đường nâng hợp lệ (đổi guard, cần lần giao riêng). Candidate `9a7ac44`/CI `46288251252` xanh 5/5, 5 ZIP đã kiểm. ZIP Windows đạt tạo VI/EN, adopt, nâng rc4/rc5/rc2, phục hồi rc4, từ chối hạ và APP. Tài liệu đã cập nhật theo kết quả. Luồng 4.1–4.2, quyền phát hành và artifact54 vẫn mở.
 - 4.6 và §5: phản hồi người dùng chưa chạy. Gói kế toán mở lại cho DEV, giữ hoãn tiếp nhận. Đã gắn nhãn nguồn hóa đơn, kiểm gói và chuẩn bị hai nhánh thử. H01/R01/G03 chưa chạy, chờ operator mở H01 trên Codex Desktop. Bốn gói ngành còn lại và gói academic vẫn hoãn.
 - Lỗi đã biết: bộ kiểm vị trí script báo lỗi do một bản chụp trong hồ sơ Word; một số tiến trình Office cũ không rõ đã thoát, không đụng vào.
 

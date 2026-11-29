@@ -1,5 +1,34 @@
 # HANDOFF
 
+## 30/11/2026 — Review độc lập HOAN_TAT_4_5 (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
+
+**Kết luận: ĐẠT CÓ GIỚI HẠN cho `9a7ac44` + `66302d6`.** Không có cần sửa. Reviewer không sửa file.
+
+**Đã kiểm:**
+- CI `46288251252` success 5/5 đúng `9a7ac44`.
+- ZIP Windows 3.12: 1.469.647 byte, SHA `dc4b7f1e…51ce`, khớp HANDOFF.
+  - Báo cáo cổng sạch, 4/4 gate; 312 file, MANIFEST 310 mục.
+  - Không có `tests/`, `roadmap/`, `.github/`, `release_templates/`; `.agent/` trong ZIP chỉ là mẫu.
+- `test_upgrade_lifecycle`: 19 ca OK, 1 skip symlink, 99,8 s.
+- Thử hướng lỗi bằng `git archive`: đổi điều kiện thành `before != incoming` thì test chiều ngược FAIL, và cho phép hạ `ROUTING_POLICY.json` từ rc5 về rc4. Giữ `incoming not in …` là đúng.
+- Finding `info`:
+  - đúng path, câu VI và EN tương đương, không chứa dữ liệu nhạy cảm;
+  - chỉ xuất hiện khi policy thật sự đổi; không đổi exit code hay việc chặn.
+
+**Nên sửa:**
+1. **Bẫy cho bản phát hành sau vẫn còn.** `tools/check_package.py:610` cùng RELEASING bước 6.
+   - Tình huống: candidate có bộ file máy thứ ba (chỉ khác loader `8573d14c…`); nếu ghim bộ này khi phát hành rc6, thì bản sau trùng rc6 sẽ chặn đường rc4 hoặc rc5 lên bản đó. Bước 6 chỉ giúp phát hiện, không ngăn.
+   - Sửa đề xuất: ghim theo thứ tự `(nhãn, tuple)`, chỉ nhận khi `incoming` không thuộc các bộ cũ hơn hoặc bằng `before`; thêm test "rc4 lên nguồn mang bộ rc5" phải đi qua.
+   - Đây là đổi guard quyền: cần lần giao riêng.
+2. **RELEASING thiếu một câu:** không giao ZIP dev ra ngoài. Lý do: project mang bộ đã ghim vẫn đi được sang một ZIP dev cũ hơn cùng VERSION.
+
+**Ghi nhận:**
+- CHANGELOG: câu ngày 29/11 về GitHub Latest đang nằm dưới mục v1.8.0, nên chuyển sang Unreleased.
+- RELEASING: thứ tự bước 6 sau bước 5 dễ đọc nhầm.
+- APP chưa hiện findings thành mục riêng; Codex đã ghi đúng điều này.
+
+**Chưa kiểm:** 4 ZIP còn lại và phép so payload; `--verify` trên cây giải nén; chạy lại phần C; log từng job; ba module test khác; START_HERE.
+
 ## 30/11/2026 — 41B-R12 / CLOSED_DEV_DELIVERED_CANDIDATE (owner Claude Main)
 
 - **Mốc:** 4.1b. Đối chiếu công nợ phải thu tháng 10: 24 hóa đơn, 20 dòng sao kê, 9 loại bẫy (nghề kế toán, ngoài bộ mẫu cũ).
@@ -63,7 +92,7 @@ Không mở grant sản phẩm lâu dài. Không đổi dòng PROJECT. Việc ch
 - Kiểm 30/11: `/v1/models` trả 200; một lượt `/v1/responses` với `gpt-5.4-nano` trả 200, tốn 19 token.
 - Codex CLI 0.146 đăng nhập bằng ChatGPT, tính năng `multi_agent` bật (chưa chạy thử). Lượt thử CLI chờ Codex xong HOAN_TAT_4_5.
 
-## 29/11/2026 — HOAN_TAT_4_5 / BRIEF r1 / DONE_PENDING_REVIEW (owner tích hợp: Codex)
+## 29/11/2026 — HOAN_TAT_4_5 / BRIEF r1 / REVIEWED_PASS_LIMITED (owner tích hợp: Codex; review ở mục 30/11)
 
 Operator (29/11): "giao codex xử lý tất cả cho sạch". Brief `roadmap/BRIEF_CODEX_HOAN_TAT_4_5_2026-11-29.md`, mốc 4.5. Phạm vi:
 - A: ba điểm nên sửa của review `DUONG_NANG_CVF_MACHINE`;
