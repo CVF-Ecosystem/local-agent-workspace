@@ -247,6 +247,36 @@ CVF_DIR = '.cvf'
 CVF_MACHINE = ('.cvf/contracts/v3/control.schema.json', '.cvf/rules/v3/ROUTING_POLICY.json', '.cvf/checks/control_check_v3.py',
                '.cvf/checks/v3/__init__.py', '.cvf/checks/v3/canon.py', '.cvf/checks/v3/loader.py', '.cvf/checks/v3/refs.py',
                '.cvf/checks/v3/binding.py', '.cvf/checks/v3/routing.py', '.cvf/checks/v3/observer.py', '.cvf/checks/v3/workflow.py')
+# Raw SHA-256 in CVF_MACHINE order, verified against the actual release ZIPs. The
+# first tuple is shared by rc1/rc2/rc4; the second is rc5. Upgrade only.
+CVF_RELEASE_MACHINE_HASHES = (
+    (
+        '21d3b192151b84f6d999d17bf0ed8e209678e6db39fc685c7c9c26918b2a3642',
+        'af141b37c242119c07fe0b6268a498a66ea89efd8caacb9a95cbfb06e7235084',
+        'e4bcbf35faa3392d862df4c8d66311032a2554c7fc32a3f265cbb68031ea28d1',
+        '3e4d9f92ba71ea44b867d4aec03316aef451e6e42a26c5764d6099fccd160484',
+        '7ab1bf8e6b94e2b03df857564052d87905851f19f3e3847065ffd6e9a80fc5db',
+        '0a50424e8e767ce8630698da82d44fba373753521dedad3e50dfbcd2d96f99a2',
+        '33761fd35bd6b8f6241d1c9d64698c18970f130f1b603f9b2bb9e275639e0284',
+        'f227eda4a8f73e5ea1fd5360ff9282067ee304f58402118665975c3074b4cbec',
+        '37845b6bc357ad248ac534682642358a86d3bca8ccabefa802ede7cba21072c6',
+        '7c0a089e5eb03475fb744fb9cef5cdda8df4b6d3bdd9ded0ab979c70446d959d',
+        '3019bd55a70281d0f9b28374971ece72a5a0c41d3db2902f07b69018c0f921ed',
+    ),
+    (
+        '21d3b192151b84f6d999d17bf0ed8e209678e6db39fc685c7c9c26918b2a3642',
+        '4577f71406997acbb492c6e163bdb0a2322810ef9664e7c0580489cc1eae2ca2',
+        'e4bcbf35faa3392d862df4c8d66311032a2554c7fc32a3f265cbb68031ea28d1',
+        '3e4d9f92ba71ea44b867d4aec03316aef451e6e42a26c5764d6099fccd160484',
+        '7ab1bf8e6b94e2b03df857564052d87905851f19f3e3847065ffd6e9a80fc5db',
+        '0a50424e8e767ce8630698da82d44fba373753521dedad3e50dfbcd2d96f99a2',
+        '33761fd35bd6b8f6241d1c9d64698c18970f130f1b603f9b2bb9e275639e0284',
+        'f227eda4a8f73e5ea1fd5360ff9282067ee304f58402118665975c3074b4cbec',
+        '37845b6bc357ad248ac534682642358a86d3bca8ccabefa802ede7cba21072c6',
+        '7c0a089e5eb03475fb744fb9cef5cdda8df4b6d3bdd9ded0ab979c70446d959d',
+        '3019bd55a70281d0f9b28374971ece72a5a0c41d3db2902f07b69018c0f921ed',
+    ),
+)
 CVF_READABLE = ('.cvf/README.md', '.cvf/contracts/v3/CONTROL_CONTRACT.md', '.cvf/rules/v3/CONTROL_RULES.md')
 CVF_CLOSURE = tuple(sorted(CVF_MACHINE + CVF_READABLE))
 CVF_OVERLAY = {'.cvf/README.md': 'release_templates/.cvf/README.md'}  # README của kho nguồn là của người bảo trì / the source README is the maintainers'
@@ -538,10 +568,12 @@ def _same_machine(a, b):
     return a == b
 
 
-def cvf_target_problems(project, source_bytes):
+def cvf_target_problems(project, source_bytes, *, machine_migration=None):
     """Tương thích `.cvf` của ĐÍCH với bộ giao; chỉ đọc cấu trúc và bytes (không chạy mã đích, không lấy policy đích làm quyền).
     source_bytes(rel) → bytes giao hoặc None. Trả [(mã, chi tiết)]; rỗng = đích không `.cvf` (thêm candidate) hoặc cùng v3 đúng machine bytes.
-    Compatibility of the TARGET's `.cvf` with the shipped set: static bytes only. [] means absent (a candidate may be added) or the same v3 machine bytes."""
+    Static compatibility check. By default only an absent runtime or identical machine bytes pass.
+    Upgrade may pass an empty machine_migration dict after validating the source package. On a
+    complete historical match it receives {path: (raw target SHA-256, incoming bytes)}."""
     kind, found = cvf_inventory(project)
     if kind == 'ABSENT':
         return []
@@ -556,6 +588,7 @@ def cvf_target_problems(project, source_bytes):
     if missing:
         out.append(('CVF_PARTIAL', 'thiếu closure file: ' + ', '.join(missing)[:200]))
     differ = []
+    migration = {}
     for m in present:
         want = source_bytes(m)
         try:
@@ -566,7 +599,15 @@ def cvf_target_problems(project, source_bytes):
             continue
         if want is None or not _same_machine(have, want):
             differ.append(m)
+        if machine_migration is not None and not out and want is not None:
+            migration[m] = (hashlib.sha256(have).hexdigest(), want)
     if differ:
+        if len(migration) == len(CVF_MACHINE):
+            before = tuple(migration[m][0] for m in CVF_MACHINE)
+            incoming = tuple(hashlib.sha256(migration[m][1]).hexdigest() for m in CVF_MACHINE)
+            if before in CVF_RELEASE_MACHINE_HASHES and incoming not in CVF_RELEASE_MACHINE_HASHES:
+                machine_migration.update(migration)
+                return out
         out.append(('CVF_MACHINE_DIFFERS', 'khác bytes của bộ giao: ' + ', '.join(differ[:5]) + (' ...' if len(differ) > 5 else '')))
     return out
 

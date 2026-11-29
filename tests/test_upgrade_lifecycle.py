@@ -680,5 +680,144 @@ class OlderCoreDependency(unittest.TestCase):
         self.assertIn('hạ xuống schema cũ không được hỗ trợ', ' '.join(upgrade_package.block_steps(['SOURCE_CVF_MISSING_FOR_TARGET'])))
 
 
+@unittest.skipUnless(HAVE_JSONSCHEMA, 'NOT_CHECKED: needs jsonschema for shipped owner pins')
+class ShippedMachineUpgrade(unittest.TestCase):
+    POLICY = '.cvf/rules/v3/ROUTING_POLICY.json'
+    LOADER = '.cvf/checks/v3/loader.py'
+    PROTECTED = ('PROJECT.md', '.agent/STATE.md', PROFILE, 'references/source-documents/synthetic.md',
+                 'output/synthetic.md')
+
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory(prefix='law-machine-upgrade-')
+        cls.addClassCleanup(tmp.cleanup)
+        cls.root = Path(tmp.name)
+        cls.source = cls.root / 'incoming'
+        cp.materialize(str(cls.source), branding=False)
+        cls.current = {rel: (cls.source / rel).read_bytes() for rel in cp.CVF_MACHINE}
+        # These synthetic fingerprints exercise the gate without network access. The real
+        # pins are measured separately from the released ZIPs.
+        rc5 = dict(cls.current)
+        rc5[cls.LOADER] += b'\n# Synthetic previously shipped loader\n'
+        rc4 = dict(rc5)
+        rc4[cls.POLICY] += b'\n'
+        cls.previous = {'rc4': rc4, 'rc5': rc5}
+        cls.pins = [tuple(sha(files[r]) for r in cp.CVF_MACHINE) for files in cls.previous.values()]
+        cls.template = cls.root / 'pristine'
+        result = run(cls.source, 'new_project.py', '--name', cls.template.name, '--dest', cls.root, '--apply')
+        if result.returncode:
+            raise AssertionError(result.stdout + result.stderr)
+
+    def project(self, name, previous):
+        root = self.root / name
+        shutil.copytree(self.template, root)
+        for rel, data in previous.items():
+            write_bytes(root / rel, data)
+        for rel in self.PROTECTED:
+            if rel != PROFILE:
+                path = root / rel
+                before = path.read_bytes() if path.is_file() else b''
+                write_bytes(path, before + b'\nSynthetic user bytes.\n')
+        # Leave the project's MANIFEST at the wrong machine baseline: it is not
+        # evidence for selecting or planning this migration.
+        return root
+
+    def upgrade(self, project, *args, fault=None):
+        script = self.source / 'tools' / 'upgrade_package.py'
+        code = ('import json, os, runpy, sys\n'
+                'script = sys.argv[1]\n'
+                'sys.path.insert(0, os.path.dirname(script))\n'
+                'import check_package\n'
+                'check_package.CVF_RELEASE_MACHINE_HASHES = tuple(map(tuple, json.loads(sys.argv[2])))\n'
+                'sys.argv = [script] + sys.argv[3:]\n'
+                'runpy.run_path(script, run_name="__main__")\n')
+        env = os.environ.copy()
+        env.pop(transaction.FAULT_ENV, None)
+        if fault is not None:
+            env[transaction.FAULT_ENV] = fault
+        return subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', code, str(script), json.dumps(self.pins),
+                               '--project', str(project), '--result-json', *args], cwd=str(self.source),
+                              env=env, capture_output=True, encoding='utf-8', timeout=300)
+
+    def assert_migrated(self, project, protected):
+        self.assertEqual({rel: (project / rel).read_bytes() for rel in cp.CVF_MACHINE}, self.current)
+        self.assertEqual({rel: (project / rel).read_bytes() for rel in self.PROTECTED}, protected)
+        self.assertEqual(cp.pin_problems(str(project)), [])
+        self.assertFalse(list((project / '.cvf').rglob('*.new')))
+
+    def test_complete_historical_sets_preview_and_upgrade(self):
+        for name, previous in self.previous.items():
+            with self.subTest(release=name):
+                project = self.project('upgrade-' + name, previous)
+                before = tree(project)
+                preview = self.upgrade(project)
+                self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+                expected = {r for r in cp.CVF_MACHINE if previous[r] != self.current[r]}
+                planned = {f['path'] for f in envelope(preview)['files']
+                           if f['action'] == 'update' and f['path'] in cp.CVF_MACHINE}
+                self.assertEqual(planned, expected)
+                self.assertEqual('Giữ nguyên profile và grant' in preview.stdout, self.POLICY in expected)
+                self.assertEqual(tree(project), before)
+                applied = self.upgrade(project, '--apply')
+                self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
+                self.assert_migrated(project, {r: before[r] for r in self.PROTECTED})
+                result = run(project, 'check_package.py', '--verify')
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_partial_unknown_extra_and_tampered_closures_remain_blocked(self):
+        for case in ('mixed', 'missing', 'extra', 'tampered'):
+            with self.subTest(case=case):
+                project = self.project('blocked-' + case, self.previous['rc4'])
+                if case == 'mixed':
+                    write_bytes(project / self.LOADER, self.current[self.LOADER])
+                elif case == 'missing':
+                    (project / self.LOADER).unlink()
+                elif case == 'extra':
+                    write_bytes(project / '.cvf' / 'unrecognized.json', b'{}')
+                else:
+                    raw = self.previous['rc4'][self.LOADER]
+                    tampered = raw[:-1] + b' '
+                    write_bytes(project / self.LOADER, tampered)
+                    manifest = project / 'MANIFEST.sha256'
+                    lines = manifest.read_text(encoding='utf-8').splitlines()
+                    spoofed = cp.sha_bytes(self.LOADER, tampered) + '  ' + self.LOADER
+                    write_bytes(manifest, ('\n'.join(spoofed if line.endswith('  ' + self.LOADER) else line
+                                                     for line in lines) + '\n').encode('utf-8'))
+                before = tree(project)
+                for args in ((), ('--apply',)):
+                    result = self.upgrade(project, *args)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    report = envelope(result)
+                    self.assertEqual(report['status'], 'blocked')
+                    self.assertFalse(report['changes'])
+                    self.assertIn('liên hệ người bảo trì', ' '.join(report['next_actions']))
+                    self.assertEqual(tree(project), before)
+
+    def test_interrupted_machine_upgrade_can_resume_or_rollback(self):
+        for action in ('resume', 'rollback'):
+            with self.subTest(action=action):
+                project = self.project('interrupted-' + action, self.previous['rc4'])
+                before = tree(project)
+                cut = self.upgrade(project, '--apply', fault='kill:1')
+                self.assertEqual(cut.returncode, 70, cut.stdout + cut.stderr)
+                self.assertEqual((project / self.POLICY).read_bytes(), self.current[self.POLICY])
+                self.assertEqual((project / self.LOADER).read_bytes(), before[self.LOADER])
+                pending = transaction.incomplete(project)
+                self.assertEqual(len(pending), 1, pending)
+                txid = pending[0]['id']
+                partial = tree(project)
+                blocked = self.upgrade(project, '--apply')
+                self.assertEqual((blocked.returncode, envelope(blocked)['transaction']), (1, txid), blocked.stdout)
+                self.assertEqual(tree(project), partial)
+                recovered = run(self.source, 'transaction.py', action, txid, '--project', project)
+                self.assertEqual(recovered.returncode, 0, recovered.stdout + recovered.stderr)
+                self.assertFalse(transaction.incomplete(project))
+                if action == 'resume':
+                    self.assert_migrated(project, {r: before[r] for r in self.PROTECTED})
+                else:
+                    deltas = changed(before, tree(project))
+                    self.assertFalse(deltas - {'.agent/runtime/transactions/' + txid + '/journal.json'}, deltas)
+
+
 if __name__ == '__main__':
     unittest.main()

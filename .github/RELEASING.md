@@ -85,7 +85,7 @@ Trạng thái cổng: `passed` (đạt), `failed` (lỗi), `skipped` (bỏ qua v
 
 Trước khi nâng cấp, giữ một bản sao của project (mục 1 trong `docs/HUONG_DAN_CHUYEN_DOI_PROJECT_CO_SAN_VI.md`). Để quay lại, dùng bản sao đó để khôi phục phần không phù hợp (mục 8 của cùng hướng dẫn). Công cụ nâng cấp mặc định chỉ báo cáo và không xóa file. Nếu nâng cấp bị gián đoạn giữa chừng, dùng `python tools/transaction.py resume|rollback <mã>` hoặc trang "Tình trạng ứng dụng" (mục 9). Bản tiếng Anh: `docs/en/EXISTING_PROJECT_UPGRADE_GUIDE.md`, mục 1, 8 và 9.
 
-Kiểm nội bộ ngày 29/11/2026: preview nâng project thử tạo từ rc5 (`8db7589f`) lên candidate `54e94a9` bị chặn ở `CVF_MACHINE_DIFFERS` do hai bản giao có bytes khác nhau tại `.cvf/checks/v3/loader.py`. Cả hai cùng mang VERSION 1.9.0. Đường nâng từ rc5 còn mở; giữ bản sao project cũ và chuyển lỗi cho người bảo trì. Việc khôi phục đúng file rc5 chỉ trả về baseline rc5.
+Guard cũ chặn rc1, rc2, rc4 và rc5 vì file máy của chúng khác bộ đến dù có cùng VERSION 1.9.0. rc1/rc2/rc4 khác policy v3 và loader, rc5 chỉ khác loader. Bản sửa nhận đúng hai bộ hash byte thô đo từ ZIP đã giao và cập nhật closure bằng một giao dịch. Preview nêu `.cvf/rules/v3/ROUTING_POLICY.json` nếu file quyền đóng gói sẽ đổi. Profile và grant được giữ. Closure thiếu, thừa hoặc ngoài các bộ đã biết vẫn bị chặn; giữ project và báo người bảo trì. Candidate `54e94a9` vẫn mang guard cũ. Cần kiểm lại đường nâng và phục hồi trên ZIP mới trước khi xét phát hành.
 
 ## 6. Giới hạn còn lại
 
@@ -180,7 +180,7 @@ Gate statuses: `passed`, `failed`, `skipped` (by `--skip-check`, or no `tests/` 
 
 Before upgrading, keep a copy of the project (section 1 of `docs/en/EXISTING_PROJECT_UPGRADE_GUIDE.md`). To roll back, use that copy to restore the parts that do not fit (section 8 of the same guide). The upgrade tool only reports by default and does not delete files. If an upgrade is interrupted, use `python tools/transaction.py resume|rollback <id>` or the "App status" page (section 9). Vietnamese version: `docs/HUONG_DAN_CHUYEN_DOI_PROJECT_CO_SAN_VI.md`, sections 1, 8 and 9.
 
-Internal check on 29 November 2026: an upgrade preview from a project created with rc5 (`8db7589f`) to candidate `54e94a9` returned `CVF_MACHINE_DIFFERS` because the shipped bytes of `.cvf/checks/v3/loader.py` differ. Both packages report VERSION 1.9.0. The rc5 upgrade path remains open. Keep the original project backup and report the issue to the maintainer. Restoring the rc5 file returns the project to the rc5 baseline.
+The older guard blocks rc1, rc2, rc4 and rc5 because their machine bytes differ from the incoming set despite sharing VERSION 1.9.0. Rc1/rc2/rc4 differ in the v3 policy and loader; rc5 differs in the loader. The correction accepts two exact raw hash sets measured from shipped ZIPs and updates the closure in one transaction. The preview identifies `.cvf/rules/v3/ROUTING_POLICY.json` if that shipped authority file will change. Profiles and grants are preserved. Missing, extra or unknown closure files remain blocked; keep the project and contact the maintainer. Candidate `54e94a9` still has the older guard. Upgrade and recovery must be checked against the new ZIP before release consideration.
 
 ## 6. Remaining limits
 

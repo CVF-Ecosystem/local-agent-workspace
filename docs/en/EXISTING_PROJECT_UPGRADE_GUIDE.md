@@ -54,6 +54,8 @@ reports first and writes only when you add `--apply`.
 - Step 4: Run `python tools/check_package.py --verify` and open a trial session. If you use domain packs, run
    `python tools/pack.py list` to see which have a newer version (`pack.py update <name> --apply`).
 
+**Machine .cvf files from previous RCs.** When the project's complete machine files match rc1, rc2, rc4 or rc5, the new package can update them in one transaction. The preview explicitly lists the shipped authority file `.cvf/rules/v3/ROUTING_POLICY.json` if it will change. Existing profiles and grants are preserved. If files are missing, extra, or differ from every supported set, keep the project and send the block code and file name to the maintainer. If interrupted, run the commands in section 9 with `tools/transaction.py` from the new package used for the upgrade, adding `--project` to point to the project.
+
 **Handling .new files.** `<name>.new` is the package's version, left next to your file. It may be out of date, or someone may have edited it by hand; do not assume it is the latest.
 The "Pending merges" page of the control panel lists these files; "Compare" does not change either file, but the action may be recorded in the operations history. What you can do depends on the kind of file:
 

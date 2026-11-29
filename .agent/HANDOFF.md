@@ -1,5 +1,12 @@
 # HANDOFF
 
+## 29/11/2026 — DUONG_NANG_CVF_MACHINE / BRIEF r1 / ACTIVE
+
+- Owner tích hợp Codex, nhận ở `98dbc80`, cây sạch và trùng `origin/main`. Brief `roadmap/BRIEF_CODEX_DUONG_NANG_CVF_MACHINE_2026-11-29.md`. Mốc 4.5/T39: candidate trước đã đạt ZIP, clone sạch, tạo/adopt và phục hồi cùng baseline; lượt này chỉ mở đường nâng các RC đã giao. Còn review độc lập, ZIP mới và kiểm phần C đúng ZIP, luồng 4.1–4.2, phản hồi 4.6, artifact54 và quyền phát hành. Quyết định operator về ghi nhận license giữ theo mục của Main bên dưới.
+- Đã tự kiểm mã: guard so bytes thô với bản đến; ngoại lệ theo plan chỉ áp dụng owner dependency. Từ ZIP thật rc4 và rc5, preview cũ exit 1 với `CVF_MACHINE_DIFFERS`, giữ nguyên lần lượt 278 và 317 file. ZIP có báo cáo cổng và SHA khớp. rc1/rc2/rc4 dùng chung closure 11 file, rc5 là bộ thứ hai; với hiện hành, cặp cũ khác policy v3 và loader, rc5 chỉ khác loader. Đường 1.8.0 không có `.cvf` giữ nguyên.
+- LAW-DA02/03/04/05: chỉ upgrade được công nhận từ bộ hash cố định, kiểm source/owner/closure như hiện hành, snapshot raw trước ghi, dùng journal/resume/rollback hiện có. Preview nêu đúng file quyền sẽ cập nhật; kiểm giữ dữ liệu, profile và grant. Tái dùng ZIP/bằng chứng lần trước, 4 giờ, không gọi agent phụ. Claude Main review độc lập sau khi giao.
+- Kiểm trước push: nâng từ cả bốn ZIP thật vào cây projection tạm đạt preview/apply/verify, giữ profile và dữ liệu thử. Bộ rc4 ngắt sau lần ghi policy, resume và rollback riêng đều đạt. Closure trộn bị chặn. Local: lifecycle 16, release gate 20, package v3 42, current draft 53, tổng 131 ca exit 0. Package check, Guides và EOL đạt. Chờ CI của commit sửa để ghi kết quả chung.
+
 ## 29/11/2026 — GHI_NHAN_LICENSE_README / r1 / REVIEWED_FIXED (owner Claude Main)
 
 Operator (29/11): "chúng ta tận dụng các repos để làm việc, không phân phối thương mại. Và để tôn trọng bản quyền, thì các repos này sẽ được ghi nhận rõ lisence trong readme".

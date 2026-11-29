@@ -237,7 +237,7 @@ def read_bytes(base, rel):
 
 def compat_blocks(project, source, p):
     """[(mã, chi tiết)] khiến PHẢI chặn trước mọi mutation, kể cả --apply --force. Chỉ đọc cấu trúc và bytes, không chạy mã của đích.
-    Nguồn: package đầy đủ, MANIFEST nhất quán, `.cvf` đúng closure v3. Đích: không `.cvf` (thêm candidate) hoặc cùng v3 đúng byte máy đọc;
+    Nguồn: package đầy đủ, MANIFEST nhất quán, `.cvf` đúng closure v3. Đích: thiếu `.cvf`, cùng bytes máy hoặc khớp trọn một bản giao cũ;
     owner/phụ thuộc không được ở trạng thái xung đột; `.cvf` do người dùng sửa mà package cũng đổi thì chặn, không tạo .new rồi coi là xong.
     Blocks that must stop everything before any mutation, even with --apply --force. Static reads only: the target's code is never run."""
     out = list(cp.source_package_problems(source))
@@ -250,7 +250,16 @@ def compat_blocks(project, source, p):
             return read_bytes(source, rel)
         except OSError:
             return None
-    out += cp.cvf_target_problems(project, src)
+    machine_migration = {}
+    out += cp.cvf_target_problems(project, src, machine_migration=machine_migration if not out else None)
+    p['machine_migration'] = machine_migration
+    if machine_migration:
+        # Do not use the project's MANIFEST to classify an authorized machine migration.
+        for key in ('update', 'conflict'):
+            p[key] = [(r, s) for r, s in p[key] if r not in machine_migration]
+        p['kept'] = [r for r in p['kept'] if r not in machine_migration]
+        p['update'].extend((r, r) for r, (before, incoming) in machine_migration.items()
+                           if before != hashlib.sha256(incoming).hexdigest())
     updating = {r for r, _ in p['update']}  # đúng bytes của một bản package cũ, chưa ai sửa: chính giao dịch này thay bằng bytes bản giao / untouched bytes of an older package, replaced by this very transaction
     for rel in cp.CVF_DEPENDENCIES:
         path = os.path.join(project, *rel.split('/'))
@@ -262,7 +271,7 @@ def compat_blocks(project, source, p):
     return out
 
 SOURCE_BAD = ('SOURCE_MANIFEST_MISSING', 'SOURCE_MANIFEST_INCONSISTENT', 'SOURCE_MANIFEST_INCOMPLETE', 'SOURCE_MANIFEST_USER_DATA', 'SOURCE_OWNER_PIN_MISMATCH', 'SOURCE_CVF_NOT_V3_CLOSURE')
-CVF_BAD = ('CVF_NOT_A_DIRECTORY', 'CVF_PARTIAL', 'CVF_MACHINE_DIFFERS')
+CVF_BAD = ('CVF_NOT_A_DIRECTORY', 'CVF_PARTIAL', 'CVF_MACHINE_DIFFERS', 'CVF_OUTSIDE_V3_CLOSURE')
 
 def block_steps(codes):
     """Bước xử lý cụ thể cho từng loại chặn (không bước nào dùng --force hay sửa MANIFEST để lách). / A concrete next step per kind of block; none uses --force or edits a MANIFEST to get around it."""
@@ -274,8 +283,8 @@ def block_steps(codes):
         out.append(L('Package nguồn không có .cvf trong khi project đã có: hạ xuống schema cũ không được hỗ trợ. Dùng package có phiên bản bằng hoặc cao hơn bản đã cài. --force không bỏ chặn này.',
                      'The source package has no .cvf while the project has one: going back to an older schema is not supported. Use a package whose version is equal to or higher than the installed one. --force does not lift this block.'))
     if any(c in CVF_BAD for c in codes):
-        out.append(L('.cvf của project thiếu file, bị sửa hoặc khác bộ giao. Giữ nguyên project; khôi phục thư mục .cvf từ bản sao lưu hoặc từ package cùng phiên bản đã cài (đừng sửa tay), rồi xem trước lại. Công cụ không tự chuyển đổi.',
-                     'The project .cvf is missing files, edited or different from the shipped set. Leave the project as it is; restore the .cvf folder from your backup or from the package of the version you installed (do not edit by hand), then preview again. The tool does not convert it.'))
+        out.append(L('Giữ nguyên project. Nếu .cvf không khớp trọn bộ của một bản đã giao được hỗ trợ, hoặc chưa có đường nâng giữa hai bản, liên hệ người bảo trì. Gửi mã CHẶN và tên file; không sửa tay .cvf.',
+                     'Leave the project as it is. If its complete .cvf does not match a supported shipped set, or the upgrade path is not supported, contact the maintainer with the block code and file name. Do not edit .cvf by hand.'))
     if 'CVF_OWNER_DEPENDENCY_DIFFERS' in codes or 'CVF_OWNER_DEPENDENCY_CONFLICT' in codes:
         out.append(L('Một file công cụ lõi (tên ở dòng CHẶN) đã bị sửa hoặc không phải file thường. Giữ bản sửa của bạn ở nơi riêng, đưa file về bản của package đã cài rồi xem trước lại, hoặc nhờ người bảo trì bộ công cụ.',
                      'A core tool file (named in the BLOCKED line) was edited or is not a plain file. Keep your edit somewhere else, put the file back to the installed package version and preview again, or ask the maintainer of the toolkit.'))
@@ -351,6 +360,14 @@ def main():
         LAST_RESULT = make('blocked', code=1, message='Package is older than the project', changes=False, next_actions=steps,
                            from_version=ov, to_version=nv, package_identity=pi)
         sys.exit(L('Package mới (v%s) thấp hơn project (v%s). Chưa ghi gì.', 'The new package (v%s) is older than the project (v%s). Nothing written.') % (nv, ov) + ' ' + steps[0])
+    if a.apply:
+        open_tx = tx.incomplete(project)
+        if open_tx:
+            txid = open_tx[0]['id']
+            msg = tx.blocked_message(project)
+            LAST_RESULT = make('blocked', code=1, message=msg, changes=False, transaction=txid,
+                               next_actions=tx_next_actions(txid), from_version=ov, to_version=nv, package_identity=pi)
+            sys.exit(msg)
     p = plan(project, source, LANG)
     blocks = compat_blocks(project, source, p)
     if blocks:
@@ -369,6 +386,11 @@ def main():
     print(('[%s] ' % L('BÁO CÁO, chưa ghi gì', 'REPORT ONLY, nothing written') if not a.apply else '') +
           L('Nâng cấp project: v%s -> v%s (ngôn ngữ %s)', 'Upgrading the project: v%s -> v%s (language %s)') % (ov, nv, LANG))
     print(identity_text(pi))
+    machine_migration = p.get('machine_migration', {})
+    policy = '.cvf/rules/v3/ROUTING_POLICY.json'
+    if machine_migration and (policy, policy) in p['update']:
+        print(L('Giao dịch sẽ cập nhật file quy tắc quyền đóng gói %s. Giữ nguyên profile và grant hiện có.',
+                'The transaction will update the shipped authority rules in %s. Existing profiles and grants are kept.') % policy)
     def show(key, vi, en):
         items = p[key]
         if not items:
@@ -429,13 +451,6 @@ def main():
         print('\n' + L('Không có gì cần cập nhật.', 'Nothing to update.'))
 
     if a.apply:
-        open_tx = tx.incomplete(project)
-        if open_tx:
-            txid = open_tx[0]['id']
-            msg = tx.blocked_message(project)
-            LAST_RESULT = make('blocked', code=1, message=msg, changes=False, transaction=txid,
-                               next_actions=tx_next_actions(txid), from_version=ov, to_version=nv, package_identity=pi)
-            sys.exit(msg)
         missing_src = [s for _, s in p['update'] + p['add'] + p['user_missing'] + p['conflict']
                        if not os.path.isfile(os.path.join(source, *s.split('/')))]
         if missing_src:
@@ -460,7 +475,14 @@ def main():
         try:
             # expected_before = hash thô của đúng bytes plan() đã dùng để phân loại: file đổi từ lúc đó thì giao dịch từ chối, chưa ghi gì
             # expected_before = raw hash of the exact bytes plan() classified on: a file changed since then is refused and nothing is written
+            if machine_migration and cp.cvf_inventory(project) != ('DIR', set(cp.CVF_CLOSURE)):
+                raise tx.TransactionError(L('Closure .cvf đã đổi sau khi đối chiếu.', 'The .cvf closure changed after validation.'))
+            for rel, (before, incoming) in machine_migration.items():
+                tx.guard(project, os.path.join(project, *rel.split('/')))
+                t.add(rel, incoming, 'write', expected_before=before)
             for rel, src in p['update'] + p['add'] + p['user_missing']:
+                if rel in machine_migration:
+                    continue
                 t.add(rel, read_bytes(source, src), 'create' if not os.path.exists(os.path.join(project, *rel.split('/'))) else 'write',
                       expected_before=p['snapshot'][rel])
             for rel, src in p['conflict']:

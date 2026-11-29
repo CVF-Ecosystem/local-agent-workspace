@@ -54,6 +54,8 @@ trước rồi mới ghi khi bạn thêm `--apply`.
 - Bước 4: Chạy `python tools/check_package.py --verify` và mở một phiên thử. Nếu dùng gói lĩnh vực, chạy
    `python tools/pack.py list` để xem gói nào có bản mới (`pack.py update <tên> --apply`).
 
+**File máy .cvf của các bản RC đã giao.** Khi project khớp trọn bộ file máy của rc1, rc2, rc4 hoặc rc5, công cụ bản mới có thể cập nhật các file đó trong một giao dịch. Bản xem trước ghi rõ nếu giao dịch thay file quyền đóng gói `.cvf/rules/v3/ROUTING_POLICY.json`. Profile và grant hiện có được giữ. Nếu bộ file thiếu, thừa hoặc khác mọi bản được hỗ trợ, giữ project và gửi mã chặn cùng tên file cho người bảo trì. Nếu giao dịch bị gián đoạn, dùng `tools/transaction.py` của bản mới đã dùng để nâng, thêm `--project` trỏ đến dự án khi chạy lệnh ở mục 9.
+
 **Xử lý file .new.** `<tên>.new` là bản của bộ công cụ được để cạnh file của bạn. Nó có thể cũ, hoặc đã được ai đó sửa tay; đừng mặc định đó là bản mới nhất.
 Trang “Chờ hợp nhất” của bảng điều khiển liệt kê các file này; nút “So sánh” không sửa nội dung hai file, nhưng thao tác có thể được ghi vào lịch sử. Việc làm được tùy loại file:
 
