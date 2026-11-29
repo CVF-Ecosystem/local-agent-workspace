@@ -1,5 +1,15 @@
 # HANDOFF
 
+## 29/11/2026 — HOAN_TAT_4_5 / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
+
+Operator (29/11): "giao codex xử lý tất cả cho sạch". Brief `roadmap/BRIEF_CODEX_HOAN_TAT_4_5_2026-11-29.md`, mốc 4.5. Phạm vi:
+- A: ba điểm nên sửa của review `DUONG_NANG_CVF_MACHINE`;
+- B: candidate mới từ CI;
+- C: nâng thật rc4/rc5, recovery và APP trên ZIP đó;
+- D: tài liệu khớp.
+
+Không thuộc Codex: review độc lập, 4.1–4.2, 4.6, artifact54, quyền phát hành, license còn chưa xác nhận. Đụng guard nâng cấp nên kết thúc ở `DONE_PENDING_REVIEW`; Claude Main gọi Reviewer.
+
 ## 29/11/2026 — Review độc lập DUONG_NANG_CVF_MACHINE (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
 
 **Kết luận: ĐẠT CÓ GIỚI HẠN cho `860c668`.** Không có lỗi chặn. Reviewer không sửa file.
