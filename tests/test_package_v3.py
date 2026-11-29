@@ -617,7 +617,17 @@ class Readiness(unittest.TestCase):
 
     @unittest.skipUnless(WINDOWS, 'the controlled flow is Windows only')
     def test_an_old_jsonschema_is_not_enough(self):
-        r = self.run_with("import importlib.metadata as m\n_v = m.version\nm.version = lambda name: '4.17.3' if name == 'jsonschema' else _v(name)")
+        r = self.run_with(
+            "import importlib.metadata as m\n"
+            "from types import SimpleNamespace\n"
+            "_discover = m.Distribution.discover\n"
+            "def discover(cls, **kwargs):\n"
+            "    context = kwargs.get('context')\n"
+            "    name = kwargs.get('name') if context is None else context.name\n"
+            "    if name == 'jsonschema':\n"
+            "        return iter([SimpleNamespace(version='4.17.3')])\n"
+            "    return _discover(**kwargs)\n"
+            "m.Distribution.discover = classmethod(discover)")
         self.assertEqual((r['usable'], r['reason'], r['jsonschema']), (False, 'DEPENDENCY_MISSING', '4.17.3'))
 
     @NEED
