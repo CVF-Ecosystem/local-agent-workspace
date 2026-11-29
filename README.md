@@ -4,7 +4,7 @@ Workspace local cho công việc văn phòng với Claude, Codex, Gemini hoặc 
 
 [**Tải Prototype 1.9.0-rc4 cho Windows**](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/tag/v1.9.0-rc4) · [Hướng dẫn](docs/README.md) · [Thử với dữ liệu mẫu](examples/demo-project/README.md) · [English](en/README.md)
 
-**Bản dùng thử hiện hành: 1.9.0-rc4 — Prototype văn phòng Windows/DATAMOCK (prerelease).** Đã công bố ngày 24/10/2026, chưa phải stable/final. RC1/RC2 vẫn được giữ để tra cứu. Trang [GitHub Latest](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/latest) có tiêu đề “Local Agent Workspace v1.9.0”, gắn tag v1&#46;8.0 và đính kèm `local-agent-workspace-v1.9.0-rc2.zip`. Đối chiếu ZIP với báo cáo cổng của đúng bản cần dùng. File `VERSION` trong gói RC ghi `1.9.0`; khi phản hồi hãy ghi tag `v1.9.0-rc4`.
+**Bản dùng thử hiện hành: 1.9.0-rc4 — Prototype văn phòng Windows/DATAMOCK (prerelease).** Đã công bố ngày 24/10/2026, chưa phải stable/final. RC1/RC2 vẫn được giữ để tra cứu. Trang [GitHub Latest](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/latest) đính kèm `local-agent-workspace-v1.9.0-rc2.zip`. Xem chi tiết tag lịch sử trong [CHANGELOG](CHANGELOG.md). Đối chiếu ZIP với báo cáo cổng của đúng bản cần dùng. File `VERSION` trong gói RC ghi `1.9.0`; khi phản hồi hãy ghi tag `v1.9.0-rc4`.
 
 [Gửi phản hồi trên GitHub](https://github.com/CVF-Ecosystem/local-agent-workspace/issues/new?template=phan-hoi.md) hoặc dùng [phiếu phản hồi có sẵn](docs/FEEDBACK_FORM_VI_EN.md). Ghi tag RC, hệ điều hành, phiên bản Python, ứng dụng AI và các bước tái hiện; che tên người, số liệu và thông tin nội bộ trước khi gửi.
 

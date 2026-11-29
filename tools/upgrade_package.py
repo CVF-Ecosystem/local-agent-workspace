@@ -388,9 +388,12 @@ def main():
     print(identity_text(pi))
     machine_migration = p.get('machine_migration', {})
     policy = '.cvf/rules/v3/ROUTING_POLICY.json'
+    findings = []
     if machine_migration and (policy, policy) in p['update']:
-        print(L('Giao dịch sẽ cập nhật file quy tắc quyền đóng gói %s. Giữ nguyên profile và grant hiện có.',
-                'The transaction will update the shipped authority rules in %s. Existing profiles and grants are kept.') % policy)
+        notice = L('Giao dịch sẽ cập nhật file quy tắc quyền đóng gói %s. Giữ nguyên profile và grant hiện có.',
+                   'The transaction will update the shipped authority rules in %s. Existing profiles and grants are kept.') % policy
+        print(notice)
+        findings.append({'severity': 'info', 'path': policy, 'message': notice})
     def show(key, vi, en):
         items = p[key]
         if not items:
@@ -422,7 +425,7 @@ def main():
     if boot and boot['bytes'] is not None:
         result_files.append({'path': ep.PROFILE_REL, 'action': 'add'})
     LAST_RESULT = make('preview', message='Upgrade preview', changes=bool(result_files),
-                       merge_required=bool(p['conflict']), files=result_files,
+                       merge_required=bool(p['conflict']), files=result_files, findings=findings,
                        next_actions=(merge_steps() if p['conflict'] else []) + boot_steps,
                        from_version=ov, to_version=nv, package_identity=pi)
     if idx_rows:
@@ -522,7 +525,7 @@ def main():
         print(L('Nếu dùng gói lĩnh vực: chạy "python tools/pack.py list" để xem gói nào có bản mới.',
                 'If you use domain packs: run "python tools/pack.py list" to see which have a newer version.'))
         LAST_RESULT = make('success', message='Upgrade applied', changes=bool(result_files),
-                           merge_required=bool(p['conflict']), files=result_files,
+                           merge_required=bool(p['conflict']), files=result_files, findings=findings,
                            next_actions=(merge_steps() if p['conflict'] else []) + boot_steps,
                            from_version=ov, to_version=nv, package_identity=pi, transaction=TX['id'])
     else:

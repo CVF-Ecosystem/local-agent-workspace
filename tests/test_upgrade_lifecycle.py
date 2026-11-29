@@ -722,8 +722,12 @@ class ShippedMachineUpgrade(unittest.TestCase):
         # evidence for selecting or planning this migration.
         return root
 
-    def upgrade(self, project, *args, fault=None):
-        script = self.source / 'tools' / 'upgrade_package.py'
+    def upgrade(self, project, *args, fault=None, source=None):
+        source = self.source if source is None else source
+        return self.run_with_historical_pins(source, 'upgrade_package.py', project, *args, fault=fault)
+
+    def run_with_historical_pins(self, source, tool, project, *args, fault=None):
+        script = source / 'tools' / tool
         code = ('import json, os, runpy, sys\n'
                 'script = sys.argv[1]\n'
                 'sys.path.insert(0, os.path.dirname(script))\n'
@@ -736,7 +740,7 @@ class ShippedMachineUpgrade(unittest.TestCase):
         if fault is not None:
             env[transaction.FAULT_ENV] = fault
         return subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', code, str(script), json.dumps(self.pins),
-                               '--project', str(project), '--result-json', *args], cwd=str(self.source),
+                               '--project', str(project), '--result-json', *args], cwd=str(source),
                               env=env, capture_output=True, encoding='utf-8', timeout=300)
 
     def assert_migrated(self, project, protected):
@@ -757,9 +761,17 @@ class ShippedMachineUpgrade(unittest.TestCase):
                            if f['action'] == 'update' and f['path'] in cp.CVF_MACHINE}
                 self.assertEqual(planned, expected)
                 self.assertEqual('Giữ nguyên profile và grant' in preview.stdout, self.POLICY in expected)
+                findings = []
+                if self.POLICY in expected:
+                    notice = next(line for line in preview.stdout.splitlines()
+                                  if 'Giữ nguyên profile và grant hiện có.' in line)
+                    self.assertIn(self.POLICY, notice)
+                    findings.append({'severity': 'info', 'path': self.POLICY, 'message': notice})
+                self.assertEqual(envelope(preview)['findings'], findings)
                 self.assertEqual(tree(project), before)
                 applied = self.upgrade(project, '--apply')
                 self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
+                self.assertEqual(envelope(applied)['findings'], findings)
                 self.assert_migrated(project, {r: before[r] for r in self.PROTECTED})
                 result = run(project, 'check_package.py', '--verify')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -792,6 +804,57 @@ class ShippedMachineUpgrade(unittest.TestCase):
                     self.assertFalse(report['changes'])
                     self.assertIn('liên hệ người bảo trì', ' '.join(report['next_actions']))
                     self.assertEqual(tree(project), before)
+
+    def test_link_to_exact_historical_bytes_remains_blocked(self):
+        project = self.project('blocked-link', self.previous['rc4'])
+        outside = write_bytes(self.root / 'historical-loader.py', self.previous['rc4'][self.LOADER])
+        link = project / self.LOADER
+        link.unlink()
+        try:
+            link.symlink_to(outside)
+        except (NotImplementedError, OSError) as exc:
+            self.skipTest('NOT_CHECKED: file symlinks unavailable: %s' % exc)
+        before = tree(project)
+        for args in ((), ('--apply', '--force')):
+            result = self.upgrade(project, *args)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn('CVF_OUTSIDE_V3_CLOSURE', result.stdout)
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(tree(project), before)
+            self.assertEqual(outside.read_bytes(), self.previous['rc4'][self.LOADER])
+
+    def test_adopt_refuses_a_historical_closure(self):
+        project = self.root / 'blocked-adopt'
+        for rel in cp.CVF_CLOSURE:
+            data = self.previous['rc4'][rel] if rel in cp.CVF_MACHINE else (self.source / rel).read_bytes()
+            write_bytes(project / rel, data)
+        before = tree(project)
+        for args in ((), ('--apply',)):
+            result = self.run_with_historical_pins(self.source, 'adopt_project.py', project, '--name', 'Old', *args)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn('TARGET_CVF_MACHINE_DIFFERS', result.stdout)
+            self.assertEqual(tree(project), before)
+
+    def test_upgrade_cannot_move_backwards_between_historical_fingerprints(self):
+        source = self.root / 'historical-package'
+        shutil.copytree(self.source, source)
+        older = self.previous['rc4']
+        for rel, data in older.items():
+            write_bytes(source / rel, data)
+        manifest = source / 'MANIFEST.sha256'
+        lines = [line.split('  ', 1) for line in manifest.read_text(encoding='utf-8').splitlines()]
+        manifest.write_bytes(('\n'.join(
+            (cp.sha_bytes(rel, older[rel]) if rel in older else digest) + '  ' + rel for digest, rel in lines
+        ) + '\n').encode('utf-8'))
+        self.assertEqual(cp.source_package_problems(str(source)), [])
+        project = self.project('blocked-historical-reverse', self.previous['rc5'])
+        self.assertEqual((project / 'VERSION').read_bytes(), (source / 'VERSION').read_bytes())
+        before = tree(project)
+        for args in ((), ('--apply', '--force')):
+            result = self.upgrade(project, *args, source=source)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn('CVF_MACHINE_DIFFERS', result.stdout)
+            self.assertEqual(tree(project), before)
 
     def test_interrupted_machine_upgrade_can_resume_or_rollback(self):
         for action in ('resume', 'rollback'):

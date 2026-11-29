@@ -249,6 +249,8 @@ CVF_MACHINE = ('.cvf/contracts/v3/control.schema.json', '.cvf/rules/v3/ROUTING_P
                '.cvf/checks/v3/binding.py', '.cvf/checks/v3/routing.py', '.cvf/checks/v3/observer.py', '.cvf/checks/v3/workflow.py')
 # Raw SHA-256 in CVF_MACHINE order, verified against the actual release ZIPs. The
 # first tuple is shared by rc1/rc2/rc4; the second is rc5. Upgrade only.
+# A differing incoming tuple must be absent from these historical pins. Check
+# this before release and record the shipped tuple afterward (RELEASING §3).
 CVF_RELEASE_MACHINE_HASHES = (
     (
         '21d3b192151b84f6d999d17bf0ed8e209678e6db39fc685c7c9c26918b2a3642',

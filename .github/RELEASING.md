@@ -60,6 +60,7 @@ Số phiên bản nằm trong `VERSION` (MAJOR.MINOR.PATCH). Đó là nguồn du
 3. **Release candidate**: trong phạm vi quyền đã cấp và sau khi kiểm tra số `N` chưa công bố, dùng `python tools/build_release.py --rc N` với `N` thay bằng số đã chọn. Kết quả nằm trong `dist/`: `local-agent-workspace-v<VERSION>-rcN.zip` và `.gate.json` cạnh nó. Không dùng lại tag/asset đã công bố. Mở báo cáo, kiểm mọi cổng là `passed` và `git.dirty` là `false`.
 4. **Nghiệm thu RC**: giải nén RC vào thư mục mới; chạy `python tools/check_package.py --verify` (phải thoát 0); thử nâng cấp một bản sao project theo hướng dẫn ở mục 5; mở bảng điều khiển trên hệ điều hành đã chọn trong ma trận. Sửa lỗi trong nguồn rồi quay lại bước 1 với RC mới.
 5. **Chính thức**: `python tools/build_release.py` (không có `--rc`). Lưu cặp ZIP và `.gate.json`, ghi SHA-256 trong ghi chú phát hành.
+6. **Bộ hash nâng cấp CVF**: trước khi giao RC hoặc bản chính thức, đo SHA-256 trên bytes thô của 11 file trong `CVF_MACHINE` theo đúng thứ tự, đọc trực tiếp từ ZIP định giao. Guard chặn chuyển giữa hai bộ đã ghim có bytes khác nhau. Nếu ZIP dùng lại một bộ đã ghim, kiểm các đường nâng cam kết từ những bộ đã ghim khác và dừng phát hành khi đường đó bị chặn. Sau khi giao, ghi bộ hash đo từ ZIP thật vào `CVF_RELEASE_MACHINE_HASHES` trong kho nguồn cho lần bảo trì sau. Ghi phiên bản cùng bộ đang có nếu trùng cả 11 hash.
 
 ## 4. Cổng chất lượng và báo cáo cổng
 
@@ -155,6 +156,7 @@ The version lives in `VERSION` (MAJOR.MINOR.PATCH), which is the single source.
 3. **Release candidate**: within the existing granted scope and after checking that `N` is unpublished, use `python tools/build_release.py --rc N` with `N` replaced by the selected number. Output in `dist/`: `local-agent-workspace-v<VERSION>-rcN.zip` plus `.gate.json` beside it. Do not reuse published tags/assets. Open the report; every gate should be `passed` and `git.dirty` should be `false`.
 4. **Acceptance of the RC**: unzip the RC into a new folder; run `python tools/check_package.py --verify` (must exit 0); try upgrading a copy of a real project as in section 5; open the control panel on each platform you claim. Fix issues in the source and go back to step 1 with a new RC.
 5. **Official**: `python tools/build_release.py` (no `--rc`). Keep the ZIP and its `.gate.json` together and record the SHA-256 in the release notes.
+6. **CVF upgrade fingerprints**: before shipping an RC or official release, calculate raw SHA-256 for the 11 files in `CVF_MACHINE` order directly from the ZIP about to ship. The guard blocks transitions between different pinned sets. If the ZIP reuses a pinned set, check the promised upgrade paths from the other pinned sets and stop release if a path is blocked. After shipping, record the hashes from the actual ZIP in `CVF_RELEASE_MACHINE_HASHES` in the source repository for later maintenance. Record the release alongside the existing set if all 11 hashes match.
 
 ## 4. Quality gates and the gate report
 
