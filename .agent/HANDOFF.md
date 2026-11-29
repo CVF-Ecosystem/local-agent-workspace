@@ -1,5 +1,13 @@
 # HANDOFF
 
+## 30/11/2026 — GHIM_THEO_THU_TU / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
+
+Brief `roadmap/BRIEF_CODEX_GHIM_THEO_THU_TU_2026-11-30.md`. Operator 30/11: "viết sẵn đi. rồi lưu lại, mai làm tiếp". **Chưa giao.**
+- Mục tiêu: ghim bộ hash file máy `.cvf` theo thứ tự phiên bản, để bản phát hành sau có file máy trùng bộ đã ghim không chặn đường nâng hợp lệ. Giữ chặn chiều ngược.
+- Kèm theo: câu "không giao ZIP dev ra ngoài" trong RELEASING; dời câu GitHub Latest trong CHANGELOG sang Unreleased; sửa thứ tự bước 6 trong RELEASING.
+- Đổi guard quyền: kết thúc ở `DONE_PENDING_REVIEW`, Claude Main gọi Reviewer.
+- **Prompt cho operator dán sang Codex:** "Đọc AGENTS.md, rồi làm theo roadmap/BRIEF_CODEX_GHIM_THEO_THU_TU_2026-11-30.md (mục GHIM_THEO_THU_TU trong .agent/HANDOFF.md). Bạn là owner tích hợp. Tự kiểm lại chẩn đoán ở mục 2 trên code trước khi sửa. Không đổi điều kiện thành before != incoming, không nới guard, không đổi ROUTING_POLICY hay hợp đồng .cvf, không đổi câu license, không tag/publish. Checkpoint HANDOFF/STATE sau mỗi bước lớn. Xong đặt DONE_PENDING_REVIEW."
+
 ## 30/11/2026 — Review độc lập HOAN_TAT_4_5 (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
 
 **Kết luận: ĐẠT CÓ GIỚI HẠN cho `9a7ac44` + `66302d6`.** Không có cần sửa. Reviewer không sửa file.
