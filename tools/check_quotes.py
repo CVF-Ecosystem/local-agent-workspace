@@ -68,6 +68,20 @@ def _bounded_path(root, name):
     return candidate
 
 
+def _snapshot_changed(before, opened, finished, after, windows):
+    shared = ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns')
+    if windows and hasattr(before, 'st_birthtime_ns'):
+        # Windows 3.12+: lstat reports creation as ctime, fstat may report change time.
+        # Compare creation across APIs and check ctime within each API.
+        shared += ('st_birthtime_ns',)
+        if before.st_ctime_ns != after.st_ctime_ns or opened.st_ctime_ns != finished.st_ctime_ns:
+            return True
+    else:
+        shared += ('st_ctime_ns',)
+    return any(getattr(before, key) != getattr(info, key)
+               for info in (opened, finished, after) for key in shared)
+
+
 def _snapshot(root, name, limit):
     path = _bounded_path(root, name)
     before = _plain_stat(path)
@@ -80,9 +94,7 @@ def _snapshot(root, name, limit):
         data = stream.read(limit + 1)
         finished = os.fstat(stream.fileno())
     after = _plain_stat(path)
-    fields = ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
-    if len(data) > limit or any(getattr(before, key) != getattr(item, key)
-                                for item in (opened, finished, after) for key in fields):
+    if len(data) > limit or _snapshot_changed(before, opened, finished, after, os.name == 'nt'):
         raise Unverified('Input changed while reading or exceeded byte limit.')
     # Also recheck the parent path after reading. This reduces accidental races;
     # this portable helper is not a race-proof adversarial filesystem boundary.

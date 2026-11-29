@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -18,7 +19,7 @@ class QuoteChecks(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.source = self.root / 'source.md'
         self.raw = 'Tiêu đề\r\nCâu đúng nguyên văn.\r\nOther line.\r\n'.encode('utf-8')
         self.source.write_bytes(self.raw)
@@ -218,6 +219,18 @@ class QuoteChecks(unittest.TestCase):
 
         with mock.patch.object(cq.os, 'fstat', side_effect=changed):
             self.assert_verdict('UNVERIFIED', self.check())
+
+    def test_windows_snapshot_compares_ctime_within_each_stat_api(self):
+        fields = dict(st_dev=1, st_ino=2, st_size=3, st_mtime_ns=4, st_birthtime_ns=5)
+        by_path = SimpleNamespace(**fields, st_ctime_ns=5)
+        by_fd = SimpleNamespace(**fields, st_ctime_ns=6)
+        self.assertFalse(cq._snapshot_changed(by_path, by_fd, by_fd, by_path, windows=True))
+        for key in tuple(fields) + ('st_ctime_ns',):
+            with self.subTest(field=key):
+                changed_fd = SimpleNamespace(**{**vars(by_fd), key: 99})
+                changed_path = SimpleNamespace(**{**vars(by_path), key: 99})
+                self.assertTrue(cq._snapshot_changed(by_path, by_fd, changed_fd, by_path, windows=True))
+                self.assertTrue(cq._snapshot_changed(by_path, by_fd, by_fd, changed_path, windows=True))
 
     def test_hash_and_match_use_one_read_and_no_writes(self):
         real_open = open
