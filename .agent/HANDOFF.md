@@ -1,6 +1,23 @@
 # HANDOFF
 
-## 29/11/2026 — DUONG_NANG_CVF_MACHINE / BRIEF r1 / DONE_PENDING_REVIEW
+## 29/11/2026 — Review độc lập DUONG_NANG_CVF_MACHINE (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
+
+**Kết luận: ĐẠT CÓ GIỚI HẠN cho `860c668`.** Không có lỗi chặn. Reviewer không sửa file.
+- **Hash:** Reviewer tự tải rc1/rc2/rc4 bằng `gh release download` và đọc ZIP rc5 trong `working/release-closure-20261031/attempt2/artifacts/` (chỉ đọc). SHA ZIP khớp bảng bên dưới. 11 file máy rc1/rc2/rc4 khớp bộ 1, rc5 khớp bộ 2. Hai bộ chỉ khác `ROUTING_POLICY.json`. Policy rc4 so với hiện hành chỉ khác dòng `entrypoint_sha256`, không đổi luật routing hay grant.
+- **Guard:**
+  - Ngoại lệ chỉ xét khi gói nguồn không lỗi và closure không `CVF_OUTSIDE_V3_CLOSURE`/`CVF_PARTIAL`; phải khớp trọn tuple 11 file.
+  - Link tính là `@link`, nên bị chặn. Adopt không truyền `machine_migration`.
+  - MANIFEST đích không quyết định. `--force` không vượt.
+- **Giao dịch:** ghim `expected_before` cho 11 file. Journal dở bị từ chối trước khi lập kế hoạch. Profile và file người dùng giữ nguyên bytes.
+- **Chiều fail của test:** chạy `git archive` sang scratchpad, dùng tools ở `860c668^`. `ShippedMachineUpgrade` FAILED với 8 subtest: nâng và resume/rollback bị chặn; bốn ca mixed/missing/extra/tampered fail chỉ do đổi lời nhắn, vì code cũ vốn đã chặn. Với tools mới, 3/3 OK.
+- **Brief:** không đụng `.cvf/`, `release_templates/`, `PROJECT.md`, schema hay câu license. `block_steps` hết vòng lặp. Hướng dẫn và RELEASING VI/EN khớp nhau. GitHub Latest khớp README.
+- **Nên sửa** (hoãn sang lần giao kế tiếp, không chặn):
+  1. **Bẫy cho bản phát hành sau.** Điều kiện `incoming not in CVF_RELEASE_MACHINE_HASHES` ở `tools/check_package.py` (khoảng dòng 608) sẽ chặn đường rc4 lên rc7 nếu rc7 có file máy trùng một bộ đã ghim. RELEASING cũng chưa có bước "thêm bộ hash của bản vừa giao". Sửa: ghi bất biến vào RELEASING §5 và vào comment cạnh hằng số, hoặc đổi điều kiện thành `before != incoming`.
+  2. **Thông báo đổi file quyền chỉ in ra stdout.** `tools/upgrade_package.py` (khoảng dòng 389–393): envelope `LAST_RESULT` chỉ có action `update`. Sửa: thêm một finding mức `info`. Chưa kiểm APP có hiện câu này không.
+  3. **README VI/EN dòng 7–8 viết `v1&#46;8.0`.** Codex chưa ghi lý do. Sửa: viết thường trong backtick, hoặc ghi lý do.
+- **Chưa kiểm:** cả bộ test và nâng thật từ ZIP (dựa vào CI `46275255325` và lời khai bên dưới); hiển thị trong APP; ZIP CI mới.
+
+## 29/11/2026 — DUONG_NANG_CVF_MACHINE / BRIEF r1 / REVIEWED_PASS_LIMITED (review ở mục trên)
 
 - Owner tích hợp Codex, nhận ở `98dbc80`, cây sạch và trùng `origin/main`. Brief `roadmap/BRIEF_CODEX_DUONG_NANG_CVF_MACHINE_2026-11-29.md`. Mốc 4.5/T39: candidate trước đã đạt ZIP, clone sạch, tạo/adopt và phục hồi cùng baseline; lượt này chỉ mở đường nâng các RC đã giao. Còn review độc lập, ZIP mới và kiểm phần C đúng ZIP, luồng 4.1–4.2, phản hồi 4.6, artifact54 và quyền phát hành. Quyết định operator về ghi nhận license giữ theo mục của Main bên dưới.
 - Đã tự kiểm mã: guard so bytes thô với bản đến; ngoại lệ theo plan chỉ áp dụng owner dependency. Từ ZIP thật rc4 và rc5, preview cũ exit 1 với `CVF_MACHINE_DIFFERS`, giữ nguyên lần lượt 278 và 317 file. ZIP có báo cáo cổng và SHA khớp. rc1/rc2/rc4 dùng chung closure 11 file, rc5 là bộ thứ hai; với hiện hành, cặp cũ khác policy v3 và loader, rc5 chỉ khác loader. Đường 1.8.0 không có `.cvf` giữ nguyên.
