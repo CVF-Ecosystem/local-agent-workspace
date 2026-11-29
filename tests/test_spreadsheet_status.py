@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,7 +78,14 @@ class StatusCLI(unittest.TestCase):
             for item in src.infolist():
                 data = src.read(item.filename)
                 if item.filename == 'xl/worksheets/sheet1.xml':
-                    data = data.replace(b'<f>10+20</f><v></v>', b'<f>10+20</f><v>30</v>')
+                    sheet = ET.fromstring(data)
+                    ns = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+                    cell = sheet.find(".//x:c[@r='B2']", ns)
+                    self.assertEqual(cell.findtext('x:f', namespaces=ns), '10+20')
+                    cache = cell.find('x:v', ns)
+                    self.assertIsNotNone(cache)
+                    cache.text = '30'
+                    data = ET.tostring(sheet, encoding='utf-8')
                 dst.writestr(item, data)
         values = openpyxl.load_workbook(str(cached), data_only=True)
         formulas = openpyxl.load_workbook(str(cached), data_only=False)

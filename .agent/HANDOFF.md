@@ -1,6 +1,17 @@
 # HANDOFF
 
-## 29/11/2026 — SUA_4_TEST_RELEASE_GATE / BRIEF r2 / FIXED_REVIEWED_PUSHED_CI_PENDING (owner Claude Main)
+## 29/11/2026 — SUA_BEHAVIOUR_TESTS_CI / BRIEF r1 / ACTIVE
+
+- Mốc 4.0 và 4.5. Đã có Package check/Guides 5/5 ở `1b3b168`, bốn lỗi release-gate cũ đã hết. Lần này sửa Behaviour tests A–E và chẩn đoán timeout F. Còn kiểm ZIP từ CI, cài mới/nâng cấp, artifact54, quyền phát hành, quyết định chuyển nội dung PROJECT và các mốc 4.1b–4.4/4.6. Bản sửa rủi ro chờ review độc lập.
+- A, trước sửa: openpyxl 3.1.5 tạo `<v></v>` với lxml và `<v />` với bộ ghi XML chuẩn. Thay bytes theo dạng đầu làm fixture CI không ghi cache cho Data!B2. Xác nhận tại máy bảo trì bằng cùng phiên bản openpyxl với hai backend. Kỳ vọng 30 và công thức gốc giữ nguyên.
+- B, trước sửa: 11 ca trên mỗi job 3.8 dừng tại `Path.is_relative_to` trong helper `working/an-c2-repair-20261028/scripts/refresh_v3_policy_bindings.py`. Checker đã có luật cho API này nhưng chỉ quét mã gói, không quét helper maintainer dưới `working/`.
+- F, chẩn đoán chỉ đọc: trace `local-agent-behaviour-yuup_uo7` ghi dừng sau 1.800,156 giây. Ca đang dở mới chạy khoảng 3,2 giây. Bốn nhóm đã kết thúc tốn nhiều nhất là package_v3 (231,02 giây), intake_config_ownership (214,83), artifacts (213,77) và execution_profile (205,09). Phần lớn các ca đầu bảng tạo bản sao package, dựng fixture và gọi tiến trình CLI. Chưa có đo I/O hay CPU để quy chênh lệch CI cho một nguyên nhân ở cấp máy. Giữ giới hạn; đo riêng thao tác copy, process startup và lưu trữ trên đúng snapshot trước khi chọn tối ưu.
+
+## 29/11/2026 — SUA_BEHAVIOUR_TESTS_CI / BRIEF r1 / READY_TO_ASSIGN
+
+Operator: "promt giao codex làm" (29/11/2026). Brief ở `roadmap/BRIEF_CODEX_SUA_BEHAVIOUR_TESTS_CI_2026-11-29.md`: sửa các lỗi Behaviour tests còn lại của run `46213706092` (nhóm A–E) và chẩn đoán cổng hành vi quá hạn 1800 giây (F, chỉ chẩn đoán). Owner khi giao: Codex. Phần ghi CI chưa commit của mục dưới đi vào commit đầu của Codex. Chuyển mục quyết định operator khỏi `PROJECT.md`: ngoài phạm vi, chờ operator.
+
+## 29/11/2026 — SUA_4_TEST_RELEASE_GATE / BRIEF r2 / FIXED_REVIEWED_PUSHED_CI_DONE (owner Claude Main)
 
 - 29/11: operator giao r1 cho Codex; Codex dừng ở mục 2, theo lệnh operator commit `acbbcc4` (hồ sơ 41B-R10, chưa push), không sửa test. Operator giao Claude làm orchestrator (Worker Haiku 5.5 High, Sonnet 5.5 High nếu khó; Reviewer độc lập Opus 5.5 Medium). Brief lên r2: chẩn đoán, cách sửa và đối chiếu quy tắc 10 ghi trong brief.
 - Nguyên nhân (Main tái hiện `test_branding_ships_in_zip_and_can_be_left_out`): fixture `tests/test_release_gate.py` dòng 37 chép cây nguồn bỏ `roadmap/`; `tools/check_package.py` dòng 979 bỏ qua kiểm đường dẫn cho file `user_owned`, `PROJECT.md` thuộc `USER_FILES` còn `en/PROJECT.md` thì không, nên câu dịch có backtick `roadmap/CVF_ROADMAP_PROGRESS_FORM.md` bị báo thiếu. `en/PROJECT.md` không vào gói (lớp phủ `release_templates/en/PROJECT.md`).
@@ -8,7 +19,14 @@
 - Kiểm local: `check_package.py --release` exit 0 (0 lỗi, 1 cảnh báo CRLF `tools/source_response.py` chỉ ở bản làm việc máy này); `build_guides_html.py --check` exit 0 (10 trang).
 - Clean clone HEAD `acbbcc4` + đúng diff trên, Windows/Python 3.11: clone thường lỗi "Filename too long" ở `archive/maintainer/`, Worker dùng `core.longpaths=true` trong clone tạm. `check_package.py --release` exit 0 (0 lỗi, 0 cảnh báo). `unittest discover -s tests -v` exit 0: 1.835 test, OK, 8 bỏ qua (symlink Windows, WinError 1314); 4 test đích PASS; `test_release_gate` và `test_office` 119 đạt. `build_release.py --rc 0` exit 1: package_check đạt, python38_compat đạt, behaviour_tests quá hạn 1800 giây (discover riêng mất 3.216 giây trên máy này), không ZIP. Đã xóa clone tạm; thư mục chẩn đoán của cổng `local-agent-behaviour-yuup_uo7` trong TEMP chưa xem, chưa xóa.
 - Reviewer độc lập (Opus 5.5 Medium, model/effort thực không tự xác minh): ĐẠT CÓ GIỚI HẠN, không lỗi chặn. Xác nhận nguyên nhân từ code, `en/PROJECT.md` không vào gói, bỏ backtick không che lỗi của bản giao, không còn đường dẫn backtick chỉ có ở kho nguồn trong file không phải của người dùng; `check_package.py --release` và `build_guides_html.py --check` exit 0. Giới hạn: không tự chạy test `test_release_gate`, discover hay build (kết quả clean clone là của Worker, log đã xóa). Bốn ghi chú hồ sơ: câu mục 1 brief (Main đã thêm phần thu hẹp), dòng trạng thái brief, STATE 4.5 (Main đã cập nhật), dòng phân vai Reviewer trong STATE (giữ theo chỉ định operator 29/11). Reviewer không sửa file.
-- Commit và push: commit chứa mục này, cùng `acbbcc4` lên `origin/main`. Kết quả CI ghi sau push, chưa commit.
+- Commit và push: `1b3b168` (chứa mục này), push `001843d..1b3b168` lên `origin/main` cùng `acbbcc4`. Kết quả CI ghi sau push, chưa commit.
+- CI [run 46213706092](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/46213706092): failure. 5/5 job qua Package check và Guides, dừng ở Behaviour tests; build/upload không chạy. Mọi dòng `test_release_gate` trong log đều ok hoặc skipped; 4 lỗi đích đã hết ở cả năm job. Còn lại, đều thuộc danh sách ngoài phạm vi ở mục 1 của brief, không có lỗi mới:
+  - Ubuntu 24.04 / 3.8: 1.835 test, 1 fail, 11 error (`test_spreadsheet_status...test_formula_and_missing_sheet`; 11 `test_refresh_v3_policy_bindings`).
+  - Ubuntu latest / 3.12: 1.835 test, 1 fail (`test_formula_and_missing_sheet`).
+  - macOS latest / 3.12: 1.832 test, 20 fail, 6 error (`test_formula_and_missing_sheet`, `test_check_quotes`, `test_refresh_v3_policy_bindings`, `test_artifacts.Routes.setUpClass`).
+  - Windows latest / 3.8: 1.835 test, 2 fail, 11 error (`test_formula_and_missing_sheet`, `test_work_status...test_view_no_scan_writer_or_process_call`, 11 `test_refresh_v3_policy_bindings`).
+  - Windows latest / 3.12: 1.835 test, 3 fail (`test_formula_and_missing_sheet`, 2 `test_check_quotes`).
+  So với run `46136149881`: mỗi job giảm đúng 4 lỗi.
 - Ngoài phạm vi, chờ operator: (1) tranche đề xuất chuyển mục quyết định operator 04/11 và 06/11 khỏi `PROJECT.md` sang file `roadmap/` để `en/PROJECT.md` về bản mẫu (gỡ gốc hai lần CI đỏ); (2) cổng hành vi quá hạn 1800 giây trên máy bảo trì; (3) clone thường lỗi đường dẫn dài trên Windows.
 
 Operator (r1): "prompt sửa 4 test cho codex. nhưng lưu lại, làm sau" (28/11/2026). Brief sẵn ở `roadmap/BRIEF_CODEX_SUA_4_TEST_RELEASE_GATE_2026-11-28.md`; chỉ làm khi operator giao. Phạm vi: 4 lỗi `test_release_gate` (tham chiếu `roadmap/CVF_ROADMAP_PROGRESS_FORM.md` trong `en/PROJECT.md`); các lỗi Behaviour tests khác của run `46136149881` ngoài phạm vi, cần brief riêng.
