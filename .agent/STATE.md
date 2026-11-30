@@ -31,7 +31,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 - 4.2: sửa yêu cầu và tiếp phiên đúng việc; nguồn đổi giữa chừng, kết quả về muộn, dừng việc. Phần gọi vai bị chặn vì profile chưa cấp quyền.
 - 4.3: nguồn đúng phạm vi, bảo toàn dữ liệu khi lưu, gián đoạn, khôi phục.
 - 4.4: kiểm Word, Excel, HTML theo host thật. Nếu giao Excel173 thì còn phải tính, lưu, mở lại, in bằng Excel thật.
-- 4.5: Guard ghim hash theo thứ tự đã push `bce52f1`, review độc lập đạt có giới hạn, CI `46346124057` xanh 5/5. Đã kiểm nâng từ ZIP thật rc4/rc5 và chặn chiều ngược giữa hai bộ ghim. Candidate trước `9a7ac44` đã có kiểm vòng đời Windows; với ZIP mới còn kiểm exact artifact, APP và luồng 4.1–4.2. Quyền phát hành, license và artifact54 vẫn mở.
+- 4.5: Đã kiểm B–D cho `bce52f1` / CI `46346124057`: 5 ZIP cùng 312 file, 4/4 cổng mỗi ZIP, vòng đời CLI và APP đạt trên ZIP Windows, tài liệu VI/EN đã cập nhật. Chờ review độc lập đúng artifact, luồng 4.1–4.2 trên bản đóng gói và các ô T39/host ngoài bằng chứng, gồm Python 3.8 local. Quyền phát hành, license và artifact54 vẫn mở.
 - 4.6 và §5: phản hồi người dùng chưa chạy. Gói kế toán mở lại cho DEV, giữ hoãn tiếp nhận. Đã gắn nhãn nguồn hóa đơn, kiểm gói và chuẩn bị hai nhánh thử. H01/R01/G03 chưa chạy, chờ operator mở H01 trên Codex Desktop. Bốn gói ngành còn lại và gói academic vẫn hoãn.
 - Lỗi đã biết: bộ kiểm vị trí script báo lỗi do một bản chụp trong hồ sơ Word; một số tiến trình Office cũ không rõ đã thoát, không đụng vào.
 
@@ -50,6 +50,8 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 - Nguồn pháp lý do project khác làm sạch; LAW dùng dữ liệu mẫu hoặc nguồn công khai trong quyền.
 
 ## Next milestone
+
+**01/12:** Kiểm ZIP `bce52f1` đã ở `DONE_PENDING_REVIEW`, chờ Claude Main gọi review độc lập.
 
 **Mở lại ngày mai (30/11):**
 - Guard ghim hash theo thứ tự đã qua CI; xem kết quả và phần 4.5 còn mở trong GHIM_THEO_THU_TU ở đầu HANDOFF.
