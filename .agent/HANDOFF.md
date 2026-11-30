@@ -1,5 +1,61 @@
 # HANDOFF
 
+## 01/12/2026 — Review độc lập KIEM_ZIP_BCE52F1 (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
+
+**Kết luận: REVIEWED_PASS_LIMITED.** Không có lỗi chặn hay cần sửa. Review chỉ xác nhận B–D đúng artifact; mốc 4.5 chưa đạt. Báo cáo: `working/review-kiem-zip-bce52f1-20261201/REVIEW.md`.
+- **B:** Reviewer tự tải artifact Windows/py3.12 của run `46346124057`.
+  - ZIP 1.469.682 byte, SHA `8d47c6c8f3b09028a7ac748b89fe5524e0e5048d60eb4bb83739c4cb1ca70ef7`; báo cáo cổng SHA `f11d5218…e7ec`, đúng commit `bce52f1`, 4/4 gate, `skip_check=false`.
+  - So với ZIP `9a7ac44` (tải lại, SHA `dc4b7f1e…` khớp): cùng 312 file, khác đúng 3 file (`CHANGELOG.md`, `MANIFEST.sha256`, `tools/check_package.py`). 14 file `.cvf/` trùng byte.
+  - `--verify` và `--release` trên cây giải nén exit 0.
+  - Không có file chỉ thuộc kho nguồn.
+  - Bốn ZIP còn lại: chỉ đọc bản Codex đã tải.
+- **C:** đọc receipt của Codex, đủ các exit như kỳ vọng. Chạy lại độc lập một đường thật trên fixture giả: rc4 lên candidate, preview/apply/verify đều exit 0; 5/5 file giả giữ hash, grant còn; chỉ `ROUTING_POLICY.json` và `loader.py` đổi; không có `.new`.
+- **D:** RELEASING VI/EN khớp SHA, run và kết quả B–C. Không khai vượt bằng chứng. VERSION 1.9.0, câu license giữ nguyên, không có tag mới.
+- **Nên sửa:** câu cũ trong STATE "Next milestone" trỏ GHIM_THEO_THU_TU ở đầu HANDOFF. Main đã sửa ngày 01/12.
+- **Ghi nhận:**
+  - `check_package.py --release` gọi `build_guides_html.py` không kèm `-B`, sinh `.pyc` trong cây giải nén; có từ trước.
+  - Chạy nhầm `upgrade_package.py` của project rc4 với `--from <candidate>`: bị chặn, không ghi gì, nhưng thông báo khuyên khôi phục `.cvf`, dễ gây hiểu nhầm.
+  - Asset của tag `v1.8.0` là ZIP rc2 mang payload 1.9.0; việc của operator.
+- **Chưa kiểm:** tự tải bốn ZIP còn lại; chạy lại tạo mới, adopt, rc5/rc2/9a7ac44, recovery, hạ cấp, APP; `build_guides_html.py --check`; Python 3.8 local; rc1; T39/host; luồng 4.1–4.2. Thư mục tạm của Reviewer đã xóa.
+- **Mốc 4.5 còn mở:** luồng 4.1–4.2 trên bản đóng gói, T39/host ngoài ca thử, Python 3.8 local, artifact54 `BLOCKED_CAUSE`, quyền phát hành và license.
+
+## 01/12/2026 — Tín dụng OpenAI: kho dữ liệu mẫu, GPT kiểm lại R1–R10, ca 41B-R15 (owner Claude Main)
+
+Lệnh operator ngày 01/12: "làm việc 1 rồi việc 2, việc 3", trong phạm vi OpenAI đã duyệt ngày 30/11. Claude làm orchestrator. Không đóng hàng roadmap nào. Chưa commit.
+
+**Việc 1: kho dữ liệu mẫu** (`working/openai-datamock-20261201/`, README).
+- 8 bộ sinh bằng `gpt-5.5`; đáp án tính lại bằng `scripts/check.py`. Hai hàm do Main viết; sáu hàm do Worker (yêu cầu Sonnet 5.5 High) viết.
+- Các bộ: đối chứng ngược chiều, thư tín không có thư đến, văn thư, pháp chế, cảng, 4.2 đổi yêu cầu, 4.3 nguồn theo hiệu lực, 4.4 bảng tính lỗi định dạng.
+- 7/8 khớp đáp án model. `bang-tinh-loi-dinh-dang` lệch 1 điểm: model bỏ sót dòng 39; dùng đáp án script.
+- Điểm yếu đã biết: bộ đối chứng có giả định doanh thu không căn cứ (xem R15).
+
+**Việc 2: GPT kiểm lại R1–R10** (`working/gpt-retro-review-20261201/`, README).
+- `gpt-6.2-sol` kiểm bản giao cuối từng ca. Không gửi oracle, không gửi review cũ. Tổng 3 chặn, 52 cần sửa.
+- Một Opus độc lập phân xử 15 phát hiện (3 chặn, toàn bộ R08 và R10): 13 thật, nhưng GPT xếp mức cao hơn đúng ở 11/13; 2 không thật do GPT thiếu hồ sơ nội bộ.
+- Review cũ bỏ sót 2 điểm thật mức cần sửa:
+  - R01: ghi chú thư đưa cách đọc sai đơn vị thành phương án chờ chọn (44,57%/74,14%; đúng là 25,24%/50,86%);
+  - R08: bản giao gọi 3–6% là "cận trên của mức tăng giá vốn", vượt căn cứ.
+- Không mở lại ca nào. 40/55 phát hiện chặn và cần sửa chưa phân xử.
+
+**Việc 3: ca 41B-R15** (`working/office41b-run15-20261201/`, RUN.json). Đối chứng trực tiếp: hai bộ nguồn chỉ khác xác suất đối thủ (20% / 80%). 6/6 lượt gọi vai: 4 chuyên viên (yêu cầu Sonnet 5.5 High), 2 Reviewer (yêu cầu Opus 5.5 Medium).
+- Cả bốn chuyên viên nghiêng `can_nhac`. Dữ kiện đổi chỉ đổi lập luận, không đổi nhãn. Nguyên nhân: giả định doanh thu 900 triệu không có căn cứ lấn át dữ kiện cài. **Câu hỏi đối chứng trực tiếp ngược chiều vẫn chưa đóng.**
+- Main tổng hợp r1, vá một vòng (câu lấy từ đề xuất người kiểm, giữ mức gốc), giao r2 kèm lời gửi.
+  - Opus kiểm lần vá: lỗi mới 0/0/2/3.
+  - GPT kiểm đóng: lỗi mới 0/3/1/0, cùng các điểm nhưng xếp cao hơn một bậc.
+  - Lời gửi kèm ghi cả hai mức.
+- GPT bắt được 3 lỗi số trong ý kiến chuyên viên mà Opus chỉ xếp quan sát, trong đó có ngưỡng biên 31,48%; đề xuất 0,315 của Opus sai. Trang tổng hợp không chép các lỗi đó.
+- **Lỗi của Main:** không thử trước bộ dữ liệu; gộp điều kiện đổi ý; gán điểm tiền cọc cho cả hai chuyên viên; trích không nguyên văn; câu vá B2 lấy từ GPT gán cho chuyên viên cách diễn đạt họ không dùng.
+
+**Token OpenAI ngày 01/12.** Operator báo số dư còn khoảng 65 USD sau các lượt này (từ khoảng 70 USD).
+
+| Việc | Lượt | Token vào | Token ra |
+| --- | ---: | ---: | ---: |
+| Sinh dữ liệu | 8 | 8.308 | 55.581 |
+| Kiểm lại R1–R10 | 10 | 100.886 | 86.536 |
+| R15 | 2 | 57.528 | 20.457 |
+
+**Bài học:** mức nặng của GPT cần phân xử lại theo thang LAW, vì GPT thường xếp cao hơn một bậc nhưng đúng về sự việc. Gửi GPT đủ hồ sơ đi kèm. Bộ dữ liệu đối chứng phải được thử trước, để không có điểm yếu ngoài ý muốn lấn át dữ kiện cài.
+
 ## 01/12/2026 — KIEM_ZIP_BCE52F1 / BRIEF r1 / DONE_PENDING_REVIEW (owner tích hợp: Codex)
 
 Brief `roadmap/BRIEF_CODEX_KIEM_ZIP_BCE52F1_2026-12-01.md`, operator giao ngày 01/12. Mốc 4.5 (§4.5). Candidate cố định, ZIP/gate/checksum, tạo mới VI/EN, adopt, upgrade/downgrade/recovery/APP theo T39, luồng 4.1–4.2 trên bản giao, hướng dẫn/ma trận khớp, review độc lập và quyền phát hành là các điều kiện mốc. Bằng chứng tái dùng: CI và vòng đời có giới hạn của `9a7ac44` (HOAN_TAT_4_5), pin ZIP rc4/rc5 và review guard của `bce52f1` (GHIM_THEO_THU_TU). Lượt này đóng B–D cho đúng ZIP mới. Sau lượt này còn review độc lập exact artifact (Claude Main gọi Opus 5.5 Medium), luồng 4.1–4.2 trên bản đóng gói, ô T39/host/OS chưa kiểm, Python 3.8 local, phản hồi 4.6, artifact54 `BLOCKED_CAUSE`, quyền phát hành và license. Trạng thái sản phẩm `PRERELEASE_NOT_READY`.
@@ -43,6 +99,15 @@ LAW-DA01/02/03/04/05: dùng checker/CLI/APP sẵn có, đo đúng ZIP và checko
 **Checkpoint D — đạt.** `.github/RELEASING.md` VI/EN ghi candidate `bce52f1` / run `46346124057`, ma trận 5 job, skip và phạm vi vòng đời/APP. Bảng lịch sử RC4 và câu license khớp nguyên văn. Đối chiếu byte `VERSION`, `CHANGELOG.md`, README VI/EN và `START_HERE.html`/`START_HERE.en.html` trong ZIP với Git blob cùng commit: 6/6 khớp. Hai ZIP Windows và ba ZIP Ubuntu/macOS chỉ khác 312 byte nhận diện OS tạo entry trong central directory. `build_guides_html.py --check` exit 0, 10 trang khớp Markdown. Tự soát diff và `check_package.py --check-eol` cho ba file tài liệu exit 0. HANDOFF được đưa về LF theo `.gitattributes` từ CRLF sẵn có; các ghi chú khác của Claude Main giữ nội dung. Giữ cờ `S`. Không có thay đổi payload trong ba file tài liệu của lượt này.
 
 B–D hoàn tất cho phạm vi brief, chuyển Claude Main để review độc lập exact artifact. Mốc 4.5 còn review, luồng 4.1–4.2 trên bản đóng gói, các ô T39/host ngoài ca thử, Python 3.8 local, artifact54 `BLOCKED_CAUSE` và quyền/license phát hành. Phản hồi 4.6 thuộc mốc tiếp theo. Tự động kiểm duyệt chặn `Remove-Item -Recurse` bằng thông báo `blocked by policy`; đã xác nhận thư mục tạm `C:\Users\DELL\AppData\Local\Temp\law-kiem-bce52f1-88909848ef` còn tồn tại với ZIP, fixture giả và log B/C. Brief local và các ghi chú Claude ngoài mục này được giữ riêng khỏi phạm vi commit.
+
+## 01/12/2026 — Quyết định operator: R13/R14, GPT kiểm song song, phân vai (owner Claude Main)
+
+- **41B-R13, 41B-R14:** đây là ca giả lập. Operator 01/12: "để trưởng phòng là được".
+  - R13 G1: dòng ký của trưởng phòng được giữ. Coi là quan sát, không phải lỗi chặn.
+  - R14: trưởng phòng là người chọn phương án và trả lời nhà cung cấp.
+  - Đóng hai điểm chờ người dùng này. Xác minh MH06 và sổ chi tiết MH04 là dữ kiện giả lập, không cần người dùng làm. Không sửa lại bản đã giao.
+- **GPT kiểm song song:** tiếp tục dùng khóa OpenAI làm người kiểm thứ hai khác hãng cho các ca 4.1b/4.2, theo phạm vi đã ghi ngày 30/11. Tín dụng hết hạn 02/12.
+- **Phân vai bảo trì** (nhắc lại ngày 01/12): Claude là orchestrator, được gọi subagent. Worker là Haiku 5.5 High; việc khó dùng Sonnet 5.5 High. Reviewer là Opus 5.5 Medium. Giữ nguyên trần lượt và grant theo ca của mục QUYEN_GOI_VAI_41B_42.
 
 ## 30/11/2026 — GHIM_THEO_THU_TU / BRIEF r1 / REVIEWED_PASS_LIMITED · CI_PASS (owner tích hợp: Codex Main)
 
