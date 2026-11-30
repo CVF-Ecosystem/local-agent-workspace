@@ -247,12 +247,11 @@ CVF_DIR = '.cvf'
 CVF_MACHINE = ('.cvf/contracts/v3/control.schema.json', '.cvf/rules/v3/ROUTING_POLICY.json', '.cvf/checks/control_check_v3.py',
                '.cvf/checks/v3/__init__.py', '.cvf/checks/v3/canon.py', '.cvf/checks/v3/loader.py', '.cvf/checks/v3/refs.py',
                '.cvf/checks/v3/binding.py', '.cvf/checks/v3/routing.py', '.cvf/checks/v3/observer.py', '.cvf/checks/v3/workflow.py')
-# Raw SHA-256 in CVF_MACHINE order, verified against the actual release ZIPs. The
-# first tuple is shared by rc1/rc2/rc4; the second is rc5. Upgrade only.
-# A differing incoming tuple must be absent from these historical pins. Check
-# this before release and record the shipped tuple afterward (RELEASING §3).
+# Distinct shipped fingerprints, oldest to newest, for upgrade only. Each tuple
+# contains raw SHA-256 in CVF_MACHINE order, verified against the release ZIPs.
+# Append each newly released fingerprint at the end (RELEASING §3).
 CVF_RELEASE_MACHINE_HASHES = (
-    (
+    ('rc1/rc2/rc4', (
         '21d3b192151b84f6d999d17bf0ed8e209678e6db39fc685c7c9c26918b2a3642',
         'af141b37c242119c07fe0b6268a498a66ea89efd8caacb9a95cbfb06e7235084',
         'e4bcbf35faa3392d862df4c8d66311032a2554c7fc32a3f265cbb68031ea28d1',
@@ -264,8 +263,8 @@ CVF_RELEASE_MACHINE_HASHES = (
         '37845b6bc357ad248ac534682642358a86d3bca8ccabefa802ede7cba21072c6',
         '7c0a089e5eb03475fb744fb9cef5cdda8df4b6d3bdd9ded0ab979c70446d959d',
         '3019bd55a70281d0f9b28374971ece72a5a0c41d3db2902f07b69018c0f921ed',
-    ),
-    (
+    )),
+    ('rc5', (
         '21d3b192151b84f6d999d17bf0ed8e209678e6db39fc685c7c9c26918b2a3642',
         '4577f71406997acbb492c6e163bdb0a2322810ef9664e7c0580489cc1eae2ca2',
         'e4bcbf35faa3392d862df4c8d66311032a2554c7fc32a3f265cbb68031ea28d1',
@@ -277,7 +276,7 @@ CVF_RELEASE_MACHINE_HASHES = (
         '37845b6bc357ad248ac534682642358a86d3bca8ccabefa802ede7cba21072c6',
         '7c0a089e5eb03475fb744fb9cef5cdda8df4b6d3bdd9ded0ab979c70446d959d',
         '3019bd55a70281d0f9b28374971ece72a5a0c41d3db2902f07b69018c0f921ed',
-    ),
+    )),
 )
 CVF_READABLE = ('.cvf/README.md', '.cvf/contracts/v3/CONTROL_CONTRACT.md', '.cvf/rules/v3/CONTROL_RULES.md')
 CVF_CLOSURE = tuple(sorted(CVF_MACHINE + CVF_READABLE))
@@ -575,7 +574,8 @@ def cvf_target_problems(project, source_bytes, *, machine_migration=None):
     source_bytes(rel) → bytes giao hoặc None. Trả [(mã, chi tiết)]; rỗng = đích không `.cvf` (thêm candidate) hoặc cùng v3 đúng machine bytes.
     Static compatibility check. By default only an absent runtime or identical machine bytes pass.
     Upgrade may pass an empty machine_migration dict after validating the source package. On a
-    complete historical match it receives {path: (raw target SHA-256, incoming bytes)}."""
+    complete historical match and a later or unpinned incoming tuple, it receives
+    {path: (raw target SHA-256, incoming bytes)}."""
     kind, found = cvf_inventory(project)
     if kind == 'ABSENT':
         return []
@@ -607,9 +607,12 @@ def cvf_target_problems(project, source_bytes, *, machine_migration=None):
         if len(migration) == len(CVF_MACHINE):
             before = tuple(migration[m][0] for m in CVF_MACHINE)
             incoming = tuple(hashlib.sha256(migration[m][1]).hexdigest() for m in CVF_MACHINE)
-            if before in CVF_RELEASE_MACHINE_HASHES and incoming not in CVF_RELEASE_MACHINE_HASHES:
-                machine_migration.update(migration)
-                return out
+            shipped = tuple(fingerprint for _, fingerprint in CVF_RELEASE_MACHINE_HASHES)
+            if before in shipped:
+                before_release = shipped.index(before)
+                if incoming not in shipped[:before_release + 1]:
+                    machine_migration.update(migration)
+                    return out
         out.append(('CVF_MACHINE_DIFFERS', 'khác bytes của bộ giao: ' + ', '.join(differ[:5]) + (' ...' if len(differ) > 5 else '')))
     return out
 

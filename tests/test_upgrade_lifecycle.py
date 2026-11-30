@@ -702,7 +702,7 @@ class ShippedMachineUpgrade(unittest.TestCase):
         rc4 = dict(rc5)
         rc4[cls.POLICY] += b'\n'
         cls.previous = {'rc4': rc4, 'rc5': rc5}
-        cls.pins = [tuple(sha(files[r]) for r in cp.CVF_MACHINE) for files in cls.previous.values()]
+        cls.pins = [(name, tuple(sha(files[r]) for r in cp.CVF_MACHINE)) for name, files in cls.previous.items()]
         cls.template = cls.root / 'pristine'
         result = run(cls.source, 'new_project.py', '--name', cls.template.name, '--dest', cls.root, '--apply')
         if result.returncode:
@@ -732,7 +732,7 @@ class ShippedMachineUpgrade(unittest.TestCase):
                 'script = sys.argv[1]\n'
                 'sys.path.insert(0, os.path.dirname(script))\n'
                 'import check_package\n'
-                'check_package.CVF_RELEASE_MACHINE_HASHES = tuple(map(tuple, json.loads(sys.argv[2])))\n'
+                'check_package.CVF_RELEASE_MACHINE_HASHES = tuple((name, tuple(hashes)) for name, hashes in json.loads(sys.argv[2]))\n'
                 'sys.argv = [script] + sys.argv[3:]\n'
                 'runpy.run_path(script, run_name="__main__")\n')
         env = os.environ.copy()
@@ -743,8 +743,9 @@ class ShippedMachineUpgrade(unittest.TestCase):
                                '--project', str(project), '--result-json', *args], cwd=str(source),
                               env=env, capture_output=True, encoding='utf-8', timeout=300)
 
-    def assert_migrated(self, project, protected):
-        self.assertEqual({rel: (project / rel).read_bytes() for rel in cp.CVF_MACHINE}, self.current)
+    def assert_migrated(self, project, protected, *, machine=None):
+        expected = self.current if machine is None else machine
+        self.assertEqual({rel: (project / rel).read_bytes() for rel in cp.CVF_MACHINE}, expected)
         self.assertEqual({rel: (project / rel).read_bytes() for rel in self.PROTECTED}, protected)
         self.assertEqual(cp.pin_problems(str(project)), [])
         self.assertFalse(list((project / '.cvf').rglob('*.new')))
@@ -835,18 +836,48 @@ class ShippedMachineUpgrade(unittest.TestCase):
             self.assertIn('TARGET_CVF_MACHINE_DIFFERS', result.stdout)
             self.assertEqual(tree(project), before)
 
-    def test_upgrade_cannot_move_backwards_between_historical_fingerprints(self):
-        source = self.root / 'historical-package'
+    def historical_source(self, release):
+        source = self.root / ('historical-package-' + release)
         shutil.copytree(self.source, source)
-        older = self.previous['rc4']
-        for rel, data in older.items():
+        machine = self.previous[release]
+        for rel, data in machine.items():
             write_bytes(source / rel, data)
         manifest = source / 'MANIFEST.sha256'
         lines = [line.split('  ', 1) for line in manifest.read_text(encoding='utf-8').splitlines()]
         manifest.write_bytes(('\n'.join(
-            (cp.sha_bytes(rel, older[rel]) if rel in older else digest) + '  ' + rel for digest, rel in lines
+            (cp.sha_bytes(rel, machine[rel]) if rel in machine else digest) + '  ' + rel for digest, rel in lines
         ) + '\n').encode('utf-8'))
         self.assertEqual(cp.source_package_problems(str(source)), [])
+        return source
+
+    def test_upgrade_can_move_forward_between_historical_fingerprints(self):
+        source = self.historical_source('rc5')
+        project = self.project('upgrade-historical-forward', self.previous['rc4'])
+        self.assertEqual((project / 'VERSION').read_bytes(), (source / 'VERSION').read_bytes())
+        before = tree(project)
+        preview = self.upgrade(project, source=source)
+        self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+        planned = {f['path'] for f in envelope(preview)['files']
+                   if f['action'] == 'update' and f['path'] in cp.CVF_MACHINE}
+        self.assertEqual(planned, {self.POLICY})
+        self.assertEqual(tree(project), before)
+        applied = self.upgrade(project, '--apply', source=source)
+        self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
+        self.assert_migrated(project, {r: before[r] for r in self.PROTECTED}, machine=self.previous['rc5'])
+        result = run(project, 'check_package.py', '--verify')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_identical_historical_fingerprint_needs_no_migration(self):
+        machine = self.previous['rc5']
+        project = self.project('equal-historical', machine)
+        migration = {}
+        with mock.patch.object(cp, 'CVF_RELEASE_MACHINE_HASHES', tuple(self.pins)):
+            problems = cp.cvf_target_problems(str(project), machine.get, machine_migration=migration)
+        self.assertEqual(problems, [])
+        self.assertEqual(migration, {})
+
+    def test_upgrade_cannot_move_backwards_between_historical_fingerprints(self):
+        source = self.historical_source('rc4')
         project = self.project('blocked-historical-reverse', self.previous['rc5'])
         self.assertEqual((project / 'VERSION').read_bytes(), (source / 'VERSION').read_bytes())
         before = tree(project)

@@ -5,6 +5,8 @@
 
 ## Chưa phát hành / Unreleased — Prototype văn phòng
 
+- Ngày 29/11/2026, GitHub Latest trả tag `v1.8.0`, tiêu đề “Local Agent Workspace v1.9.0” và asset `local-agent-workspace-v1.9.0-rc2.zip`. Dùng báo cáo cổng của đúng bản cần kiểm để xác định ZIP. / On 29 November 2026, GitHub Latest returned tag `v1.8.0`, the title “Local Agent Workspace v1.9.0”, and the asset `local-agent-workspace-v1.9.0-rc2.zip`. Use the gate report for the intended release to identify its ZIP.
+
 - Nâng cấp từ các RC đã giao khi khớp đúng bộ hash file máy CVF. Bản xem trước chỉ rõ khi giao dịch thay file quyền đóng gói và ghi thông báo trong kết quả có cấu trúc. Profile và grant hiện có được giữ.
 - EN: Upgrades from shipped RCs require an exact match to a known CVF machine fingerprint. The preview identifies any planned change to the shipped authority file and includes the notice in its structured result. Existing profiles and grants are preserved.
 
@@ -49,8 +51,6 @@ MINOR vì thêm công cụ, thư mục và metadata, còn định dạng nguồn
 - Hướng dẫn nâng cấp: file package ngoài danh sách tự hợp nhất (ví dụ `tools/check_output.py.new`) có đường thủ công có sao lưu; đường cho project thiếu dòng quyền và project mất profile.
 
 ## v1.8.0 — 2026-10-14
-
-- Ngày 29/11/2026, GitHub Latest trả tag `v1.8.0`, tiêu đề “Local Agent Workspace v1.9.0” và asset `local-agent-workspace-v1.9.0-rc2.zip`. Dùng báo cáo cổng của đúng bản cần kiểm để xác định ZIP. / On 29 November 2026, GitHub Latest returned tag `v1.8.0`, the title “Local Agent Workspace v1.9.0”, and the asset `local-agent-workspace-v1.9.0-rc2.zip`. Use the gate report for the intended release to identify its ZIP.
 
 - Bảo toàn native và chuẩn tiếp nhận skill/gói: một chuẩn chung ở `skills/README.md` (ba mức ứng viên, đủ điều kiện dùng, được cập nhật
   gốc; phân loại trùng/bổ sung/fallback/chưa rõ; sáu điều kiện; cách so với native; sáu kết luận; hồ sơ gọn). `AGENTS.md`, chỉ mục skill,
