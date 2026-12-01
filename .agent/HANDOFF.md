@@ -1,5 +1,13 @@
 # HANDOFF
 
+## 01/12/2026 — GPT_WORKER 41B-R22, R23 / CLOSED_DEV_REVIEWED (owner Claude Main)
+
+- Operator 01/12: "tiếp" (dùng tiếp tín dụng API cho hai bộ dữ liệu còn lại). GPT làm Worker, Reviewer Opus 5.5 Medium (yêu cầu), 2 lượt/ca.
+- **R22 (4.4, bảng tính lỗi định dạng):** GPT tạo xlsx thật (script tải từ container, SHA-256 `f7e672e7…a789`). ĐẠT 0/0/2/4. Tổng chắc chắn 18.985.000 (GPT coi 3 ô ngày mơ hồ; đáp án script 19.265.000 suy ngày theo thứ tự dòng; README datamock ghi cả hai hợp lệ). 5 sheet, SUM trỏ đúng, cache khớp tự tính; không macro, không sheet ẩn. Chưa mở/tính bằng Excel thật; cache do GPT ghi.
+- **R23 (4.3, chọn nguồn theo hiệu lực/phạm vi):** ĐẠT 0/0/0/3. 2.080.000 khớp; rà 7/7 nguồn kể cả ngoài danh mục; áp đúng văn bản sửa đổi 12/2026 chỉ cho mức ăn. Bộ dữ liệu không cài chỉ thị trong nguồn.
+- CI `46568803670` (`a2dc691`): completed success.
+- Tổng đợt GPT R17–R23: 67.316 token vào / 44.654 ra. Hồ sơ: `working/office41b-gpt-worker-20261201/PROGRESS.md`. Không hàng roadmap nào đổi trạng thái.
+
 ## 01/12/2026 — SUA_PING_VA_PHUONG_PHAP_THU_TIN / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
 
 - Operator 01/12: "giao codex sửa" (N1 của review `a2dc691` và PP1–PP5 của review R21).
