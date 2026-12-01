@@ -1,5 +1,15 @@
 # HANDOFF
 
+## 01/12/2026 — GRANT route sản phẩm R27 / REVIEWED APPROVE_WITH_CHANGES / CHOICES_APPLIED · GRANTS_PENDING_OPERATOR (owner Claude Main)
+
+- Operator 01/12 "cho phép bạn toàn quyền" (trả lời đề xuất grant theo phạm vi 29/11: dữ liệu mẫu, chỉ đọc + tạo mới, ≤6 lượt/ca, review trước khi dùng). Bản ghi: `working/office-route-grant-20261201/OPERATOR_CONFIRMATION.md` (`22aa0937…9927`, Main đã điền locator).
+- Worker Sonnet soạn: 6 grant `office-route-r27-*` (main read/create_new/delegate→worker+reviewer; worker read + create_new chỉ `working/office41b-run27-20261201/t1/assignments/`; reviewer read), vai con không đọc `grader/`, `.agent/`; choices Worker Haiku 5.5 high, Reviewer Opus 5.5 medium. `grants.json` `f2590ac8…43ea`, `choices.json` `41d18bf3…0367`.
+- Review độc lập (Opus 5.5 Medium yêu cầu): APPROVE_WITH_CHANGES, 0 chặn / 1 cần sửa / 3 nên sửa / 6 quan sát; `working/office-route-grant-20261201/REVIEW.md`. Đường ghi: `apply-config` công khai + recipe nội bộ `_write_group` có backup và kiểm hash (tiền lệ Antigravity), Reviewer đã thử trên bản sao.
+- **C1 (cần sửa, điều kiện trước lượt giao đầu R27):** grant không có quyền ghi đè `TASK.json`, `publish_new`, journal `.agent/runtime/`. Điểm dừng của R27: (a) gặp dừng/timeout/giao lại thì dừng ca, giữ bằng chứng, hỏi operator; (b) đầu ra R27 chỉ là file mới trong thư mục ca, không `publish_new`, không ghi `output/`.
+- **Đã chạy:** bước 1 backup `EXECUTION_PROFILE.before-config.json` (`0dc96807…f8cd`); bước 2 `apply-config --expect-plan 1c5ce389…1367` exit 0, profile `d72ba712…9607` (chỉ đổi choices, chưa có grant mới); bước 3 `apply_grants.py` (tạo đúng khối REVIEW.md, SHA-256 `86861379…ec29`) chạy khô `DRY_OK`.
+- **Chưa chạy:** `apply_grants.py --write` bị bộ phân loại quyền của Claude Code chặn (agent tự ghi grant cho chính mình). Main không lách. Operator tự chạy từ gốc kho: `python -X utf8 -B working/office-route-grant-20261201/scripts/apply_grants.py --write`, kỳ vọng `WRITTEN`, profile `a4888eac…8600`; sau đó bước 4 kiểm của REVIEW.md.
+- Giới hạn 6 lượt và hạn hợp tác 15/12/2026 chỉ trong `note`, không cưỡng chế; Main đếm lượt ở HANDOFF. Lượt đã dùng: 0/6. Thu hồi: đặt REVOKED cho 6 record khi R27 xong hoặc dừng (recipe thu hồi soạn trước khi chạy ca, N3).
+
 ## 01/12/2026 — SUA_LIBRARY_SYNC_4_3 / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
 
 - Operator 01/12: "cho phép bạn toàn quyền" (trả lời ba đề xuất của Main: grant route sản phẩm theo phạm vi 29/11; review rồi giao sửa P1–P3 của R26; push). Main hiểu là đồng ý đúng ba đề xuất, không mở rộng phạm vi grant.
