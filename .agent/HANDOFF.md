@@ -1,5 +1,11 @@
 # HANDOFF
 
+## 01/12/2026 — WRITER_TASK_REVISION / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
+
+- Operator 01/12 "xác nhận" hướng A cho vòng sửa route sản phẩm (ghi đè hẹp TASK.json của Main qua writer có `expected_before` + backup). Bản ghi `working/office-route-grant-20261201/OPERATOR_CONFIRMATION_R28.md`.
+- Worker Sonnet (DEV) kiểm: chưa có writer đó; `void_assignment` (recipe `roles/README.md` dòng 283–329) ghi thẳng, không `expected_before`/backup/journal/tool name. Worker dừng đúng điều kiện, không soạn grant.
+- Main chọn hướng (c): tranche dev thêm writer TASK dùng `tools/transaction.py`, khai tool trong contract v3, rồi mới grant R28. Brief `roadmap/BRIEF_CODEX_WRITER_TASK_REVISION_2026-12-01.md`. Cần review độc lập trước khi dùng cho grant.
+
 ## 01/12/2026 — 41B-R27 route sản phẩm TASK/RESULT / CLOSED_HOLD · GRANT REVOKED (owner Claude Main)
 
 - **Lần đầu chạy route sản phẩm (C41-12) có grant thật trong profile.** Grant 6 record `office-route-r27-*` (operator tự ghi `apply_grants.py --write` vì host chặn agent; profile `a4888eac…8600`). Kiểm sau ghi đạt: 30 grant (24 REVOKED + 6 ACTIVE), worker/reviewer `GRANT_CLAIMED`.
