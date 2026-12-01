@@ -117,7 +117,8 @@ def _permission(root):
 def status(project_root):
     root = os.path.abspath(project_root)
     out = {'schema': 'law.work-status/1', 'result': 'ERROR', 'work_id': None,
-           'tasks': [], 'decisions': [], 'waiting': [], 'permission': {},
+           'tasks': [], 'decisions': [], 'current_phase': [], 'current_artifact': [],
+           'waiting_on_user': [], 'open_items': [], 'waiting': [], 'permission': {},
            'host_stop': 'UNCONFIRMED', 'writes': [], 'scan': False, 'ai_calls': False,
            'reopen_prompt': '', 'stop_prompt': '', 'limits': list(LIMITS), 'problems': []}
     data, why = office.read_rel(root, '.agent/STATE.md', limit=65536)
@@ -132,7 +133,12 @@ def status(project_root):
     out['state_digest'] = tc.sha(data)
     parts = sections(text)
     out['decisions'] = parts.get('Decisions', [])
-    out['waiting'] = parts.get('Waiting on user', []) + parts.get('Open items', [])
+    out['current_phase'] = parts.get('Current phase', [])
+    # STATE prose neither adds file references nor contributes to checkpoint verdicts.
+    out['current_artifact'] = parts.get('Current artifact', [])
+    out['waiting_on_user'] = parts.get('Waiting on user', [])
+    out['open_items'] = parts.get('Open items', [])
+    out['waiting'] = out['waiting_on_user'] + out['open_items']
     doc, why = marker(text)
     if why:
         out['result'] = 'NO_WORK' if why == 'NO_WORK' else 'HELD'

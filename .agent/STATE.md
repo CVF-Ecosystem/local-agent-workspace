@@ -10,6 +10,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Completed
 
+- 01/12: Đã bổ sung cách soạn thư chủ động và kiểm trang Hồ sơ công việc với ca R16 mẫu. Trang chỉ đọc hiện tiến độ, bản r3, việc chờ và trạng thái dừng chưa xác nhận. Phần sửa APP chờ review độc lập, xem mục THU_TIN_VA_TRANG_THAI_4_2 trong HANDOFF.
 - Luồng ba ca text OFFICE41 (06/11): Main giao việc tính số, viết báo cáo và nháp thư; reviewer chấm 13/13 khẳng định đạt; Main nhận đúng 6 file. Hai lần thử lỗi trước đó vẫn giữ trong hồ sơ.
 - Roadmap Local đã chốt kế hoạch, điều kiện tiếp nhận và người phụ trách từng phần (r3 đến r7); r8 thêm mốc con 4.1a/4.1b.
 - Sửa bộ đọc và bộ kiểm bảng tính (A2–A5): phân biệt đúng lỗi, thiếu và bảng trống; đã kiểm hẹp, chưa kiểm toàn bộ trình đọc.

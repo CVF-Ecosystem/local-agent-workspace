@@ -5,6 +5,7 @@ Workspace control panel: a browser interface for the tools in tools/.
 Cách mở / How to open: bấm đúp APP.bat (Windows) hoặc APP.command (macOS), hoặc: python tools/app.py
   --no-browser   không tự mở trình duyệt (in địa chỉ để tự mở) / do not open the browser (prints the address)
   --port N       dùng cổng N thay vì cổng ngẫu nhiên / use port N instead of a random one
+  --view work    mở thẳng trang Hồ sơ công việc chỉ đọc / open the read-only Work page directly
 
 Chỉ chạy trên máy này (127.0.0.1), có mã truy cập riêng cho mỗi lần mở. Không dùng mạng, không cài thêm gì.
 Mỗi nút gọi đúng một script có sẵn trong tools/ với tham số cố định; thao tác ghi luôn có bước xem trước.
@@ -1036,6 +1037,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--port', type=int, default=0)
     ap.add_argument('--no-browser', action='store_true')
+    ap.add_argument('--view', choices=('work',))
     args = ap.parse_args(argv)
     port = args.port
     if not os.path.isfile(UI_FILE):
@@ -1044,6 +1046,8 @@ def main(argv):
     srv = Server(('127.0.0.1', port), Handler)
     STATE['server'], STATE['port'] = srv, srv.server_address[1]
     url = 'http://127.0.0.1:%d/?t=%s' % (STATE['port'], TOKEN)
+    if args.view == 'work':
+        url += '&view=work'
     print('Bảng điều khiển workspace đang chạy. / Workspace panel is running.')
     print('Địa chỉ / Address: ' + url)
     print('Giữ cửa sổ này mở trong lúc dùng; đóng trang hoặc bấm "Thoát" để tắt.')
