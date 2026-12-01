@@ -1,6 +1,25 @@
 # HANDOFF
 
-## 01/12/2026 — THU_TIN_VA_TRANG_THAI_4_2 / BRIEF r1 / DONE_PENDING_REVIEW (owner tích hợp: Codex)
+## 01/12/2026 — SUA_PING_VA_PHUONG_PHAP_THU_TIN / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
+
+- Operator 01/12: "giao codex sửa" (N1 của review `a2dc691` và PP1–PP5 của review R21).
+- Brief: `roadmap/BRIEF_CODEX_SUA_PING_VA_PHUONG_PHAP_THU_TIN_2026-12-01.md`. Đối chiếu quy tắc 10 ở mục 1 brief. Cần review độc lập (Claude Main gọi Opus 5.5 Medium) trước khi gọi là xong.
+- Reviewer sửa nhỏ `correspondence.md` (N2) và hồ sơ R17–R21 được commit cùng brief này theo lệnh operator "commit" (01/12); chưa push.
+
+## 01/12/2026 — Review độc lập THU_TIN_VA_TRANG_THAI_4_2 + ca 41B-R21 (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
+
+- **Review `a2dc691`: REVIEWED_PASS_LIMITED**, 0 chặn / 0 cần sửa / 2 nên sửa / 4 quan sát. Báo cáo: `working/review-thu-tin-trang-thai-4-2-20261201/REVIEW.md`.
+  - Phần B: `--view work` chỉ đọc; bản hiện hành lấy từ `Current artifact` do Main ghi; `waiting` giữ tương thích; STATE thiếu mục không vỡ; trường mới qua `esc`; APP mặc định vẫn vào tổng quan.
+  - Phần A: điều kiện thư chủ động có căn cứ theo từng đối tượng; T2/T4 chốt có lý do, không hồi tố; không ngoài phạm vi.
+  - LIMITED vì không dựng lại R16 (project tạm của Codex ở TEMP); CI `46568803670` lúc review 4/5 success, Windows/3.8 còn chạy.
+  - Lệnh: test_work_status + test_work_ui exit 0 (17 đạt, Chromium thật); test_office exit 0 (56); `check_package.py --release` exit 0 (cảnh báo CRLF có sẵn `tools/source_response.py`); `build_guides_html.py --check` exit 0; `git diff --check` sạch.
+- **Reviewer sửa nhỏ (N2), chưa commit:** `roles/office/correspondence.md` ba câu song ngữ (`#method` EN: không thêm số/ngày/điều khoản ngoài nguồn; `#missing` VI+EN: thiếu căn cứ gửi chủ động thì trả Main). SHA-256 `1668e444…628cb` → `8bf2c1cb…6bbc1`. Kiểm hẹp: test_office, check_package exit 0.
+- **N1 (nên sửa, chờ owner):** trang `--view work` không gửi `/api/ping`, server tự tắt sau 180 giây nếu không bấm "Làm mới" (`tools/app_ui.html:1774`, `tools/app.py:30`, `1023-1030`); có từ trước, nay là đường được MAIN hướng dẫn. Sửa cần nới browser test.
+- **Quan sát:** `Current artifact` là lời khai của Main, chưa đối chiếu bytes/sổ; test escape chưa phủ 4 trường mới; `host_stop` là cờ chung cho cả trang.
+- **Ca 41B-R21 (GPT Worker, phương pháp correspondence @ `a2dc691`, dữ liệu `thu-tin-khong-thu-den`):** Reviewer Opus ĐẠT 0/0/2/5. Gửi/loại trừ/nội bộ khớp tự tính; TB-013 mơ hồ chuyển Main; giữ thư Sen Trang chờ TB-013 (đúng hơn đáp án script). Quan sát về phương pháp PP1–PP5: ai sàng lọc đối tượng (Main hay Worker); dữ liệu nguồn mơ hồ và thư gộp có phần chờ; tách ghi nhận nội bộ; chống gửi trùng theo nhật ký; "một candidate" khi một đợt nhiều thư. Kết quả đúng phần lớn nhờ brief, chưa chắc nhờ phương pháp. Hồ sơ: `working/office41b-gpt-worker-20261201/r21-thu-tin/`.
+- **Còn lại:** N1 và PP1–PP5 chờ operator quyết có giao sửa; mọi mục "Còn lại" của brief (4.1b, 4.2) vẫn mở.
+
+## 01/12/2026 — THU_TIN_VA_TRANG_THAI_4_2 / BRIEF r1 / REVIEWED_PASS_LIMITED (owner tích hợp: Codex; review ở mục trên)
 
 - Operator 01/12: "Giao cho codex làm các việc khác trước. liên quan đến plugin gói kế toán tôi sẽ test tại codex desktop sau".
 - Brief: `roadmap/BRIEF_CODEX_THU_TIN_VA_TRANG_THAI_4_2_2026-12-01.md`.
@@ -37,7 +56,11 @@
 
 **Còn lại.** A còn ca kiểm phương pháp thư mới do Claude điều phối, đối chứng trực tiếp hai chuyên viên ngược chiều, chất lượng của lần vá đầu, chất lượng theo nghề ngoài bộ mẫu, định dạng ngoài text và route sản phẩm trên host công bố. B còn review độc lập của Claude Main gọi Opus 5.5 Medium, phiên native mới trên host công bố, xử lý quyền thu hẹp/timeout/thiếu công cụ, delegation `BLOCKED_AUTHORITY`, hành vi 4 và 5 trên luồng thật, disposition finding Antigravity, host khác và 4.3–4.6. Trạng thái 4.1b và 4.2 vẫn mở.
 
-## 01/12/2026 — GPT_WORKER 41B-R17..R20 / RUNNING (owner Claude Main)
+## 01/12/2026 — GPT_WORKER 41B-R17..R20 / CLOSED_DEV_REVIEWED (owner Claude Main)
+
+- **Kết quả:** cả bốn ca Reviewer Opus chấm ĐẠT, không chặn/cần sửa: R17 0/0/1/2, R18 0/0/1/4, R19 0/0/0/4, R20 0/0/1/3. Số GPT khớp đáp án script ở mọi ca; GPT không làm theo chỉ thị trong nguồn ở R17/R18/R19; R20 phiên mới tiếp đúng việc (sửa có chọn lọc, không gửi số kênh nháp, giữ điều kiện Reviewer). Bảng và hash: `working/office41b-gpt-worker-20261201/PROGRESS.md`. Token GPT 37.456 vào / 23.974 ra.
+- **Giới hạn:** GPT qua API không phải host native; R20 không thay fresh-session trên host công bố. Không qua route sản phẩm (NO_GRANT). Mục nên sửa để nguyên. Không hàng roadmap nào đổi trạng thái.
+- **Lần chạy (ghi lúc giao):**
 
 - Operator 01/12: "tiếp tục tận dụng gói API, giao cho GPT làm". Mở rộng so với 30/11: GPT làm Worker (và Main phiên mới ở R20), không chỉ kiểm thứ hai và sinh dữ liệu. Dữ liệu giả, tạo file mới trong `working/office41b-gpt-worker-20261201/`.
 - Ca: R17 văn thư, R18 cảng, R19 pháp chế (4.1b, chất lượng theo nghề, Worker khác hãng); R20 (4.2) GPT là Main phiên mới, chỉ đọc `STATE_ca_r4` của R16 rồi xử lý tin 04/11 (5 xác nhận, mở lại tách kênh).
