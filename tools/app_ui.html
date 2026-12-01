@@ -1771,7 +1771,7 @@ setTheme(store('panel.theme'));
 $('b-theme').addEventListener('click',function(){var c=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var n=c==='dark'?'light':'dark';setTheme(n);store('panel.theme',n);});
 document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){lang=b.dataset.lang;store('panel.lang',lang);closeSheet();paint();});});
 $('b-quit').addEventListener('click',function(){api('/api/quit').finally(function(){$('off').classList.add('on');});});
-if(!WORK_ONLY)setInterval(function(){if(page!=='work')api('/api/ping').catch(function(){$('off').classList.add('on');});},20000);
+setInterval(function(){api('/api/ping').catch(function(){$('off').classList.add('on');});},20000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
 lang=store('panel.lang')||'vi';page=WORK_ONLY?'work':store('panel.page')||'home';if(!$('pg-'+page))page='home';
 paint();go(page);

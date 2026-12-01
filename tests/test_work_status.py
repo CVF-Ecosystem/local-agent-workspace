@@ -9,6 +9,7 @@ import threading
 import traceback
 import unittest
 from unittest import mock
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -224,7 +225,8 @@ class WorkStatus(tf.FlowBase):
                         page = browser.new_page()
                         errors, requests = [], []
                         page.on('pageerror', lambda e: errors.append(str(e)))
-                        page.on('request', lambda req: requests.append(req.url) if '/api/' in req.url else None)
+                        page.on('request', lambda req: requests.append((req.method, urlsplit(req.url).path))
+                                if '/api/' in req.url else None)
                         page.goto('http://127.0.0.1:%d/?t=%s&view=work' % (app.STATE['port'], app.TOKEN))
                         ui.expect(page.locator('#work-box')).to_contain_text('CANDIDATE')
                         for label, heading in [('Đang làm đến đâu', 'Current phase'),
@@ -241,8 +243,8 @@ class WorkStatus(tf.FlowBase):
                         ui.expect(page.locator('#work-box')).to_contain_text('INPUT_CHANGED')
                         self.assertEqual(self.tree(), after_change)
                         self.assertFalse(errors, errors)
-                        self.assertTrue(requests)
-                        self.assertTrue(all('/api/work/status' in url for url in requests), requests)
+                        self.assertIn(('POST', '/api/work/status'), requests)
+                        self.assertLessEqual(set(requests), {('POST', '/api/work/status'), ('POST', '/api/ping')})
                     finally:
                         browser.close()
             finally:

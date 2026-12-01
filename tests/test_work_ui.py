@@ -51,9 +51,11 @@ FIXTURE = {
 
 @unittest.skipUnless(panel_tests.HAVE_BROWSER, panel_tests.SKIP_REASON or 'Playwright and Chromium are required')
 class WorkPage(panel_tests.BrowserCase):
-    def open_work(self):
+    def open_work(self, control_clock=False):
         self.panel.start()
         self.page = self.context.new_page()
+        if control_clock:
+            self.page.clock.install()
         self.page.on('pageerror', lambda exc: self.errors.append('pageerror: %s' % exc))
         self.page.on('console', self._console)
         self.api_requests = []
@@ -64,6 +66,8 @@ class WorkPage(panel_tests.BrowserCase):
             self.api_requests.append((request.method, path))
             if path == '/api/work/status':
                 route.fulfill(status=200, content_type='application/json', body=json.dumps(FIXTURE))
+            elif path == '/api/ping':
+                route.continue_()
             else:
                 route.fulfill(status=418, content_type='application/json', body='{}')
 
@@ -77,10 +81,8 @@ class WorkPage(panel_tests.BrowserCase):
         self.page.wait_for_function("document.querySelector('#work-box #work-result-note') !== null")
         return self.page
 
-    def test_direct_work_view_reads_only_work_status_and_escapes_records(self):
+    def test_direct_work_view_uses_only_read_only_routes_and_escapes_records(self):
         page = self.open_work()
-        self.assertEqual(set(path for _, path in self.api_requests), {'/api/work/status'})
-        self.assertTrue(all(method == 'POST' for method, _ in self.api_requests))
         self.assertEqual(page.locator('#work-box img').count(), 0)
         self.assertFalse(page.evaluate('window.__workInjected === true'))
         panel_tests.expect(page.locator('#work-box')).to_contain_text('CANDIDATE')
@@ -89,15 +91,26 @@ class WorkPage(panel_tests.BrowserCase):
         panel_tests.expect(page.locator('#work-box')).to_contain_text('Chưa xác nhận host đã dừng')
         panel_tests.expect(page.locator('#work-box')).to_contain_text('Keep the current subject line')
 
-        before = len(self.api_requests)
-        page.click('#work-refresh')
-        page.wait_for_function('window.__workCopied.length === 0')
-        self.assertEqual(len(self.api_requests), before + 1)
-        self.assertEqual(set(path for _, path in self.api_requests), {'/api/work/status'})
+        work_status = ('POST', '/api/work/status')
+        before = self.api_requests.count(work_status)
+        with page.expect_response('**/api/work/status'):
+            page.click('#work-refresh')
+        self.assertEqual(self.api_requests.count(work_status), before + 1)
+        self.assertLessEqual(set(self.api_requests), {work_status, ('POST', '/api/ping')})
+
+    def test_direct_work_view_pings_while_idle(self):
+        page = self.open_work(control_clock=True)
+        for _ in range(2):
+            with page.expect_response('**/api/ping', timeout=5000) as ping:
+                page.clock.fast_forward(20_000)
+            self.assertEqual(ping.value.status, 200)
+            self.assertEqual(ping.value.json(), {'ok': True})
+        self.assertEqual(self.api_requests,
+                         [('POST', '/api/work/status'), ('POST', '/api/ping'), ('POST', '/api/ping')])
 
     def test_continue_and_stop_buttons_only_copy_main_requests(self):
         page = self.open_work()
-        before = list(self.api_requests)
+        before = [request for request in self.api_requests if request != ('POST', '/api/ping')]
         storage_before = page.evaluate('JSON.stringify(Object.assign({}, localStorage))')
 
         page.click('[data-work-copy="resume"]')
@@ -108,7 +121,8 @@ class WorkPage(panel_tests.BrowserCase):
         page.click('[data-work-copy="stop"]')
         page.wait_for_function('window.__workCopied.length === 2')
         self.assertIn('host stop is unconfirmed', page.evaluate('window.__workCopied[1]'))
-        self.assertEqual(self.api_requests, before, 'copying a prompt must not call an API')
+        self.assertEqual([request for request in self.api_requests if request != ('POST', '/api/ping')],
+                         before, 'copying a prompt must not call an API')
         self.assertEqual(page.evaluate('JSON.stringify(Object.assign({}, localStorage))'), storage_before)
 
 
