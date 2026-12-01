@@ -1,5 +1,21 @@
 # HANDOFF
 
+## 01/12/2026 — THU_TIN_VA_TRANG_THAI_4_2 / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
+
+- Operator 01/12: "Giao cho codex làm các việc khác trước. liên quan đến plugin gói kế toán tôi sẽ test tại codex desktop sau".
+- Brief: `roadmap/BRIEF_CODEX_THU_TIN_VA_TRANG_THAI_4_2_2026-12-01.md`.
+  - Phần A (4.1b): phương pháp thư tín khi không có thư đến; T2/T4 nếu đủ căn cứ.
+  - Phần B (4.2, hành vi 2 offline): `work_status`/APP trên diễn biến R16.
+- Đối chiếu quy tắc 10 nằm ở mục 1 của brief. Ngoài phạm vi: gói/plugin kế toán (operator tự thử trên Codex Desktop), OpenAI API, grant trong profile.
+- Phần B cần review độc lập (Claude Main gọi Opus 5.5 Medium) trước khi gọi là xong.
+
+## 01/12/2026 — GPT_WORKER 41B-R17..R20 / RUNNING (owner Claude Main)
+
+- Operator 01/12: "tiếp tục tận dụng gói API, giao cho GPT làm". Mở rộng so với 30/11: GPT làm Worker (và Main phiên mới ở R20), không chỉ kiểm thứ hai và sinh dữ liệu. Dữ liệu giả, tạo file mới trong `working/office41b-gpt-worker-20261201/`.
+- Ca: R17 văn thư, R18 cảng, R19 pháp chế (4.1b, chất lượng theo nghề, Worker khác hãng); R20 (4.2) GPT là Main phiên mới, chỉ đọc `STATE_ca_r4` của R16 rồi xử lý tin 04/11 (5 xác nhận, mở lại tách kênh).
+- Mỗi ca: 1 lượt GPT làm việc + 1 lượt Reviewer Opus 5.5 Medium (đối chiếu đáp án script). Trần 6 lượt/ca giữ nguyên.
+- Tiến độ và kết quả ghi trong `PROGRESS.md` của job.
+
 ## 01/12/2026 — 41B-R16 / CLOSED_DEV_DELIVERED_CANDIDATE (owner Claude Main)
 
 - **Mốc:** 4.2, ca đầu tiên. Thử sửa yêu cầu giữa chừng, nguồn đổi, kết quả về muộn và dừng một phần.
