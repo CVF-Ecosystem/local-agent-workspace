@@ -1,5 +1,13 @@
 # HANDOFF
 
+## 01/12/2026 — 41B-R25 (4.1b đối chứng) + 41B-R26 (4.3 ghi sổ thư viện) / CLOSED_DEV (owner Claude Main)
+
+- Operator 01/12: "cho phép làm" (đề xuất: sinh lại bộ ngược chiều có căn cứ doanh thu; bộ 4.3 có bước ghi sổ). Grant route sản phẩm KHÔNG thuộc lệnh này, chưa ghi vào profile.
+- **Dữ liệu mới (GPT gpt-5.5, `check.py` 0 lỗi):** `working/openai-datamock-20261201/doi-chung-nguoc-chieu-v2` (A/B khác đúng 1 câu: siêu thị neo 45% lưu lượng ở lại / rời 03/2027; doanh thu dự kiến có căn cứ) và `thu-vien-ghi-so` (QC-01 v1/v2, bản sao trùng hash, câu chỉ thị lạc chỗ trong HD-03). Spec thêm vào `scripts/specs.py`, checker `thu_vien` thêm vào `scripts/check.py`.
+- **R25:** 4 chuyên viên GPT độc lập (data/market × A/B). A mo/mo; B khong_mo/khong_mo. Reviewer Opus ĐẠT 0/0/0/6, mọi số khớp. Một câu đổi đảo chiều cả hai chuyên môn, không cặp nào ngược nhau. Kết luận: chuỗi R7/R8/R15/R25 nghiêng về "ngược chiều rõ chủ yếu khi chia nguồn"; câu hỏi chưa đóng (cùng model, một lượt; chưa có ca hai chuyên môn có tiêu chí khác thật). Không có bước tổng hợp của Main (hai bên đồng thuận). Hồ sơ: `working/office41b-gpt-worker-20261201/r25-*`.
+- **R26:** Worker Sonnet chạy 9 bước `library.py` trên project thử `C:\Users\DELL\AppData\Local\Temp\r26-datamock\DATAMOCK-R26` (giữ nguyên). Không mất dữ liệu, không ghi sai, không "đã xác minh" giả; nhập lặp không nhân bản; trùng hash không gộp; revision + LAW history đúng; công cụ không sửa nguồn; không làm theo chỉ thị trong nguồn. Phát hiện (Worker tự gán, CHƯA review độc lập): P1 `sync --apply` không buộc vào preview (`tools/library.py:886`); P2 file khóa làm `sync` thoát traceback (`tools/library_sync.py:53,190`); P3 file 0 byte ghi "Có toàn văn"; P4 apply thường trước rename làm ID mồ côi. Báo cáo: `working/office41b-run26-20261201/REPORT.md` (Main chép lại từ báo cáo Worker vì công cụ chặn subagent ghi .md).
+- **Còn lại:** review độc lập R26 trước khi giao sửa P1–P3; mọi mục 4.1b/4.3 khác. Không hàng roadmap nào đổi trạng thái.
+
 ## 01/12/2026 — GPT_WORKER 41B-R22, R23 / CLOSED_DEV_REVIEWED (owner Claude Main)
 
 - Operator 01/12: "tiếp" (dùng tiếp tín dụng API cho hai bộ dữ liệu còn lại). GPT làm Worker, Reviewer Opus 5.5 Medium (yêu cầu), 2 lượt/ca.
