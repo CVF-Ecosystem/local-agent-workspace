@@ -56,9 +56,9 @@ EN: Optional: internal-comms, vn-admin-documents, vietnamese-editing, only when 
 
 ## Điều kiện xong và kiểm / Done when and checks {#checks}
 
-Xong khi mọi câu hỏi của người gửi hoặc nội dung cần nêu khi gửi chủ động có căn cứ hoặc được nêu trong ghi chú là còn thiếu. Với thư chủ động, ghi chú cho Main chỉ rõ căn cứ phát sinh và lý do soạn cho từng người nhận trong brief. Tập người nhận, giọng văn, số liệu, ngày và cam kết phải đúng phạm vi Main giao. Căn cứ nội bộ nằm trong ghi chú. Thư gửi ra ngoài đơn vị cần Main và người dùng duyệt trước mọi bước gửi, và Reviewer theo routing của việc. V1-A chưa có đường gửi.
+Xong khi mọi câu hỏi của người gửi hoặc nội dung cần nêu khi gửi chủ động có căn cứ hoặc được nêu trong ghi chú là còn thiếu. Với thư chủ động, ghi chú cho Main chỉ rõ căn cứ phát sinh và lý do soạn cho từng người nhận trong brief; khi Worker được giao sàng lọc, ghi cả lý do loại trừ hoặc giữ chờ cho từng đối tượng trong phạm vi. Tập người nhận, giọng văn, số liệu, ngày và cam kết phải đúng phạm vi Main giao. Căn cứ nội bộ nằm trong ghi chú. Thư gửi ra ngoài đơn vị cần Main và người dùng duyệt trước mọi bước gửi, và Reviewer theo routing của việc. V1-A chưa có đường gửi.
 
-EN: Each question or required point is supported or flagged in the notes. For proactive correspondence, the notes identify the trigger and reason for drafting to each recipient in the brief. Recipients, tone, figures, dates and commitments must match Main's scope. Internal evidence stays in the notes. Sending requires Main's and the user's approval and any routed review. V1-A has no sending path.
+EN: Each question or required point is supported or flagged in the notes. For proactive correspondence, the notes identify the trigger and reason for drafting to each recipient in the brief; when Worker screens, they also give the reason for excluding or holding each party in scope. Recipients, tone, figures, dates and commitments must match Main's scope. Internal evidence stays in the notes. Sending requires Main's and the user's approval and any routed review. V1-A has no sending path.
 
 ## Thiếu hoặc mâu thuẫn / Gaps and conflicts {#missing}
 

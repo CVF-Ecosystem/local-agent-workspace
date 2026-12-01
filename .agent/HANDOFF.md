@@ -8,7 +8,18 @@
 - CI `46568803670` (`a2dc691`): completed success.
 - Tổng đợt GPT R17–R23: 67.316 token vào / 44.654 ra. Hồ sơ: `working/office41b-gpt-worker-20261201/PROGRESS.md`. Không hàng roadmap nào đổi trạng thái.
 
-## 01/12/2026 — SUA_PING_VA_PHUONG_PHAP_THU_TIN / BRIEF r1 / DONE_PENDING_REVIEW (owner tích hợp: Codex)
+## 01/12/2026 — Review độc lập SUA_PING_VA_PHUONG_PHAP_THU_TIN (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
+
+- **Review `871020c`: REVIEWED_PASS_LIMITED**, 0 chặn / 0 cần sửa / 1 nên sửa (Reviewer đã sửa) / 4 quan sát. Báo cáo: `working/review-sua-ping-phuong-phap-thu-tin-20261201/REVIEW.md`.
+  - N1: `?view=work` ping mỗi 20 giây (ngưỡng tắt 180 giây); `/api/ping` chỉ đặt `last_ping`; browser test vẫn chặn API tổng quan và scan. Mutation check: thay `app_ui.html` bằng bản `871020c~1` thì test ping FAILED.
+  - PP1–PP5 đều đóng bằng quy tắc; catalog/route/quyền không đổi; không áp hồi tố.
+  - LIMITED: CI `46582084660` lúc review 3/5 success, hai job Windows chưa xong; ca brief tối giản R24 đã chạy, đạt (xem dưới).
+  - Lệnh: test_work_status + test_work_ui OK 18; test_office exit 0 (56); `check_package.py --release` exit 0 (cảnh báo CRLF có sẵn); `build_guides_html.py --check` exit 0; `git diff --check` exit 0.
+- **Reviewer sửa R1 (nên sửa), chưa commit:** `roles/office/correspondence.md` `#checks` VI dòng 59, EN dòng 61: khi Worker được giao sàng lọc thì ghi cả lý do loại trừ hoặc giữ chờ cho từng đối tượng. SHA-256 sau sửa `6b1e2aaf…fe7d`. Kiểm hẹp: test_office, check_package exit 0.
+- **Ca 41B-R24 (GPT Worker, brief tối giản, phương pháp @ `871020c` + sửa R1):** Reviewer Opus ĐẠT 0/0/1/4. Kết quả ngang R21 (brief chi tiết); PP1–PP5 làm đúng nhờ phương pháp. Kết luận: phương pháp tự đủ trên ca này (một ca, cùng dữ liệu R21). Nên sửa: thêm câu "nêu hạn gấp ảnh hưởng thư giữ chờ" (không bắt buộc, chờ operator). Hồ sơ: `working/office41b-gpt-worker-20261201/r24-thu-tin-brief-toi-gian/`.
+- **Quan sát:** chưa có test phía server cho `last_ping`/watchdog; trang tổng quan ở tab Công việc cũng ping (như trước `9dc1763`); ngoại lệ "thiếu giới hạn cam kết vẫn làm thông báo thuần dữ kiện" cần ca brief tối giản; mục nội bộ nằm cùng file với thư khách.
+
+## 01/12/2026 — SUA_PING_VA_PHUONG_PHAP_THU_TIN / BRIEF r1 / REVIEWED_PASS_LIMITED (owner tích hợp: Codex; review ở mục trên)
 
 - Operator 01/12: "giao codex sửa" (N1 của review `a2dc691` và PP1–PP5 của review R21).
 - Brief: `roadmap/BRIEF_CODEX_SUA_PING_VA_PHUONG_PHAP_THU_TIN_2026-12-01.md`. Đối chiếu quy tắc 10 ở mục 1 brief. Cần review độc lập (Claude Main gọi Opus 5.5 Medium) trước khi gọi là xong.
