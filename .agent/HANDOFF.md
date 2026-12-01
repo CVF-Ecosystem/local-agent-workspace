@@ -1,5 +1,38 @@
 # HANDOFF
 
+## 01/12/2026 — 41B-R16 / CLOSED_DEV_DELIVERED_CANDIDATE (owner Claude Main)
+
+- **Mốc:** 4.2, ca đầu tiên. Thử sửa yêu cầu giữa chừng, nguồn đổi, kết quả về muộn và dừng một phần.
+  - Lệnh operator 01/12: "đồng ý" ca 4.2. Claude tự làm (không giao Codex) để dùng GPT kiểm song song trước khi tín dụng hết hạn.
+  - Không đóng hàng roadmap nào.
+- **Hồ sơ:** `working/office41b-run16-20261201/` (RUN.json, PROGRESS.md, `main/nhat_ky_su_kien.md`, `main/STATE_ca_r4.md`).
+  - Dữ liệu: `working/openai-datamock-20261201/doi-yeu-cau-giua-chung`.
+  - Dùng 5/6 lượt gọi vai.
+- **Diễn biến giả lập ngày 03/11:**
+  - 08:30: yêu cầu ban đầu;
+  - 10:15: sửa yêu cầu (bỏ so tháng 9, tách kênh, quy tắc vùng mới);
+  - 11:00: kế toán gửi bản dữ liệu thay bản sáng;
+  - 13:30: dừng phần tách kênh.
+- **Worker:**
+  - Lượt 1 (yêu cầu Haiku 5.5 High) làm theo yêu cầu 08:30, khớp đáp án cũ (356.600.000). Kết quả về muộn: giữ, không giao, không ghi đè.
+  - Lượt 2 (yêu cầu Sonnet 5.5 High) khớp đáp án mới: tổng bốn dòng 356.900.000, gồm Online toàn quốc 95.200.000. Worker còn nêu thêm 2 điểm mơ hồ ngoài đáp án (QN-008, TTH-021).
+- **Main:** ghi nhật ký và trạng thái ca sau mỗi sự kiện. Bản gửi chỉ gồm tổng theo vùng; phần kênh lưu, không gửi. Có 5 điểm cần người yêu cầu xác nhận.
+- **Kiểm:**
+  - Opus r1: 0/1/4/4. GPT r1: 0/3/0/2.
+  - Vá vòng 1. Opus kiểm lần vá: 0/0/1/4, bỏ sót một lỗi do vá. GPT kiểm đóng bắt được lỗi đó, xếp chặn: hướng dẫn "cộng chênh lệch" bị áp nhầm cho "tổng mọi đơn đúng kỳ", làm thiếu 4.100.000.
+  - Main kiểm lại: lỗi có thật. Vá vòng 2, vòng cuối. Opus xếp lỗi này là cần sửa, xác nhận đã đóng. GPT kiểm đóng: 0 lỗi mới.
+  - Giao `main/bao_cao_gui_r3.md` (`8a97f867…6163`) kèm `main/loi_gui_kem.md`, ghi cả hai mức.
+- **Lỗi của Main:**
+  - câu thời điểm v1 sai trình tự;
+  - STATE r1 chưa nói số kênh là nháp;
+  - ô BD-017 gộp hai quyết định;
+  - vá vòng 1 ghép câu của hai người kiểm thành hướng dẫn sai.
+- **Bài học:**
+  - Ghép câu vá từ hai người kiểm khác nhau có thể sinh lỗi mà từng câu riêng không có.
+  - GPT kiểm đóng lần thứ ba bắt được lỗi do vá mà Opus bỏ sót; Opus tự nhận kết luận rộng hơn phạm vi đã thử.
+- **Chưa kiểm:** phiên mới thật đọc STATE_ca để tiếp việc; APP/`work_status`; quyền thu hẹp, timeout; host khác.
+- **GPT:** 3 lượt, 58.031 token vào, 17.607 token ra.
+
 ## 01/12/2026 — Review độc lập KIEM_ZIP_BCE52F1 (Claude Main gọi; yêu cầu Opus 5.5 Medium, model/effort thực không tự xác minh)
 
 **Kết luận: REVIEWED_PASS_LIMITED.** Không có lỗi chặn hay cần sửa. Review chỉ xác nhận B–D đúng artifact; mốc 4.5 chưa đạt. Báo cáo: `working/review-kiem-zip-bce52f1-20261201/REVIEW.md`.
