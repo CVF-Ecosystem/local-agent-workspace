@@ -123,21 +123,98 @@ class LibrarySync(unittest.TestCase):
                 library_sync.apply(str(self.project))
 
     def test_cli_preview_then_apply(self):
-        self.source('one.txt', 'same')
+        source = self.source('one.txt', 'first preview')
+        index = self.ref / '_INDEX.xlsx'
+        before = index.read_bytes()
+        preview = self.cli('sync', '--json', '--result-json')
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        result = json.loads(preview.stdout.splitlines()[0])
+        self.assertEqual(result['planned'], 1)
+        token = result['plan_token']
+        self.assertRegex(token, r'^[0-9a-f]{64}$')
+        self.assertIn('sync --apply --expect-plan ' + token, preview.stdout)
+        self.assertEqual(index.read_bytes(), before)
+        malformed = self.cli('sync', '--apply', '--expect-plan')
+        self.assertEqual(malformed.returncode, 1, malformed.stdout)
+        self.assertIn('plan token is missing or malformed', malformed.stderr)
+        self.assertFalse((self.project / '.agent').exists())
+
+        source.write_text('changed after preview', encoding='utf-8')
+        stale = self.cli('sync', '--apply', '--expect-plan', token, '--result-json')
+        self.assertEqual(stale.returncode, 1, stale.stdout)
+        self.assertIn('no longer match the preview', stale.stderr)
+        self.assertIn('"status":"blocked"', stale.stdout)
+        self.assertEqual(index.read_bytes(), before)
+        self.assertFalse((self.project / '.agent/runtime/transactions').exists())
+
+        latest = self.cli('sync', '--json')
+        self.assertEqual(latest.returncode, 0, latest.stderr)
+        fresh_token = json.loads(latest.stdout)['plan_token']
+        self.assertNotEqual(fresh_token, token)
+        applied = self.cli('sync', '--apply', '--expect-plan', fresh_token, '--json', '--result-json')
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertTrue(json.loads(applied.stdout.splitlines()[0])['preview_bound'])
+        self.assertIn('"status":"success"', applied.stdout)
+
+    def cli(self, *args):
         tools = self.project / 'tools'
-        tools.mkdir()
-        for name in ('library.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
-            shutil.copyfile(ROOT / 'tools' / name, tools / name)
-        env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
-        for option, expected in (('', 'preview'), ('--apply', 'success')):
-            args = [sys.executable, str(tools / 'library.py'), 'sync', '--json', '--result-json']
-            if option:
-                args.append(option)
-            result = subprocess.run(args, cwd=self.project, env=env, capture_output=True,
-                                    text=True, encoding='utf-8', timeout=30)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('"status":"%s"' % expected, result.stdout)
-            self.assertEqual(json.loads(result.stdout.splitlines()[0])['planned'], 1)
+        if not tools.exists():
+            tools.mkdir()
+            for name in ('library.py', 'library_sync.py', 'library_audit.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
+                shutil.copyfile(ROOT / 'tools' / name, tools / name)
+        return subprocess.run([sys.executable, '-X', 'utf8', '-B', str(tools / 'library.py'), *args], cwd=self.project,
+                              capture_output=True, text=True, encoding='utf-8', timeout=30)
+
+    def test_unreadable_source_blocks_preview_and_apply_before_writing(self):
+        source = self.source('held.txt', 'already indexed')
+        root = str(self.project)
+        library_sync.apply(root)
+        before = (self.ref / '_INDEX.xlsx').read_bytes()
+        with mock.patch.object(library_sync, 'digest', side_effect=PermissionError('locked')), \
+                mock.patch.object(transaction, 'Transaction', side_effect=AssertionError('unexpected transaction')):
+            for operation in (library_sync.plan, library_sync.apply):
+                with self.subTest(operation=operation.__name__):
+                    with self.assertRaisesRegex(library_sync.SyncError, r'Cannot read source: .*held\.txt') as caught:
+                        operation(root)
+                    self.assertIn('Chưa ghi gì', str(caught.exception))
+        self.assertEqual((self.ref / '_INDEX.xlsx').read_bytes(), before)
+        self.assertEqual(source.read_text(encoding='utf-8'), 'already indexed')
+
+    def test_empty_source_is_listed_and_has_no_declared_fulltext(self):
+        self.source('empty.txt', '')
+        index = self.ref / '_INDEX.xlsx'
+        wb = openpyxl.load_workbook(index)
+        wb['Danh mục'].cell(5, 15).value = 'Có'
+        wb.save(index)
+        wb.close()
+        preview = self.cli('sync')
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertIn('Nguồn rỗng (0 byte): source-documents/team/empty.txt', preview.stdout)
+        apply = self.cli('sync', '--apply', '--json')
+        self.assertEqual(apply.returncode, 0, apply.stderr)
+        self.assertEqual(json.loads(apply.stdout)['empty_sources'], ['source-documents/team/empty.txt'])
+        self.assertIsNone(self.row()[1][14])
+        audit = self.cli('check', '--content-audit')
+        self.assertEqual(audit.returncode, 0, audit.stderr)
+        self.assertIn('nguồn rỗng (0 byte): source-documents/team/empty.txt', audit.stdout)
+
+    def test_stats_and_find_agree_when_a_declared_fulltext_file_is_missing(self):
+        source = self.source('missing.txt', 'nonempty')
+        library_sync.apply(str(self.project))
+        source.unlink()
+        library_sync.apply(str(self.project))
+        self.assertEqual(self.row()[1][14], 'Có')
+        stats = self.cli('stats', '--json')
+        find = self.cli('find', 'missing.txt', '--json')
+        self.assertEqual(stats.returncode, 0, stats.stderr)
+        self.assertEqual(find.returncode, 0, find.stderr)
+        self.assertEqual(json.loads(stats.stdout)['no_fulltext'], 1)
+        self.assertFalse(json.loads(find.stdout)['hits'][0]['fulltext'])
+
+    def test_sync_help_exits_successfully(self):
+        result = self.cli('sync', '--help')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('sync [--apply [--expect-plan TOKEN]]', result.stdout)
 
 
 def make_dir_link(link, target):
@@ -590,15 +667,37 @@ class LibraryScopeAndRename(unittest.TestCase):
 
         preview = run()
         self.assertEqual(preview.returncode, 0, preview.stderr)
-        token = json.loads(preview.stdout.splitlines()[0])['candidates'][0]['token']
+        ordinary = json.loads(preview.stdout)
+        token = ordinary['candidates'][0]['token']
         before = self.digest()
         bad = run('--apply', '--rename', 'SRC-000001=source-documents/team/moved.txt')
         self.assertNotEqual(bad.returncode, 0)
         self.assertEqual(self.digest(), before)
-        good = run('--apply', '--rename', token)
+        wrong_plan = run('--apply', '--expect-plan', ordinary['plan_token'], '--rename', token)
+        self.assertIn('no longer match the preview', wrong_plan.stderr)
+        self.assertEqual(wrong_plan.returncode, 1)
+        self.assertEqual(self.digest(), before)
+        confirmed = run('--rename', token)
+        self.assertEqual(confirmed.returncode, 0, confirmed.stderr)
+        good = run('--apply', '--expect-plan', json.loads(confirmed.stdout)['plan_token'], '--rename', token)
         self.assertEqual(good.returncode, 0, good.stderr + good.stdout)
         _, values = self.rows()
         self.assertEqual([(v[0], v[15]) for v in values], [('SRC-000001', 'source-documents/team/moved.txt')])
+
+        (self.ref / 'source-documents/team/moved.txt').rename(self.ref / 'source-documents/team/second.txt')
+        preview = run('--result-json')
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        raw, envelope = result_schema.split_output(preview.stdout)
+        proposed = json.loads(raw)
+        self.assertIn('--rename', envelope['next_actions'][0])
+        self.assertIn('cấp ID mới', envelope['next_actions'][0])
+        self.assertIn('--expect-plan ' + proposed['plan_token'], envelope['next_actions'][1])
+        applied = run('--apply', '--expect-plan', proposed['plan_token'], '--result-json')
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        raw, envelope = result_schema.split_output(applied.stdout)
+        actual = json.loads(raw)
+        self.assertEqual(actual['candidates'], [])
+        self.assertEqual(envelope['candidates'], [])
 
 
 
@@ -1718,7 +1817,7 @@ class LibraryPreviewGuard(unittest.TestCase):
                 library_sync.apply(str(self.project), (), binding)
         self.assertEqual(self.digest(), before)
 
-    def test_cli_sync_never_sends_an_expected_preview(self):
+    def test_legacy_cli_apply_warns_and_does_not_require_a_preview(self):
         seen = {}
         real = library_sync.apply
 
@@ -1727,9 +1826,11 @@ class LibraryPreviewGuard(unittest.TestCase):
             return real(root, renames, expected_preview)
         import library
         with mock.patch.object(library_sync, 'apply', spy), mock.patch.object(library, 'ROOT', str(self.project)), \
-                contextlib.redirect_stdout(types.SimpleNamespace(write=lambda s: len(s), flush=lambda: None)):
+                mock.patch('sys.stdout') as stdout, mock.patch('sys.stderr') as stderr:
             library.cmd_sync({'apply': True, 'json': True, 'rename': []})
         self.assertIsNone(seen['expected'])
+        self.assertFalse(json.loads(stdout.write.call_args_list[0].args[0])['preview_bound'])
+        self.assertIn('áp dụng trạng thái hiện tại', stderr.write.call_args_list[0].args[0])
 
 
 if __name__ == '__main__':

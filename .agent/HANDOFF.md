@@ -25,12 +25,28 @@
 - **Chưa chạy:** `apply_grants.py --write` bị bộ phân loại quyền của Claude Code chặn (agent tự ghi grant cho chính mình). Main không lách. Operator tự chạy từ gốc kho: `python -X utf8 -B working/office-route-grant-20261201/scripts/apply_grants.py --write`, kỳ vọng `WRITTEN`, profile `a4888eac…8600`; sau đó bước 4 kiểm của REVIEW.md.
 - Giới hạn 6 lượt và hạn hợp tác 15/12/2026 chỉ trong `note`, không cưỡng chế; Main đếm lượt ở HANDOFF. Lượt đã dùng: 0/6. Thu hồi: đặt REVOKED cho 6 record khi R27 xong hoặc dừng (recipe thu hồi soạn trước khi chạy ca, N3).
 
-## 01/12/2026 — SUA_LIBRARY_SYNC_4_3 / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
+## 01/12/2026 — SUA_LIBRARY_SYNC_4_3 / BRIEF r1 / DONE_PENDING_REVIEW (owner tích hợp: Codex)
 
 - Operator 01/12: "cho phép bạn toàn quyền" (trả lời ba đề xuất của Main: grant route sản phẩm theo phạm vi 29/11; review rồi giao sửa P1–P3 của R26; push). Main hiểu là đồng ý đúng ba đề xuất, không mở rộng phạm vi grant.
 - Review độc lập R26 (Opus 5.5 Medium yêu cầu): REVIEWED_PASS_LIMITED, 0/0/4/5; xác nhận P1–P4 (P4 nâng lên nên sửa), thêm Q3 (`stats` đếm toàn văn theo ô) và O1 (`sync --help` thoát 1). Báo cáo `working/office41b-run26-20261201/REVIEW.md`.
 - Brief: `roadmap/BRIEF_CODEX_SUA_LIBRARY_SYNC_4_3_2026-12-01.md` (P1–P4, Q3, O1). Đối chiếu quy tắc 10 ở mục 1 brief. Cần review độc lập trước khi gọi là xong.
 - Push `70d74d6`, `b9a0e3a` lên `origin/main` theo cùng lệnh.
+- 02/12: Operator giao thi công brief `4115102`. Baseline `cf2f77e` khớp `origin/main`. LAW-DA01: dùng lại writer và cơ chế đối chiếu preview của LAW. LAW-DA02/03: sửa CLI và hướng dẫn VI/EN, kiểm trên project mới dùng dữ liệu giả, đối chiếu sổ và nguồn trước/sau khi thành công hoặc bị từ chối. LAW-DA04: review dữ liệu độc lập ở lượt bàn giao. LAW-DA05: giới hạn lần này ở P1–P4, Q3, O1 với bằng chứng R26, giữ các phần còn mở ở §1 brief và §4.3 roadmap.
+
+**Kết quả 02/12/2026** — Codex thi công và tự xem diff. Model/effort chi tiết của phiên không có metadata xác nhận. Không gọi agent phụ hoặc API trả phí. Đã sửa `tools/library.py`, `library_sync.py`, `library_audit.py`, test sync, README công cụ và skill `source-library` VI/EN. Schema sổ và đường writer hiện hữu giữ nguyên.
+
+- **P1** — Preview CLI trả `plan_token` trong chữ và JSON. `sync --apply --expect-plan TOKEN` gửi token vào `expected_preview`, so lại dưới khóa và trước giao dịch. Token gắn SHA sổ, hash theo đường dẫn nguồn, phạm vi và thao tác, gồm lựa chọn đổi tên. Giữ `sync --apply` thiếu token để script cũ tiếp tục chạy. Lệnh này dùng trạng thái hiện tại, cảnh báo trên stderr và có `preview_bound=false` trong JSON.
+- **P2–P3** — Nguồn lỗi đọc trong khi lấy hash/stat chặn preview và apply, có đường dẫn và thông báo chưa ghi sổ/nguồn. Nguồn 0 byte có thông báo và `empty_sources`, dòng mới để trống “Có toàn văn” kể cả khi dòng trống đã được điền sẵn, `check --content-audit` cảnh báo.
+- **P4** — Khi có ứng viên, preview hướng dẫn xem lại với `--rename` trước và cảnh báo cấp ID mới nếu ghi thường. Kết quả apply CLI bỏ ứng viên đã vô hiệu cả ở chữ và JSON. README có đường phục hồi bằng tên thứ ba, giữ ID gốc và báo ID phát sinh vẫn `MISSING`.
+- **Q3/O1** — `stats` dùng cùng tiêu chí toàn văn với `find`. `sync --help` in cú pháp và thoát 0.
+
+**Kiểm trên Windows / Python 3.11.9**
+
+- `python -X utf8 -B -m unittest discover -s tests -p 'test_library_*.py' -v` exit 1, 154 ca trong 174,342 giây. Có 150 đạt, phần kiểm mới ở test đổi tên đọc sai tiền tố `@@RESULT_JSON@@`, 3 skip vì Windows thiếu quyền tạo file symlink (WinError 1314, một ca cấu hình intake và hai ca file khóa). Đã sửa đúng phần đọc kết quả. `python -X utf8 -B -m unittest -v` với 7 ca hẹp P1–P4/Q3/O1 và tương thích CLI exit 0 (8,054 giây). Sau khi bổ sung trường hợp dòng điền sẵn ở P3, chạy lại `test_empty_source_is_listed_and_has_no_declared_fulltext` và `test_preview_apply_idempotence_revision_and_history` bằng cùng lệnh, exit 0 (2,016 giây). Không chạy lại cả bộ sau hai sửa hẹp.
+- `python -X utf8 -B tools/check_package.py --release` exit 0, 0 lỗi, 1 cảnh báo CRLF đã có ở `tools/source_response.py`. `python -X utf8 -B tools/build_guides_html.py --check` exit 0, 10 trang khớp. `git diff --check` exit 0. Sổ skill live vẫn có cờ `S`.
+- **R26 bước 5–8** — Dùng `python -X utf8 -B -` chạy kiểm trên project tạm mới ngoài kho, dựng bằng `tools/new_project.py --lang vi --apply` và dữ liệu giả đã dùng ở R26. Bước 5, `QC-01` giữ `SRC-000002`, lên rev 2 `NEEDS_REVIEW`, `LAW history` giữ rev 1 và SHA cũ. Bước 6, preview cảnh báo và ưu tiên `--rename`; ghi thường không in lại lệnh đã vô hiệu; rename muộn exit 1; tên thứ ba phục hồi `SRC-000004` rev 1, `SRC-000006` còn `MISSING` và `stats` đếm 1 dòng chưa có toàn văn. Bước 7, thay nguồn sau preview làm apply có token thoát 1; bytes sổ/nguồn và danh sách tệp nhật ký giữ nguyên; preview mới và apply thoát 0. Bước 8, nguồn 0 byte hiện trong preview, ô toàn văn trống, audit EN cảnh báo (exit 1 do dòng MISSING cố ý), help EN exit 0. Khóa nguồn thật bằng `CreateFileW` share mode 0 làm preview và apply thoát 1 có thông báo, không traceback, sổ/nguồn giữ nguyên, không có tệp nhật ký mới; nhả khóa và apply thoát 0. Chuỗi kiểm exit 0, project tạm đã dọn. Kiểm lại trường hợp dòng điền sẵn bằng ca hẹp nêu trên.
+
+**Mốc 4.3 vẫn mở** — Claude Main gọi Opus 5.5 Medium để review độc lập bản sửa. R26 rút gọn đã chạy. Bộ regression hiện có cho kiểm kill/đa tiến trình, x14, khóa sổ mô phỏng, junction và `content`/`source-event`/`intake`; chưa tái nghiệm thu các luồng đó như ca sản phẩm. Còn Q1/Q2/Q4, Excel thật đang mở sổ, symlink file thật theo các ca skip, ACL từ chối đọc, UI53/bảng điều khiển, nguồn ngoài local (P2 INACTIVE, D1–D5 hoãn), mức bao phủ EN ngoài help/audit, toàn bộ bảo toàn/quyền/phục hồi và chuyên môn/hiệu lực chưa đủ chứng cứ của 4.3. Các mốc 4.1b, 4.2, 4.4–4.6 ngoài phạm vi.
 
 ## 01/12/2026 — 41B-R25 (4.1b đối chứng) + 41B-R26 (4.3 ghi sổ thư viện) / CLOSED_DEV (owner Claude Main)
 

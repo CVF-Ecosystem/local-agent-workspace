@@ -24,6 +24,7 @@ RESERVED_TOP = frozenset(('.agent', '.git', '.github', 'archive', 'assets', 'dis
                           'feedback', 'output', 'packs', 'references', 'release_templates', 'roadmap', 'roles',
                           'skills', 'tests', 'tools', 'working'))
 OUT_OF_SCOPE = 'OUT_OF_SCOPE'
+EMPTY_SOURCE_SHA = hashlib.sha256(b'').hexdigest()
 
 
 class SyncError(Exception):
@@ -186,9 +187,15 @@ def sources(root, zones=None):
                 if os.path.islink(path) or not link_free(path, root) or not contained(path, zone_real):
                     skipped.append((rel, 'link'))
                     continue
-                before = os.stat(path)
-                sha = digest(path)
-                after = os.stat(path)
+                try:
+                    before = os.stat(path)
+                    sha = digest(path)
+                    after = os.stat(path)
+                except OSError as e:
+                    raise SyncError('Cannot read source: %s. No index or source files were written. '
+                                    'Close any application holding it and check access / '
+                                    'Không đọc được nguồn: %s. Chưa ghi gì vào sổ hoặc file nguồn. '
+                                    'Đóng ứng dụng đang giữ file và kiểm tra quyền đọc.' % (rel, rel)) from e
                 if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
                     raise SyncError('Source changed during scan / Nguồn đổi khi quét: ' + rel)
                 if package_owned(root, hashes, path, sha, folder, group):
@@ -347,6 +354,7 @@ def plan(root, renames=()):
                 raise SyncError('Duplicate source path / Trùng đường dẫn: ' + path)
             by_path[path] = row
     scanned, skipped = sources(root, zones)
+    empty_sources = sorted(path for path, sha in scanned.items() if sha == EMPTY_SOURCE_SHA)
     changes = []
     observed = datetime.date.today().isoformat()
     renamed = set()
@@ -410,7 +418,7 @@ def plan(root, renames=()):
             ws.cell(row, cols['group'], library.GROUP_DIRS['source-documents' if old_source else top][0])
             ws.cell(row, cols['title'], os.path.basename(path))
             ws.cell(row, cols['file'], path)
-            ws.cell(row, cols['fulltext'], 'Có')
+            ws.cell(row, cols['fulltext']).value = None if sha == EMPTY_SOURCE_SHA else 'Có'
             ws.cell(row, cols['verify'], 'Cần đối chiếu')
             if old_source and 'notes' in cols and ws.cell(row, cols['notes']).value in (None, ''):
                 ws.cell(row, cols['notes'], 'Nguồn cũ giữ tại chỗ; phạm vi do người dùng chọn trong PROJECT.md')
@@ -467,7 +475,8 @@ def plan(root, renames=()):
             ws.cell(row, cols['LAW observed'], observed)
             changes.append({'action': action, 'path': path, 'id': ws.cell(row, cols['id']).value})
     changed_header = old_headers != tuple(ws.cell(library.HEADER_ROW, i).value for i in range(1, ws.max_column + 1))
-    extra = {'candidates': candidates, 'scopes': [zone['path'] for zone in zones], 'notices': []}
+    extra = {'candidates': candidates, 'scopes': [zone['path'] for zone in zones], 'notices': [],
+             'empty_sources': empty_sources}
     if not (changes or changed_header):
         wb.close()
         return dict(extra, snapshot=snapshot, changes=[], skipped=skipped, bytes=None, sources=scanned)
@@ -484,6 +493,12 @@ def preview_binding(result):
     round-trip ổn định. Không phải quyền hay biên nhận. / The cooperative precondition for applying exactly what was previewed:
     index snapshot, source hashes by path, old-source scopes. No bytes; stable through JSON. Not a grant, not a receipt."""
     return {'snapshot': result['snapshot'], 'sources': dict(result['sources']), 'scopes': list(result['scopes'])}
+
+
+def sync_plan_token(result):
+    """Bind the observed state and the planned actions, including any confirmed renames."""
+    payload = {'kind': 'library-sync', 'binding': preview_binding(result), 'changes': result['changes']}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
 
 
 _SHA256 = re.compile(r'[0-9a-f]{64}')
@@ -507,6 +522,13 @@ def check_expected_preview(expected):
 
 def compare_expected_preview(expected, result):
     """So với plan vừa tính dưới khóa; lệch thì từ chối, kể cả khi plan mới không có gì để ghi. / Compare with the plan just recomputed under the lock."""
+    if isinstance(expected, str):
+        if expected != sync_plan_token(result):
+            raise PreviewMismatch('The index, sources, scope or planned actions no longer match the preview. '
+                                  'LAW did not change the index or source files; preview again / '
+                                  'Sổ, nguồn, phạm vi hoặc thao tác không còn khớp bản xem trước. '
+                                  'LAW chưa ghi gì vào sổ hoặc file nguồn; xem trước lại.', 'plan')
+        return
     now = preview_binding(result)
     for reason, en, vi in (('snapshot', 'The index changed after the preview', 'Sổ đã đổi sau bản xem trước'),
                            ('sources', 'The source files changed after the preview', 'Các file nguồn đã đổi sau bản xem trước'),
@@ -843,9 +865,10 @@ def intake_apply(root, selection, token):
 
 
 def apply(root, renames=(), expected_preview=None):
-    """expected_preview=None giữ nguyên hành vi CLI. Khác None (giao diện) thì phải khớp plan tính lại dưới khóa, trước mọi Transaction.
-    expected_preview=None keeps the CLI behaviour. Anything else (the panel) must match the plan recomputed under the lock, before any Transaction."""
-    if expected_preview is not None:
+    """Check the panel binding or CLI token under the lock before writing. None applies current state."""
+    if isinstance(expected_preview, str):
+        expected_preview = check_plan_token(expected_preview)
+    elif expected_preview is not None:
         expected_preview = check_expected_preview(expected_preview)
 
     def recheck(result):

@@ -13,7 +13,7 @@ Dùng / Usage (chạy từ thư mục gốc của project / run from the project
                                                tìm theo số hiệu, trích yếu, lĩnh vực, điều (không phân biệt dấu)
                                                search number, title, domain, articles (accent-insensitive)
   python tools/library.py stats                đếm theo nhóm và tình trạng / counts by group and status
-  python tools/library.py sync [--apply] [--rename ID=đường_dẫn#sha256 ...]
+  python tools/library.py sync [--apply [--expect-plan TOKEN]] [--rename ID=đường_dẫn#sha256 ...]
                                                xem trước / ghi metadata của file nguồn; không xác minh nội dung.
                                                Thư mục nguồn cũ chỉ được quét khi người dùng ghi vào PROJECT.md (dòng
                                                "Ngoại lệ thư mục nguồn cũ"). Đổi tên/di chuyển chỉ áp dụng khi có
@@ -444,14 +444,17 @@ def cmd_check(args):
     return 1 if errs else 0
 
 
+def has_fulltext(row, path):
+    return bool(fold(row.get('fulltext')) == 'co' and path and os.path.isfile(os.path.join(REF, *path.split('/'))))
+
+
 def show(r):
     path = norm_path(r.get('file'))
-    has = fold(r.get('fulltext')) == 'co' and path and os.path.isfile(os.path.join(REF, *path.split('/')))
     return {'row': r['_row'], 'id': fmt(r.get('id')), 'group': fmt(r.get('group')), 'number': fmt(r.get('number')),
             'type': fmt(r.get('type')), 'title': fmt(r.get('title')), 'status': fmt(r.get('status')),
             'checked': fmt(r.get('checked')), 'verify': fmt(r.get('verify')), 'effective': fmt(r.get('effective')),
             'replaced_by': fmt(r.get('replaced_by')), 'articles': fmt(r.get('articles')),
-            'file': (path[3:] if path.startswith('../') else 'references/' + path) if path else '', 'fulltext': bool(has),
+            'file': (path[3:] if path.startswith('../') else 'references/' + path) if path else '', 'fulltext': has_fulltext(r, path),
             'revision': r.get('law_revision'), 'file_state': fmt(r.get('law_state'))}
 
 
@@ -859,7 +862,7 @@ def cmd_stats(args):
         s = fmt(r.get('status')) or L('(chưa ghi)', '(empty)')
         groups.setdefault(g, {}).setdefault(s, 0)
         groups[g][s] += 1
-    no_ft = sum(1 for r in data if fold(r.get('fulltext')) != 'co')
+    no_ft = sum(1 for r in data if not has_fulltext(r, norm_path(r.get('file'))))
     verify = sum(1 for r in data if fold(r.get('verify')) == 'can doi chieu')
     out = {'rows': len(data), 'groups': groups, 'no_fulltext': no_ft, 'needs_check': verify,
            'files': len(library_files()), 'index': os.path.isfile(INDEX)}
@@ -876,42 +879,66 @@ def cmd_stats(args):
     return 0
 
 
+def sync_usage():
+    return L('Dùng: python tools/library.py sync [--apply [--expect-plan TOKEN]] [--rename ID=đường_dẫn#sha256 ...] [--json]',
+             'Usage: python tools/library.py sync [--apply [--expect-plan TOKEN]] [--rename ID=path#sha256 ...] [--json]')
+
+
 def cmd_sync(args):
     import library_sync
     if args.get('query'):
-        stop(L('sync không nhận đường dẫn riêng; dùng sync [--apply] [--rename ID=đường_dẫn#sha256] [--json].',
-               'sync takes no path argument; use sync [--apply] [--rename ID=path#sha256] [--json].'))
+        stop(sync_usage())
+    applying = bool(args.get('apply'))
+    expected = args.get('expect_plan')
+    if expected is not None and not applying:
+        stop(L('Chỉ dùng --expect-plan cùng --apply.', 'Use --expect-plan only with --apply.'))
     renames = args.get('rename') or []
     try:
-        result = (library_sync.apply(ROOT, renames) if args.get('apply') else library_sync.plan(ROOT, renames))
+        result = (library_sync.apply(ROOT, renames, expected_preview=expected) if applying else library_sync.plan(ROOT, renames))
     except library_sync.SyncError as e:
         stop(str(e), next_actions=[L('Kiểm nguồn/sổ, giải quyết xung đột rồi chạy lại sync.',
                                     'Check the source/index, resolve the conflict, then rerun sync.')])
     count = len(result['changes'])
     changed = result['bytes'] is not None
-    label = (L('Đã cập nhật sổ nguồn.', 'Source index updated.') if args.get('apply') and changed else
+    if applying:
+        # Candidates were computed before writing. Their new paths now belong to other IDs.
+        result = dict(result, candidates=[])
+        if expected is None:
+            print(L('Lưu ý: thiếu --expect-plan. Lệnh áp dụng trạng thái hiện tại, không ràng buộc với bản xem trước.',
+                    'Notice: no --expect-plan. This applies the current state without binding it to a preview.'), file=sys.stderr)
+    token = None if applying else library_sync.sync_plan_token(result)
+    next_actions = []
+    if changed and not applying:
+        if result['candidates']:
+            next_actions.append(L('Nếu đây là đổi tên hoặc di chuyển, hãy xem trước với --rename đã xác nhận để giữ ID. Ghi theo kế hoạch hiện tại sẽ cấp ID mới cho các đường dẫn đó.',
+                                  'For a confirmed rename or move, preview again with --rename to retain the ID. Applying this plan assigns new IDs to those paths.'))
+        command = 'python tools/library.py sync --apply --expect-plan ' + token
+        if renames:
+            command += L(' (kèm đúng các tùy chọn --rename đã dùng khi xem trước)',
+                         ' (include the same --rename options used in the preview)')
+        next_actions.append(command)
+    label = (L('Đã cập nhật sổ nguồn.', 'Source index updated.') if applying and changed else
              L('Xem trước cập nhật sổ nguồn.', 'Source index preview.') if changed else
              L('Sổ nguồn không đổi.', 'Source index unchanged.'))
-    set_result('success' if args.get('apply') or not changed else 'preview', 0, label,
-               changes=bool(args.get('apply') and changed), snapshot=result['snapshot'],
-               planned=count, rows=result['changes'], skipped=result['skipped'],
-               candidates=result['candidates'], scopes=result['scopes'],
+    set_result('success' if applying or not changed else 'preview', 0, label,
+               changes=applying and changed, snapshot=result['snapshot'], plan_token=token,
+               planned=count, rows=result['changes'], skipped=result['skipped'], empty_sources=result['empty_sources'],
+               candidates=result['candidates'], scopes=result['scopes'], preview_bound=applying and expected is not None,
                files=[{'path': 'references/_INDEX.xlsx', 'action': 'update'}] if changed else [],
-               next_actions=[L('Xem các thay đổi, rồi chạy: python tools/library.py sync --apply',
-                               'Review the changes, then run: python tools/library.py sync --apply')]
-               if changed and not args.get('apply') else [])
+               next_actions=next_actions)
     out = {'planned': count, 'changes': result['changes'], 'skipped': result['skipped'],
            'candidates': result['candidates'], 'scopes': result['scopes'],
-           'index_changed': changed, 'applied': bool(args.get('apply') and changed), 'snapshot': result['snapshot'],
+           'index_changed': changed, 'applied': applying and changed, 'snapshot': result['snapshot'],
+           'plan_token': token, 'preview_bound': applying and expected is not None, 'empty_sources': result['empty_sources'],
            'notices': result.get('notices') or [], 'protection': result.get('protection')}
     if args.get('json'):
         print(json.dumps(out, ensure_ascii=False))
     else:
-        print('\n'.join(sync_lines(result, label, bool(args.get('apply')))))
+        print('\n'.join(sync_lines(result, label, applying, plan_token=token) + next_actions))
     return 0
 
 
-def sync_lines(result, label, apply, lang=None):
+def sync_lines(result, label, apply, lang=None, plan_token=None):
     """Chữ người đọc của sync, dùng chung cho CLI và bảng điều khiển / the human text of sync, shared by the CLI and the panel."""
     def T(vi, en):
         return en if (lang or LANG) == 'en' else vi
@@ -927,6 +954,8 @@ def sync_lines(result, label, apply, lang=None):
         lines.append(line)
     for path, reason in result['skipped']:
         lines.append('  %s: %s (%s)' % (T('Bỏ qua', 'Skipped'), path, reason))
+    for path in result.get('empty_sources', []):
+        lines.append('  %s: %s' % (T('Nguồn rỗng (0 byte)', 'Empty source (0 bytes)'), path))
     for item in result['candidates']:
         lines.append('  %s: %s -> %s%s' % (T('Có thể là đổi tên, chưa áp dụng', 'Possible rename, not applied'),
                                           item['from'], item['to'],
@@ -941,8 +970,8 @@ def sync_lines(result, label, apply, lang=None):
     if result.get('protection') == 'recheck_only':
         lines.append(T('Mức bảo vệ khi ghi: chỉ kiểm lại sát trước khi ghi (máy này không giữ được handle thư mục); còn một cửa sổ rất ngắn chưa đóng.',
                        'Write protection: re-check right before the write only (this machine cannot hold folder handles); a very short window stays open.'))
-    if changed and not apply:
-        lines.append(T('Thêm --apply sau khi xem trước.', 'Add --apply after reviewing the preview.'))
+    if not apply and plan_token is not None:
+        lines.append('  plan_token: ' + plan_token)
     return lines
 
 
@@ -1073,6 +1102,9 @@ def main(argv):
         return library_intake.command(rest, sys.modules[__name__])
     if cmd in ('content', 'source-event'):
         return cmd_content(cmd, rest)
+    if cmd == 'sync' and any(flag in rest for flag in ('-h', '--help')):
+        print(sync_usage())
+        return 0
     args = {'json': '--json' in rest, 'all': '--all' in rest, 'apply': '--apply' in rest}
     if cmd == 'check' and '--content-audit' in rest:
         args['content_audit'] = True
@@ -1087,6 +1119,8 @@ def main(argv):
         i = rest.index('--rename')
         args.setdefault('rename', []).append(rest[i + 1] if i + 1 < len(rest) else '')
         del rest[i:i + 2]
+    if cmd == 'sync':
+        args['expect_plan'] = option(rest, '--expect-plan', None)
     args['query'] = ' '.join(rest)
     fn = {'init': cmd_init, 'check': cmd_check, 'find': cmd_find, 'stats': cmd_stats, 'sync': cmd_sync}.get(cmd)
     if not fn:

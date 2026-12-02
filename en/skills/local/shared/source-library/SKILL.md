@@ -64,9 +64,11 @@ The `legal-basis.md` tables in domain packs are a general baseline; when the pro
 Put the file in the right folder, name it by the rule, add a row to "Danh mục", then `python tools/library.py check`. A replaced
 document: do not delete its row; change Status and record what replaced it (still needed for older cases). The agent writes to
 the index only when the user asks; edit with an Excel library while keeping the formatting, then run `check` again.
-`python tools/library.py sync` previews and `sync --apply` records metadata (ID, revision, hash, location). A new file whose hash
-equals a lost source still gets a new ID; join the IDs only after the user confirms with
-`sync --apply --rename "<ID>=<new path>#<hash>"` taken from the preview. An old source outside `references/` is scanned only when
+`python tools/library.py sync` previews and returns a `plan_token`. Use `python tools/library.py sync --apply --expect-plan TOKEN`
+to record metadata (ID, revision, hash, location). The preview lists zero-byte files, and new rows for them leave the Full text field blank.
+An unreadable source stops the write. A new file with the same hash as a missing file gets a new ID under the ordinary plan.
+For a rename confirmed by the user, preview with `sync --rename "<ID>=<new path>#<hash>"`, then use
+`sync --apply --expect-plan TOKEN` with the same `--rename` option to keep the ID. An old source outside `references/` is scanned only when
 `PROJECT.md` lists its folder in the "Existing source-folder exceptions" line.
 
 ### Intake from a staging folder

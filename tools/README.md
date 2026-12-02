@@ -211,8 +211,9 @@ Thư viện nguồn trong `references/` (xem skill `source-library`). `init` t�
 source-documents) kèm README và chép mẫu chỉ mục thành `references/_INDEX.xlsx` nếu chưa có (không ghi đè). `check [--days 180]`
 kiểm chỉ mục, báo theo số dòng: thiếu file, file chưa vào chỉ mục, trùng số hiệu, trùng Mã (khi sổ có cột Mã: nêu mã và các dòng, cùng quy tắc với `sync`; sổ cũ không có cột Mã đọc như trước), "Còn hiệu lực" nhưng đã ghi bị thay thế, ngày
 kiểm tình trạng quá cũ, mức "Cần đối chiếu", văn bản Mật; mã thoát 1 khi có lỗi. `find <từ khóa> [--group "Pháp luật"] [--all]`
-tìm không phân biệt dấu và cho biết có toàn văn hay không. `stats` đếm theo nhóm, tình trạng. `--json` cho bảng điều khiển.
-`sync` xem trước file mới, file đổi và file mất trong bốn nhóm nguồn; `sync --apply` ghi ID, hash, revision và trạng thái
+tìm không phân biệt dấu và cho biết có toàn văn hay không. `stats` đếm theo nhóm, tình trạng và dùng cùng tiêu chí toàn văn với `find`.
+`sync --help` in cú pháp. `sync` xem trước file mới, file đổi và file mất trong bốn nhóm nguồn, trả `plan_token` cả ở dạng chữ và JSON.
+`sync --apply --expect-plan TOKEN` ghi ID, hash, revision và trạng thái
 vào chính sheet "Danh mục" qua transaction. File đổi làm mức xác minh về "Cần đối chiếu"; sheet "LAW history" giữ metadata
 revision trước. Có khóa ghi giữa các lần LAW cập nhật: quyền sở hữu do hệ điều hành giữ trên file index.lock (khóa không chặn), tự nhả khi tiến trình kết thúc hay bị ngắt cứng;
 công cụ không đọc hay tin mã tiến trình trong file, không xóa hay ghi đè file khóa để lấy khóa (file khóa cũ của bản trước vẫn dùng được), nên không có bước nào để hai lần chạy xóa khóa của nhau. Trước khi khóa, `index.lock` phải là đúng một file thường có một tên duy nhất (không symlink/điểm phân tích lại, không hard link tới đường dẫn khác, định danh đọc được): chưa có thì tạo mới độc quyền (`O_EXCL`), đã có thì mở không `O_CREAT`/`O_TRUNC` rồi đối chiếu file đang mở, đường dẫn hiện tại và định danh ban đầu, kiểm lại sau khi khóa. Sai ở lần kiểm trước khóa thì dừng trước byte-lock; sai ở lần kiểm sau khóa thì nhả khóa và đóng file trước khi lập kế hoạch hay tạo giao dịch. Cả hai đều dừng với `index.lock`, không xóa hay sửa file khóa (thư mục khóa hoặc file khóa vừa tạo vẫn có thể còn). Existing-open có thể giữ handle ngắn trước khi kiểm và từ chối; đây không phải mở file nguyên tử không theo liên kết. Việc thay file được kiểm tại các lần đối chiếu, không bị ngăn nguyên tử; không bảo đảm phát hiện mọi alias được tạo sau lần kiểm cuối.
@@ -225,17 +226,24 @@ file cũ ghi `OUT_OF_SCOPE`, không bị xóa. Đường dẫn đi qua symlink/j
 hoặc đi qua symlink/junction thì `sync` (cả xem trước lẫn `--apply`) từ chối trước khi đọc hoặc ghi. README của gói còn nguyên (khớp hash trong
 `MANIFEST.sha256`) không vào sổ và `check` cũng không báo nó là “chưa có trong chỉ mục” (cùng điều kiện ownership của `sync`, không loại theo tên file); README do người dùng viết hoặc sửa là một nguồn ở cả hai lệnh. File trùng nội dung ở đường dẫn mới vẫn được ghi
 ID mới: cùng hash hay cùng tên chưa đủ chứng minh là file cũ được chuyển. `sync` chỉ in ứng viên đổi tên (đánh dấu mơ hồ nếu một hash
-khớp nhiều file); `sync --apply --rename "<ID>=<đường dẫn mới>#<hash>"` (mã in ở bản xem trước, có thể lặp) nối lại ID khi ID đang
+khớp nhiều file). Nếu người dùng xác nhận là đổi tên, chạy `sync --rename "<ID>=<đường dẫn mới>#<hash>"` để xem trước kế hoạch giữ ID,
+rồi chạy `sync --apply --expect-plan TOKEN --rename "<ID>=<đường dẫn mới>#<hash>"` với token của kế hoạch đó và cùng các tùy chọn `--rename` (có thể lặp). Lệnh nối lại ID khi ID đang
 MISSING, đường dẫn mới đã được quét và chưa thuộc ID khác, và hash khớp; sai một điều kiện thì không ghi gì. "MISSING" ở đây nghĩa là file
 đã mất khỏi phạm vi hiện hành và không còn gì ở đường dẫn cũ: dòng `OUT_OF_SCOPE`, hoặc file cũ vẫn còn nhưng bị bỏ qua (liên kết, file của gói),
-không được in ứng viên và không nhận mã `--rename`. Đổi tên kèm đổi nội dung chưa có luồng xem trước → áp dụng.
+không được in ứng viên và không nhận mã `--rename`. Kế hoạch tự phát hiện chỉ gợi ý ứng viên cùng hash.
+Nếu đã ghi thường và đường dẫn mới đã thuộc ID khác, sau khi người dùng xác nhận, chuyển file sang một tên thứ ba chưa có trong sổ.
+Xem trước với `--rename` chọn **ID gốc** (ứng viên có thể mơ hồ), rồi ghi theo token của kế hoạch đó. ID cấp nhầm trở thành `MISSING` và cần người dùng xử lý riêng.
+Nếu nguồn không đọc được, `sync` dừng, nêu đường dẫn và chưa ghi vào sổ hoặc file nguồn. Nguồn 0 byte được nêu ở bản xem trước,
+để trống "Có toàn văn" khi thêm dòng mới và được cảnh báo bởi `check --content-audit`.
 `sync` không đọc nội dung để xác minh và không chuyển/xóa file nguồn. Cần openpyxl.
 `find`, `stats` và bảng điều khiển đọc sổ qua một bộ phân tích (`read_book`): sổ thiếu, không đọc được, thiếu sheet "Danh mục", thiếu dòng tiêu đề (dòng 4) hoặc thiếu cột bắt buộc
 (Nhóm, Số/ký hiệu, Trích yếu, Tình trạng, Có toàn văn, Đường dẫn file) dừng với mã khác 0 và `reason` riêng (`index_unreadable`, `index_denied`, `index_missing_sheet`, `index_no_header`, `index_missing_columns`),
 không còn thành công với 0 dòng (trước A-07 sổ thiếu dòng tiêu đề cho `find`/`stats` thành công rỗng). Sổ hợp lệ không có dòng và lọc ra 0 kết quả vẫn thành công. Cột `LAW` và ID không bắt buộc để xem sổ cũ. `check` giữ cách báo thiếu cột thành phát hiện.
-`library_sync.apply(root, renames=(), expected_preview=None)`: `None` giữ hành vi CLI. Bảng điều khiển luôn truyền `expected_preview` = `{snapshot, sources, scopes}` lấy từ bản xem trước (`preview_binding`: SHA-256 sổ,
-hash nguồn theo đường dẫn, phạm vi nguồn cũ; không chứa bytes, ổn định qua JSON). Writer kiểm cấu trúc trước khi chạm khóa, rồi so với kế hoạch tính lại **dưới khóa, trước mọi Transaction**, kể cả khi kế hoạch mới không còn gì để ghi;
-thiếu, sai hoặc lệch thì `PreviewMismatch` (`invalid|snapshot|sources|scopes`): LAW không sửa sổ hoặc file nguồn, chưa tạo giao dịch file mới; runtime/khóa và log thao tác có thể đã được tạo. Người dùng xem trước lại. Đây là điều kiện hợp tác để Apply đúng bản đã xem, không phải quyền hay biên nhận; nguồn vẫn đổi trong lúc apply
+`library_sync.apply(root, renames=(), expected_preview=None)` nhận token CLI hoặc đối tượng `{snapshot, sources, scopes}` của bảng điều khiển từ `preview_binding`
+(SHA-256 sổ, hash nguồn theo đường dẫn, phạm vi nguồn cũ). Token CLI còn gắn các thao tác trong kế hoạch, gồm lựa chọn đổi tên. Writer kiểm cấu trúc trước khi chạm khóa,
+rồi so với kế hoạch tính lại **dưới khóa, trước mọi Transaction**, kể cả khi kế hoạch mới không còn gì để ghi. Mã sai cấu trúc hoặc lệch thì `PreviewMismatch`
+(`invalid|plan` với token CLI, `invalid|snapshot|sources|scopes` với đối tượng): LAW chưa sửa sổ hay nguồn, chưa tạo giao dịch file mới; runtime/khóa có thể đã được tạo.
+Người dùng xem trước lại. `sync --apply` thiếu token vẫn áp dụng trạng thái hiện tại để tương thích, có cảnh báo trên stderr. Điều kiện đối chiếu preview do caller truyền; nguồn vẫn đổi trong lúc apply
 thì các kiểm tra hiện có tiếp tục áp dụng. Từ chối x14, `x14_scan_incomplete`, nhật ký giao dịch không đọc được, khóa và phục hồi giữ nguyên.
 
 ### Nội dung theo phiên bản nguồn và source-event (B-01)
@@ -557,7 +565,7 @@ A-11 không thêm script, helper hay schema dưới `tools/` (`office.py` ở m�
 | `context_update.update` (P-CTX1) | STATE/HANDOFF | `expected_before` của chính bytes đích | không phải CAS của TASK hay nguồn; không kiểm quyền |
 | `library.content_find`, `library_sync.content_*`/`event_*` (B-01) | nội dung đã đọc theo SourceID + revision/SHA; lịch sử source-event | chỉ ghi khi file khai báo khớp sổ và bytes; plan token buộc sổ, payload và quan sát nguồn | không đọc lại nguồn khi tra (`UNOBSERVED`); `CURRENT_CATALOG_BASIS` không là hiệu lực hay nội dung đúng; không PASS/quyền |
 | `artifacts.prepare`, `register_*`, `open_artifact`, `copy_input` (B-02) | phiên bản kết quả và quan hệ nguồn–phụ lục–kết quả trong sổ; `prepare` đọc/hash lại closure rồi trả `snapshot` + `inputs` cho `request.inputs` của P-CN1 | `prepare` từ chối căn cứ cũ/thiếu/xung đột, phiên bản đã bị thay, file đổi; guard publish bắt đổi sau `prepare`; đăng ký chỉ khi khớp `prepared.inputs` và bằng chứng owner; plan token buộc sổ, file, nguồn và yêu cầu | không xác minh nội dung, hiệu lực hay nghiệm thu; `UNOBSERVED` khi query; không chọn Nháp hiện tại, không ghi TASK/RESULT/STATE; hợp tác, không chống đua |
-| `library_sync.apply(..., expected_preview=...)` | sổ nguồn | plan tính lại dưới khóa phải khớp bản đã xem (`PreviewMismatch`) | CLI `library.py sync` không truyền `expected_preview` |
+| `library_sync.apply(..., expected_preview=...)` | sổ nguồn | plan tính lại dưới khóa phải khớp bản đã xem (`PreviewMismatch`) | CLI `sync --apply --expect-plan TOKEN` và bảng điều khiển có ràng buộc; CLI thiếu token áp dụng trạng thái hiện tại có cảnh báo |
 
 Kiểm lại task, nguồn và quyền ngay trước **mỗi** lần gọi writer; điều kiện của owner này không thay cho owner kia, và không có giao dịch nguyên tử nhiều owner. Native Write
 của host không giới hạn đường dẫn và không chặn ghi đè nên quy ước slot và "chỉ file mới" là nghĩa vụ hợp tác. Probe `test_task_result_flow.py` trong thư mục tests của kho nguồn (không có trong

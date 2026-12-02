@@ -61,12 +61,15 @@ Bảng `legal-basis.md` trong các gói lĩnh vực là mốc tham khảo chung;
 
 ## Thêm hoặc cập nhật văn bản
 
-Đặt file đúng thư mục, đặt tên theo quy tắc; `python tools/library.py sync` xem trước và `sync --apply` ghi metadata
+Đặt file đúng thư mục, đặt tên theo quy tắc; `python tools/library.py sync` xem trước và trả `plan_token`.
+`python tools/library.py sync --apply --expect-plan TOKEN` ghi metadata
 (ID, revision, hash, vị trí) khi đã được giao cập nhật sổ. Sau đó chạy `python tools/library.py check`. Điền số hiệu,
 tình trạng và xác minh bằng nguồn thật; file mới tự vào sổ vẫn là "Cần đối chiếu". File đổi được tăng revision, mức xác minh
 về "Cần đối chiếu"; sheet "LAW history" giữ metadata bản trước. Không di chuyển file người dùng để vừa cấu trúc.
-File mới có hash trùng nguồn đã mất vẫn nhận ID mới; chỉ nối lại ID khi người dùng đã đối chiếu và xác nhận bằng
-`sync --apply --rename "<ID>=<đường dẫn mới>#<hash>"` lấy từ bản xem trước. Nguồn cũ ngoài `references/` chỉ được quét khi
+File 0 byte được nêu ở bản xem trước và để trống "Có toàn văn" khi thêm dòng mới. Nguồn không đọc được thì dừng ghi.
+File mới có hash trùng nguồn đã mất vẫn nhận ID mới khi ghi theo kế hoạch thường. Nếu người dùng xác nhận đổi tên,
+xem trước với `sync --rename "<ID>=<đường dẫn mới>#<hash>"`, rồi dùng `sync --apply --expect-plan TOKEN` kèm
+cùng tùy chọn `--rename` để giữ ID. Nguồn cũ ngoài `references/` chỉ được quét khi
 `PROJECT.md` ghi thư mục đó ở dòng "Ngoại lệ thư mục nguồn cũ".
 Văn bản bị
 thay thế: không xóa dòng, đổi Tình trạng và ghi văn bản thay thế (còn cần cho vụ việc cũ). Agent chỉ ghi vào chỉ mục khi người

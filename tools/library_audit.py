@@ -171,6 +171,9 @@ def audit(root, rows, lib):
                 reason = 'no_matching_declaration' if binding_ok else 'content_sheet_unavailable_or_changed'
                 warn(n, 'thiếu căn cứ gắn lời khai kiểm với revision/SHA (%s)' % reason,
                      'missing declared-check binding to revision/SHA (%s)' % reason)
+        if not raw:
+            warn(n, 'nguồn rỗng (0 byte): %s' % path, 'empty source (0 bytes): %s' % path)
+            continue
         ext = os.path.splitext(path)[1].lower()
         if ext == '.pdf':
             if not raw.startswith(b'%PDF-'):
