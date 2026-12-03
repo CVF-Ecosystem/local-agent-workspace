@@ -4,7 +4,7 @@
 
 **Owner:** khi được giao, Codex là owner tích hợp duy nhất.
 
-**Trạng thái:** BRIEF r2 / ASSIGNED 03/12/2026 (r2 bổ sung mục 5; mục 5 thắng khi khác mục 1–4).
+**Trạng thái:** BRIEF r3 / ASSIGNED 03/12/2026 (r2 thêm mục 5, r3 thêm mục 6; mục sau thắng mục trước khi khác nhau).
 
 **Ngoài phạm vi:** gói kế toán; OpenAI API; `.agent/EXECUTION_PROFILE.json` và grant (Claude làm sau, có review); `working/office-route-grant-20261201/`, `working/office41b-run27-20261201/`; `publish_new`; đổi schema sổ thư viện; brief SUA_LIBRARY_SYNC_4_3 (riêng).
 
@@ -45,3 +45,15 @@ Operator 03/12: "Giao Codex brief WRITER_TASK_REVISION ngay". Main đối chiế
 2. **Review:** thay đổi writer, contract và quyền thuộc nhóm G-00–G-04 ở §8.4 nên Reviewer dùng mức **High** (Opus 5.5 High hoặc GPT Sol High qua tín dụng OpenAI của operator, còn 99 USD, hạn 02/01/2027), không phải Medium như mục 4. Main chọn Reviewer khi Codex bàn giao.
 3. **Trạng thái kho trước khi làm:** thay cho mục 2 dòng đầu: HEAD trùng `origin/main` và `git status --short` sạch. Nếu còn file của Claude chưa commit (ví dụ `.agent/HANDOFF.md`, `archive/maintainer/HANDOFF_ARCHIVE_2026-1*.md`), dừng và nhắc operator để Claude commit trước; không stage hay commit thay. Khi commit, chỉ `git add` đúng đường dẫn của lượt này.
 4. **Mốc không đổi** so với mục 1. Bổ sung phần còn lại: nếu phải ghim bộ hash mới thì còn kiểm đường nâng cấp từ các ZIP đã công bố và candidate mới cho 4.5.
+
+## 6. Bổ sung r3 (Claude Main, 03/12/2026, sau pha A)
+
+Pha A của Codex (HANDOFF mục "WRITER_TASK_REVISION / BRIEF r2 / PHA A") kết luận: khai writer đúng chuẩn v3 phải đổi `.cvf/contracts/v3/control.schema.json` và `.cvf/rules/v3/ROUTING_POLICY.json`. Main đã kiểm: `$defs/owner_protocol` đóng (`additionalProperties: false`) và gắn P-CN1 (`operation` const `create_new`, vùng `working`/`output_new`, receipt `publish-v1`), nên đúng. Khai báo đó chỉ mô tả; checker v3 chưa kiểm thao tác ghi TASK.
+
+**Operator quyết ngày 03/12: chưa sửa file ghim.** Thay đổi so với mục 3 và mục 5:
+
+1. **Bỏ mục 3.3.** Không sửa file nào trong 11 file `CVF_MACHINE`, không thêm bộ ghim. Không thêm sidecar hay tài liệu nào tự xưng là khai báo v3.
+2. **Grant tham chiếu tool bằng tên.** Tên tool đề xuất `task_revision_update` (grant v3 đã nhận trong `scope.tools`, theo probe pha A). Ghi trong `roles/README.md` (recipe) và README công cụ: quyền tối thiểu một grant phải có (đúng Main, đúng tool, đúng đường dẫn TASK, overwrite TASK, create_new journal/stage/backup của giao dịch, `delete_scope` OWN_STAGE_BACKUP_ONLY), và câu giới hạn: "writer này chưa được mô hình hóa trong policy v3; checker v3 không xác minh thao tác ghi TASK; an toàn dựa vào `expected_before`, transaction và backup của chính writer".
+3. **Làm tiếp mục 3.1, 3.2, 3.4, 3.5** như thiết kế pha A: đúng TASK đã bind và SHA-256 bytes cũ; revision tăng đúng 1; chỉ đổi slot/assignment và lý do, giữ inputs/requirements/scope; transaction có backup, journal, recovery; từ chối link/junction và hash lệch; đọc lại sau ghi, đối chiếu RESULT cũ không còn MATCH; `host_stop` UNCONFIRMED. Ưu tiên mở rộng owner có sẵn (`tools/task_checkpoint.py` hoặc tương đương), không tạo tool trùng chức năng.
+4. **Trạng thái kho cho lượt tiếp:** thay mục 5.3. Kho được phép có đúng hai thay đổi chưa commit: brief này (r3) và `.agent/HANDOFF.md` (mục pha A của Codex cùng dòng quyết định của Claude). Codex gộp hai thay đổi đó vào commit của mình, `git add` đúng đường dẫn; có thay đổi khác thì dừng và báo.
+5. **Review:** giữ mức High (mục 5.2). **Còn lại sau lượt này** thêm: khai báo protocol trong policy v3 kèm checker kiểm thật thao tác ghi TASK (một lần đổi file ghim, khi giao riêng); bằng chứng R28 phải ghi giới hạn ở điểm 2.

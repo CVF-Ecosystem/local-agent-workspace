@@ -618,7 +618,7 @@ class Lifecycle(FlowBase):
         return task_rel, result_rel, cp, request, rid
 
     def void(self, task_rel, result_rel, rev=2, aid='a1'):
-        return self.r.void_assignment(self.v3, self.project, task_rel, self.task_record('t-a', rev, aid), result_rel)
+        return self.r.void_assignment(self.v3, self.project, task_rel, self.task_record('t-a', rev, aid), result_rel, expected_before=sha(self.read(task_rel)))
 
     def facts(self, **over):
         base = {'voided': True, 'effect': 'NONE_ATTEMPTED', 'invocation': 'ENDED', 'grant_ok': True, 'capability': 'AVAILABLE', 'retry_left': 1, 'cost_ok': True, 'no_call_observed': True}  # SIMULATED live no-call observation; never inferred from an old note
@@ -663,7 +663,7 @@ class Lifecycle(FlowBase):
         self.assertEqual(self.read(task_rel), raw)
         broken = self.task_record('t-a', 2, 'a1')
         del broken['intent']  # rejected before writing: a valid TASK is preserved
-        res = self.r.void_assignment(self.v3, self.project, task_rel, broken, result_rel)
+        res = self.r.void_assignment(self.v3, self.project, task_rel, broken, result_rel, expected_before=sha(self.read(task_rel)))
         self.assertFalse(res['voided'])
         self.assertEqual(res['problems'], ['NEW_TASK_REJECTED'])
         self.assertEqual(self.read(task_rel), raw)
@@ -671,7 +671,8 @@ class Lifecycle(FlowBase):
 
         def replace_then_corrupt(source, destination):
             replace(source, destination)
-            self.write(task_rel, b'{}')  # controlled interleaving after write, before owner read-back
+            if os.path.abspath(destination) == self.abs(task_rel):
+                self.write(task_rel, b'{}')  # controlled interleaving after write, before owner read-back
 
         with mock.patch.object(os, 'replace', side_effect=replace_then_corrupt):
             res = self.void(task_rel, result_rel)
@@ -832,7 +833,7 @@ class Lifecycle(FlowBase):
 
         self.assertEqual(step, {'step': 'REASSIGN', 'reasons': []})
         task3 = self.task_record('t-a', 3, 'a2')  # a new slot under a raised revision
-        self.assertTrue(self.r.void_assignment(self.v3, self.project, task_rel, task3, result_rel)['voided'])
+        self.assertTrue(self.r.void_assignment(self.v3, self.project, task_rel, task3, result_rel, expected_before=sha(self.read(task_rel)))['voided'])
         result2 = self.result_record(task3, 'a2', b'ban nhap lan hai\n')
         result2_rel = self.slot('t-a', 'a2') + '/RESULT.json'
         self.write(result2_rel, json.dumps(result2, ensure_ascii=False, indent=2).encode('utf-8'))
@@ -1075,18 +1076,22 @@ class IntegratedTrace(FlowBase):
         self.write('working/e04/suy-luan-2.txt', '[INFERENCE] mức giá v2; suy luận lại từ revision 2\n'.encode('utf-8'))
         inf2_sha = self.register('ART-INF', 2, 'working/e04/suy-luan-2.txt', 'INFERENCE', [self.dep_source()], 'suy luận lại, chưa kiểm', predecessor=1)
         prep2, inputs2 = self.prepare_inputs({'kind': 'ARTIFACT', 'id': 'ART-INF', 'revision': 2}, {'kind': 'SOURCE', 'id': self.sid})
-        task2 = self.task_record('t-a', 2, 'a2', inputs=inputs2)
-        voided = self.r.void_assignment(self.v3, self.project, task_rel, task2, result_rel)
+        void_task = json.loads(self.read(task_rel))
+        void_task['task_revision'] += 1
+        voided = self.r.void_assignment(self.v3, self.project, task_rel, void_task, result_rel, expected_before=sha(self.read(task_rel)))
         self.assertTrue(voided['voided'], voided)
         self.assertEqual(voided['host_stop'], 'UNCONFIRMED')
+        # Changed inputs require a separately prepared TASK. The revision writer only changes assignments.
+        task2 = self.task_record('t-a-new', 1, 'a2', inputs=inputs2)
+        task2_rel = self.put_task(task2)
         body2 = ('báo cáo mức giá; căn cứ %s revision 2 sha %s\n[INFERENCE] mức giá v2 (ART-INF@2)\n' % (self.sid, rec2['law_sha'][:12])).encode('utf-8')
         result2 = self.result_record(task2, 'a2', body2)
-        result2_rel = self.slot('t-a', 'a2') + '/RESULT.json'
+        result2_rel = self.slot('t-a-new', 'a2') + '/RESULT.json'
         self.write(result2_rel, json.dumps(result2, ensure_ascii=False, indent=2).encode('utf-8'))
         self.assertTrue(self.checkpoint(task_rel, result_rel)['problems'], 'the old RESULT never matches the current TASK again')
-        cp2 = self.checkpoint(task_rel, result2_rel)
+        cp2 = self.checkpoint(task2_rel, result2_rel)
         self.assertEqual(cp2['problems'], [])
-        request2, rid2 = self.publish(cp2, task_rel, result2_rel, 'output/%s/bao-cao-a2.txt' % WORK)
+        request2, rid2 = self.publish(cp2, task2_rel, result2_rel, 'output/%s/bao-cao-a2.txt' % WORK)
         self.register('ART-A', 2, request2['target'], 'REPORT', [self.dep_source(), {'kind': 'ARTIFACT', 'id': 'ART-INF', 'revision': 2, 'sha256': inf2_sha}],
                       'chỉ quy chế v2', origin='P_CN1', rid=rid2, predecessor=1)
         self.assertEqual(self.view('ART-A', 2)['state'], 'CURRENT_CATALOG_BASIS')
@@ -1116,10 +1121,70 @@ class ReviewRegressions(FlowBase):
         invalid['task_revision'] += 1
         del invalid['acceptance']
         before = self.tree()
-        out = self.r.void_assignment(self.v3, self.project, task_rel, invalid, result_rel)
+        out = self.r.void_assignment(self.v3, self.project, task_rel, invalid, result_rel, expected_before=sha(self.read(task_rel)))
         self.assertFalse(out['voided'])
         self.assertIn('NEW_TASK_REJECTED', out['problems'])
         self.assertEqual(self.tree(), before, 'schema validation must happen before replacement')
+
+    def test_revision_rejects_stale_bytes_and_scope_changes_without_writing(self):
+        task_rel, result_rel, original = self.assignment()
+        proposed = self.task_record('t-a', 2, 'a2')
+        baseline = self.tree()
+        apply = self.r.void_assignment
+        digest = sha(self.read(task_rel))
+        self.assertFalse(apply(self.v3, self.project, task_rel, proposed, result_rel,
+                               expected_before=sha(b'stale'))['voided'])
+        for key in ('inputs', 'acceptance', 'effects'):
+            changed = copy.deepcopy(proposed)
+            if key == 'inputs':
+                changed[key][0]['revision'] = '2'
+            elif key == 'acceptance':
+                changed[key]['requirements'][0]['statement'] = 'different'
+            else:
+                changed[key]['actions'][0]['targets'][0] += '.other'
+            self.assertFalse(apply(self.v3, self.project, task_rel, changed, result_rel,
+                                   expected_before=digest)['voided'])
+        self.assertEqual(self.tree(), baseline)
+
+    def test_revision_rejects_a_new_assignment_under_a_junction(self):
+        task_rel, result_rel, _ = self.assignment()
+        proposed = self.task_record('t-a', 2, 'a2')
+        before = self.read(task_rel)
+        link = self.abs(self.slot('t-a', 'a2'))
+        with tempfile.TemporaryDirectory() as external:
+            subprocess.run(['cmd', '/c', 'mklink', '/J', link, external], check=True, capture_output=True)
+            try:
+                out = self.r.void_assignment(self.v3, self.project, task_rel, proposed, result_rel,
+                                             expected_before=sha(before))
+                self.assertEqual(out['problems'], ['ASSIGNMENT_PATH_LINKED'])
+                self.assertEqual(self.read(task_rel), before)
+                self.assertEqual(os.listdir(external), [])
+            finally:
+                os.rmdir(link)
+
+    def test_revision_fault_preserves_backup_and_recovers_one_target(self):
+        task_rel, result_rel, original = self.assignment()
+        raw = self.read(task_rel)
+        outside, _ = self.tree()
+        proposed = self.task_record('t-a', 2, 'a2')
+        with mock.patch.dict(os.environ, {tx.FAULT_ENV: 'commit:1'}):
+            out = self.r.void_assignment(self.v3, self.project, task_rel, proposed, result_rel,
+                                         expected_before=sha(raw), reason='reassign')
+        self.assertFalse(out['voided'])
+        pending, = tx.incomplete(self.project, strict=True)
+        self.assertEqual(pending['id'], out['txid'])
+        root = Path(tx.txdir(self.project, out['txid']))
+        journal = json.loads((root / 'journal.json').read_bytes())
+        self.assertEqual([op['path'] for op in journal['ops']], [task_rel])
+        self.assertEqual(journal['reason'], 'reassign')
+        self.assertEqual((root / 'backup' / task_rel).read_bytes(), raw)
+        tx.rollback(self.project, out['txid'])
+        self.assertEqual(self.read(task_rel), raw)
+        self.assertFalse(tx.incomplete(self.project, strict=True))
+        after, _ = self.tree()
+        for path in set(outside) | set(after):
+            if not path.replace(os.sep, '/').startswith('.agent/runtime/transactions/'):
+                self.assertEqual(outside.get(path), after.get(path), path)
 
     def test_review_veto_or_unknown_never_allows_integration(self):
         task_rel, result_rel, _ = self.assignment()

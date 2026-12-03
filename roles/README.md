@@ -280,53 +280,10 @@ def record_before_effect(project, which, new_bytes, expected_before):
     return res.get('result') == 'WRITTEN' and not res.get('reason'), res
 
 
-def void_assignment(v3, project, task_rel, new_task, old_result_rel=None):
-    """Vô hiệu hóa lần giao cũ: ghi `new_task` (cùng work/task, `task_revision` cao hơn) lên TASK hiện hành rồi ĐỌC LẠI bằng owner.
-    `voided` chỉ True khi đọc lại thấy revision mới, binding cấp lúc giao cũ không còn bằng binding của TASK hiện hành và RESULT cũ (nếu đã có)
-    không còn qua checkpoint. RESULT/candidate cũ không bị đụng tới. Không nói gì về host (`host_stop` luôn UNCONFIRMED) hay về tác động đã xảy ra."""
-    out = {'voided': False, 'problems': [], 'host_stop': 'UNCONFIRMED'}
-    old, _, why = read_record(v3, project, task_rel, 'task')
-    if why:
-        out['problems'].append(why)
-        return out
-    try:
-        payload = json.dumps(new_task, ensure_ascii=False, indent=2).encode('utf-8')
-        checked, _ = v3['loader'].inspect_structure(payload, v3['owners'])
-    except (TypeError, ValueError, UnicodeError):
-        checked = None
-    if checked is None or checked.get('record_type') != 'task':
-        out['problems'].append('NEW_TASK_REJECTED')
-        return out  # không thay TASK hợp lệ bằng record chưa qua owner
-    new_task = checked
-    same = (new_task.get('work_id'), new_task.get('task_id')) == (old['work_id'], old['task_id'])
-    if not same or type(new_task.get('task_revision')) is not int or new_task['task_revision'] <= old['task_revision']:
-        out['problems'].append('REVISION_NOT_RAISED')
-        return out
-    path = os.path.join(project, *task_rel.split('/'))
-    tmp, made = path + '.new', False
-    try:
-        with open(tmp, 'xb') as fh:
-            made = True
-            fh.write(payload)
-        os.replace(tmp, path)
-    except OSError:
-        if made and os.path.exists(tmp):
-            os.remove(tmp)
-        out['problems'].append('TASK_WRITE_FAILED')  # chưa xác nhận vô hiệu hóa: giữ chờ mọi tích hợp liên quan
-        return out
-    now, raw_digest, why = read_record(v3, project, task_rel, 'task')
-    if why or raw_digest != sha(payload):
-        out['problems'].append('TASK_READBACK_MISMATCH %s' % (why or now['task_revision']))
-        return out
-    if binding_stub(v3, old) == binding_stub(v3, now):
-        out['problems'].append('BINDING_NOT_CHANGED')
-        return out
-    if old_result_rel and read_file(project, old_result_rel)[0] is not None:
-        if not checkpoint(v3, project, task_rel, old_result_rel)['problems']:
-            out['problems'].append('OLD_RESULT_STILL_MATCHES')
-            return out
-    out['voided'] = True
-    return out
+def void_assignment(v3, project, task_rel, new_task, old_result_rel=None, *, expected_before, reason=None):
+    """Main supplies the digest bound when preparing the void or reassignment."""
+    return _checkpoint.task_revision_update(v3, project, task_rel, new_task, expected_before=expected_before,
+                                            old_result_rel=old_result_rel, reason=reason)
 
 
 def reconcile_publish(project, rid, target):
@@ -422,6 +379,12 @@ def integration_gate(cp, main_review, review='NOT_REQUIRED'):
 
 Cách dùng: `v3 = load_v3(<thư mục gốc LAW>)`, `cp = checkpoint(v3, <project>, task_rel, result_rel)`; chỉ khi `cp['problems']` rỗng mới lập request.
 Kết quả khớp chỉ là quan sát hợp tác, không phải PASS, quyền hay nghiệm thu. Phần đọc/checkpoint dùng owner `tools/task_checkpoint.py`, không thực thi Markdown khi ứng dụng xem việc. Khối mã này là ví dụ Worker tạo đúng một candidate trong slot; chưa nhận luồng Scout trả delta/read-only như một checkpoint thực thi chung.
+Main kiểm grant trước khi gọi `task_revision_update`: đúng Main, đúng tool, đúng đường dẫn TASK đã bind, overwrite TASK, create_new journal/stage/backup của chính giao dịch, cập nhật journal riêng và `delete_scope` OWN_STAGE_BACKUP_ONLY. Dùng `expected_before` dạng `sha256:HEX` lấy lúc đọc TASK để lập lần sửa; không tính lại hash cho một đề xuất cũ. Lý do tùy chọn ghi ở journal. Khi lỗi, giữ HOLD và kiểm `tools/transaction.py status` trước khi resume hoặc rollback đúng giao dịch. Backup phục vụ phục hồi giao dịch dở và được dọn khi commit thành công.
+
+writer này chưa được mô hình hóa trong policy v3; checker v3 không xác minh thao tác ghi TASK; an toàn dựa vào `expected_before`, transaction và backup của chính writer.
+
+EN: Main needs a grant naming this tool and the bound TASK, permission to replace that TASK and to create/update its own transaction records and remove only its own stage and backup. Pass the digest captured when preparing the revision. The v3 policy does not model this writer and its checker does not verify the write. The writer checks the expected bytes and uses a journaled transaction with a temporary backup.
+
 Năm hàm cuối khối (`record_before_effect`, `void_assignment`, `reconcile_publish`, `next_step`, `integration_gate`) phục vụ mục B-03 bên dưới.
 Scout trả delta kèm snapshot để Main kiểm trước khi lập preview sổ hiện hành. Trong project thật, cây LAW và project là cùng một thư mục. Chuỗi này dùng helper nội bộ của checker v3 (trạng thái candidate, không có API công khai khác
 ngoài `check_bytes`), nên coi nó là hướng dẫn trình tự, không phải API ổn định.
@@ -469,7 +432,7 @@ Nếu TASK, RESULT, candidate hoặc nguồn đổi sau checkpoint thì `publish
 ### Dừng, timeout, kết quả muộn và mở lại phiên (B-03)
 
 Vẫn là giao thức hợp tác ở trên, dùng lại TASK/RESULT, checkpoint và các writer; không thêm trạng thái, bộ đếm hay kho vòng đời. Các hàm
-`record_before_effect`, `void_assignment`, `reconcile_publish`, `next_step`, `integration_gate` cuối khối mã chỉ là trình tự chạy được trên dữ liệu giả của probe:
+`record_before_effect`, `void_assignment`, `reconcile_publish`, `next_step`, `integration_gate` cuối khối mã là các bước của recipe B-03. Probe chạy trên dữ liệu giả; khi dùng trên project, Main lấy hash TASK lúc lập đề xuất và gọi writer theo quyền đã cấp:
 chúng không điều khiển tiến trình, không ngăn Worker ghi và không thay phán đoán của Main.
 
 1. **Ghi trước tác động.** Trước khi giao hoặc gọi writer, Main ghi vào STATE/HANDOFF hiện có (P-CTX1, `record_before_effect`) một đoạn văn xuôi: lần giao → task/revision/slot →

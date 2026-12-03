@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Shared read-only TASK/RESULT checkpoint, promoted from the accepted A-11 recipe.
+"""Shared TASK/RESULT checkpoint and explicit Main-only revision writer, promoted from the accepted A-11 recipe.
 
 Uses the fixed checker/owners beside this file, never executes project Markdown.
 Matching bytes/binding is not a grant, semantic review, host state or user acceptance.
-Reads named local files only. Cooperative point-in-time checks retain TOCTOU limits.
+Checkpoint reads named local files only. Cooperative point-in-time checks retain TOCTOU limits.
 """
 import hashlib
 import importlib
@@ -98,6 +98,117 @@ def read_record(v3, project, rel, want, reader=None):
     if bundle is None or bundle.get('record_type') != want:
         return None, None, 'RECORD_REJECTED %s %s' % (want, ','.join(sorted(out.reasons)) or 'WRONG_TYPE')
     return bundle, sha(data), None
+
+
+def _slot_paths(task):
+    effects = task['effects']
+    for action in effects['actions']:
+        yield action['targets']
+    yield effects.get('expected_outputs', [])
+
+
+def _assignment_revision(old, proposed, parent):
+    """Construct the only allowed delta from the old record, then compare the entire record."""
+    import copy
+    import publish_new
+    revised = copy.deepcopy(old)
+    revised['task_revision'] += 1
+    prefix = parent + '/assignments/'
+    slots = set()
+    for paths, replacements in zip(_slot_paths(revised), _slot_paths(proposed)):
+        for i, (before, after) in enumerate(zip(paths, replacements)):
+            if any(publish_new.path_form_problem(p) or not p.startswith(prefix) for p in (before, after)):
+                return False
+            source, sep, tail = before[len(prefix):].partition('/')
+            dest, sep2, new_tail = after[len(prefix):].partition('/')
+            if not sep or not sep2 or tail != new_tail:
+                return False
+            slots.add((source, dest))
+            paths[i] = after
+    return len(slots) == 1 and json.dumps(revised, sort_keys=True) == json.dumps(proposed, sort_keys=True)
+
+
+def task_revision_update(v3, project, task_rel, new_task, *, expected_before, old_result_rel=None, reason=None):
+    """Revise the bound working TASK on local Windows NTFS. Caller checks the grant before calling."""
+    import publish_new as pn
+    import transaction
+    out = {'voided': False, 'problems': [], 'host_stop': 'UNCONFIRMED'}
+
+    def refuse(problem):
+        out['problems'].append(problem)
+        return out
+
+    if pn.path_form_problem(task_rel):
+        return refuse('TASK_PATH_UNSUPPORTED')
+    parts = task_rel.split('/')
+    if len(parts) != 4 or parts[0] != 'working' or parts[-1] != 'TASK.json':
+        return refuse('TASK_PATH_UNSUPPORTED')
+    project = os.path.abspath(project)
+    if os.name != 'nt' or pn._root_problem(project) or not pn.volume_supported(project)[0]:
+        return refuse('PROJECT_UNSUPPORTED')
+    if reason is not None and (not isinstance(reason, str) or not reason.strip() or len(reason) > 1024):
+        return refuse('REASON_INVALID')
+    with transaction.Pins() as pins:
+        held = pn._PinSet(pins)
+        for chain in (parts[:-1], pn.RUNTIME_PARENTS):
+            if pn._walk(project, chain, held, [], 'task_revision_update', False, required=len(chain)):
+                return refuse('PARENT_UNSAFE_OR_MISSING')
+        old, before, why = read_record(v3, project, task_rel, 'task')
+        if why:
+            return refuse(why)
+        if [old['work_id'], old['task_id']] != parts[1:3] or before != expected_before:
+            return refuse('EXPECTED_TASK_MISMATCH')
+        try:
+            payload = json.dumps(new_task, ensure_ascii=False, indent=2, allow_nan=False).encode('utf-8')
+            if len(payload) > 2 * 1024 * 1024:
+                return refuse('NEW_TASK_REJECTED')
+            proposed, _ = v3['loader'].inspect_structure(payload, v3['owners'])
+        except (ValueError, TypeError, UnicodeError):
+            proposed = None
+        if proposed is None or proposed.get('record_type') != 'task':
+            return refuse('NEW_TASK_REJECTED')
+        if proposed['task_revision'] != old['task_revision'] + 1:
+            return refuse('REVISION_NOT_RAISED')
+        parent = '/'.join(parts[:-1])
+        if not _assignment_revision(old, proposed, parent):
+            return refuse('TASK_SCOPE_CHANGED')
+        first_target = next(path for paths in _slot_paths(old) for path in paths)
+        prefix = parent + '/assignments/'
+        previous_slot = first_target[len(prefix):].split('/')[0]
+        result_rel = prefix + previous_slot + '/RESULT.json'
+        if old_result_rel is not None and old_result_rel != result_rel:
+            return refuse('RESULT_PATH_MISMATCH')
+        # The future assignment must not point outside the task through an existing junction.
+        for record in (old, proposed):
+            for paths in _slot_paths(record):
+                for rel in paths:
+                    if not transaction.link_free(os.path.join(project, *rel.split('/')), project):
+                        return refuse('ASSIGNMENT_PATH_LINKED')
+        tx = transaction.Transaction(project, 'task_revision_update', prune=False)
+        try:
+            if transaction.incomplete(project, strict=True):
+                return refuse('TRANSACTION_UNFINISHED')
+            if reason is not None:
+                tx.journal['reason'] = reason
+            tx.add(task_rel, payload, expected_before=before[7:])
+            tx.run()
+        except (OSError, ValueError, TypeError, AttributeError, transaction.TransactionError):
+            out['txid'] = tx.txid
+            return refuse('TASK_WRITE_FAILED')
+        finally:
+            tx.close()
+        now, digest, why = read_record(v3, project, task_rel, 'task')
+        if why or digest != sha(payload) or now['task_revision'] != proposed['task_revision']:
+            out['txid'] = tx.txid
+            return refuse('TASK_READBACK_MISMATCH')
+        result_path = os.path.join(project, *result_rel.split('/'))
+        if os.path.lexists(result_path):
+            result, _, why = read_record(v3, project, result_rel, 'result')
+            if why or result['binding']['task_revision'] == now['task_revision']:
+                out['txid'] = tx.txid
+                return refuse(why or 'OLD_RESULT_NOT_PROVEN_STALE')
+        out['voided'] = True
+        return out
 
 
 def checkpoint(v3, project, task_rel, result_rel, staged=None, reader=None, digest_reader=None):

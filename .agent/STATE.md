@@ -43,4 +43,4 @@ Mốc 4.1a đã đạt trong phạm vi ba ca text với dữ liệu mẫu. 4.1b 
 
 ## Next milestone
 
-Main theo dõi review 4.3 và brief writer trước khi cấp lại grant route. Ca kế toán tiếp tục từ B-R01-1. L3 thuộc bảo trì hồ sơ; kích thước HANDOFF sau lưu trữ cần Main đối chiếu với mục tiêu khoảng 150 KB và các điều kiện bắt buộc giữ.
+Main theo dõi review 4.3 và bố trí review High cho task_revision_update trước khi cấp lại grant R28. Ca kế toán tiếp tục từ B-R01-1. L3 thuộc bảo trì hồ sơ; kích thước HANDOFF sau lưu trữ cần Main đối chiếu với mục tiêu khoảng 150 KB và các điều kiện bắt buộc giữ.
