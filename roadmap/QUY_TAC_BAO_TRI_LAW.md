@@ -47,3 +47,7 @@ cùng file. Nếu đã chạy trước khi biết thay đổi, giữ bằng ch�
 retry hay sửa hồi tố. Đây là nghĩa vụ hợp tác; sửa file không tự chặn tiến trình host.
 Chi tiết và cách tiếp tục ở mục 8.3; chỉ định mới nhất của operator được ưu tiên.
 
+## Lưu trữ hồ sơ bàn giao của kho nguồn
+
+Sau mỗi lượt bảo trì, hoặc tối thiểu mỗi tuần, Main rà các mục HANDOFF đã đóng quá 14 ngày. Giữ các mục trong 14 ngày gần nhất, các brief đang giao, các mục đang chờ hoặc còn được STATE, roadmap hay catalog dẫn như việc mở. Giữ mục thiếu ngày để Main phân loại. Khi chuyển mục đủ điều kiện sang archive/maintainer theo tháng, giữ nguyên bytes và thứ tự trong tháng. Cập nhật chỉ mục bằng tiêu đề, số mục và SHA-256 từng file lưu trữ. Dùng blob trước thay đổi để đối chiếu cả SHA-256 lẫn số lần xuất hiện của từng mục. Thống nhất phiên được ghi trước khi đổi HANDOFF và STATE. Quy tắc này chỉ áp dụng cho kho nguồn LAW.
+
