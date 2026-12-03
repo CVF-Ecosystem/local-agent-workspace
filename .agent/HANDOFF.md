@@ -133,6 +133,16 @@ Ngày 03/12/2026. Codex thực hiện L3 theo brief r1 và xác nhận ghi riên
 
 L3 chỉ đổi hồ sơ bảo trì. Việc còn mở của 4.1b–4.6 và §5 theo STATE. Quy tắc lưu trữ ở roadmap/QUY_TAC_BAO_TRI_LAW.md.
 
+## 03/12/2026 — SUA_HOOK_PREPARE_COMMIT_MSG / BRIEF r1 / DONE (Claude tự làm)
+
+- **Trùng việc với Codex (03/12):** operator cũng đã giao brief này cho Codex. Codex kiểm SHA trước khi ghi, thấy hook đã khác (`724ebb09…`) và có `.bak`, nên dừng đúng brief, không ghi gì. Thay đổi là của Claude lúc 20:52; lỗi điều phối thuộc Main (nhận việc khi brief đã có thể đang được giao, chưa xác nhận với operator). Codex không cần làm tiếp; trạng thái cuối là DONE ở mục này.
+- Brief `roadmap/BRIEF_CODEX_SUA_HOOK_PREPARE_COMMIT_MSG_2026-12-03.md` (SHA-256 `8f52108454bd008bd5f36d33d497a3def4d6fe01d6e113de949d9c0f8c5a3ddf`). Chưa giao Codex; operator hỏi "sao ko làm luôn" nên Claude (Main, Opus 5.5) nhận làm theo đúng brief. Owner đổi sang Claude; Codex không cần làm.
+- Không thuộc mốc sản phẩm. Hook cục bộ ở `.git/hooks/`, không theo dõi bằng Git, không vào gói, không chạy trong CI. Không đưa hook vào kho, không đổi `git config`.
+- Trước: SHA `435152cd5ed073eb5c83332e48b57b2e18e363037b132d0c3bef71b8543bf93c`, 870 byte; bản lưu `.git/hooks/prepare-commit-msg.bak-20261203` (cùng SHA). Sau: SHA `724ebb0961a72b129cd4a4682edcf6e09da7fdc4c2cfaaa176c86488601feb00`, 920 byte, LF, có quyền chạy, `sh -n` đạt. Diff: hai dòng `"$x_missing" && printf ...` thành hai khối `if "$x_missing"; then printf ...; fi`, thêm `exit 0` cuối file; phần còn lại giữ nguyên.
+- Bảng ca trên bản sao (`sh hook <file> message`): không trailer, chỉ Claude, chỉ Codex, đủ hai, viết thường, message rỗng: đều exit 0 và có đúng 2 trailer; `merge`: exit 0, không đổi. Trước sửa, ca chỉ Codex trả exit 1.
+- Ca thật: worktree tạm, nhánh `tmp-hook-test-20261203`, commit `--allow-empty` với message chỉ có trailer Codex: exit 0, commit có 2 trailer. Đã xóa worktree và nhánh tạm (không push); `main` sạch ngoài file đang soạn.
+- Hoàn tác: chép `.bak-20261203` đè lại hook. Không có review độc lập (brief §5 không yêu cầu với sửa nhỏ này).
+
 ## 03/12/2026 — HOAN_THIEN_NGOAI_ROADMAP / L2 đạt, Main đã đối chiếu / L3 ASSIGNED cho Codex
 
 - **L3 ASSIGNED cho Codex (03/12, operator: "Mở L3").** Phạm vi và nghiệm thu: brief §4 (file đánh giá mục B1, B2; B3, B4 ngoài phạm vi). Baseline: commit ghi mục này, trên `cf97fbf`; bốn commit `828efb4`..`cf97fbf` chưa push, CI của L2 chưa chạy (L3 không đổi file trong gói). Reviewer GPT Sol Medium, tự chạy lại phép kiểm bảo toàn từ blob HANDOFF của commit này. Trước khi ghi lần đầu, Codex làm đúng bước phối hợp ở brief §4: báo operator, ghi dòng "L3 đang chạy" ở đầu HANDOFF và chờ operator xác nhận không còn phiên nào khác đang ghi HANDOFF/STATE. Claude (Main) không ghi HANDOFF/STATE từ sau commit này cho tới khi L3 bàn giao. Quy tắc duy trì 14 ngày ghi vào `roadmap/QUY_TAC_BAO_TRI_LAW.md` (đã có từ L2). Push chỉ khi operator xác nhận.
@@ -217,7 +227,9 @@ Sau bàn giao: dev Dung_SATESCO sửa và cung cấp bằng chứng nếu đề 
 - **Chưa chạy:** `apply_grants.py --write` bị bộ phân loại quyền của Claude Code chặn (agent tự ghi grant cho chính mình). Main không lách. Operator tự chạy từ gốc kho: `python -X utf8 -B working/office-route-grant-20261201/scripts/apply_grants.py --write`, kỳ vọng `WRITTEN`, profile `a4888eac…8600`; sau đó bước 4 kiểm của REVIEW.md.
 - Giới hạn 6 lượt và hạn hợp tác 15/12/2026 chỉ trong `note`, không cưỡng chế; Main đếm lượt ở HANDOFF. Lượt đã dùng: 0/6. Thu hồi: đặt REVOKED cho 6 record khi R27 xong hoặc dừng (recipe thu hồi soạn trước khi chạy ca, N3).
 
-## 01/12/2026 — SUA_LIBRARY_SYNC_4_3 / BRIEF r1 / DONE_PENDING_REVIEW (owner tích hợp: Codex)
+## 01/12/2026 — SUA_LIBRARY_SYNC_4_3 / BRIEF r1 / REVIEWED_PASS_LIMITED 03/12 (owner tích hợp: Codex)
+
+- **Review độc lập 03/12 (Claude Main, `claude-opus-5-5`, effort không tự xác minh; operator giao trong hội thoại):** REVIEWED_PASS_LIMITED, chặn 0 / cần sửa 0 / nên sửa 1 / quan sát 3. Biên bản `roadmap/REVIEW_CLAUDE_SUA_LIBRARY_SYNC_4_3_2026-12-03.md`, SHA-256 `4ff72462b0b0c852906ae77b3b8238b17b01da66e359ac4afab73a2ddd0bbd66`. P1, P2, P3 (dòng mới), Q3, O1 đạt; P4 đạt ở CLI. Nên sửa: bảng điều khiển sau khi ghi vẫn in lệnh `--rename` đã vô hiệu. Reviewer tự sửa trong phạm vi P4: `tools/app.py` `library_sync_action` xóa ứng viên khi apply, thêm test `tests/test_panel.py` `LibrarySyncApi.test_apply_does_not_echo_rename_candidates_that_the_write_made_void` (hỏng trên HEAD, đạt sau sửa; lớp 9 test OK). `test_library_*.py` 154 OK, 3 skip; `check_package.py --release` exit 0. Tách vai: Main tự review thay vì gọi phiên Reviewer riêng; Main không viết code này. Quan sát O1 (dòng đã có bị cắt còn 0 byte vẫn "Có toàn văn") cần giao riêng nếu muốn đóng. Mốc 4.3 vẫn mở như liệt kê cuối mục này và trong biên bản.
 
 - Operator 01/12: "cho phép bạn toàn quyền" (trả lời ba đề xuất của Main: grant route sản phẩm theo phạm vi 29/11; review rồi giao sửa P1–P3 của R26; push). Main hiểu là đồng ý đúng ba đề xuất, không mở rộng phạm vi grant.
 - Review độc lập R26 (Opus 5.5 Medium yêu cầu): REVIEWED_PASS_LIMITED, 0/0/4/5; xác nhận P1–P4 (P4 nâng lên nên sửa), thêm Q3 (`stats` đếm toàn văn theo ô) và O1 (`sync --help` thoát 1). Báo cáo `working/office41b-run26-20261201/REVIEW.md`.

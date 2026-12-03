@@ -1092,6 +1092,16 @@ class LibrarySyncApi(PanelBase):
         self.assertEqual((again['status'], again['changes']), ('success', False))
         self.assertNotIn('expected_preview', again)
 
+    def test_apply_does_not_echo_rename_candidates_that_the_write_made_void(self):
+        self.apply(self.preview()['expected_preview'])
+        os.replace(str(self.ref / 'source-documents' / 'team' / 'a.txt'), str(self.ref / 'source-documents' / 'team' / 'b.txt'))
+        env = self.preview()
+        self.assertEqual(len(env['candidates']), 1)
+        res = self.apply(env['expected_preview'])
+        self.assertEqual((res['code'], res['result']['status']), (0, 'success'))
+        self.assertEqual(res['result']['candidates'], [])
+        self.assertNotIn('--rename', res['out'])
+
     def test_apply_without_a_valid_preview_is_refused_before_lock_and_transaction(self):
         exp = self.preview()['expected_preview']
         bad = [None, [], {}, 'x', 7, dict(exp, extra=1), {k: v for k, v in exp.items() if k != 'scopes'}, dict(exp, snapshot='abc'),

@@ -24,7 +24,7 @@ Mốc 4.1a đã đạt trong phạm vi ba ca text với dữ liệu mẫu. 4.1b 
 
 - 4.1 — 4.1b còn thiếu ca ngoài mẫu, đối chứng chuyên môn, ổn định khi sửa và route trên host. HANDOFF: 41B-R25, 41B-R27 và WRITER_TASK_REVISION.
 - 4.2 — Đã thử tiếp phiên trên dữ liệu mẫu; cần hoàn thiện luồng thay đổi/tiếp việc và kiểm trên bản đóng gói. HANDOFF: 41B-R16, 41B-R20 và THU_TIN_VA_TRANG_THAI_4_2.
-- 4.3 — Sửa library sync đã kiểm trên dữ liệu mẫu, chờ review độc lập. Phạm vi nguồn, bảo toàn, gián đoạn và phục hồi còn mở. HANDOFF: SUA_LIBRARY_SYNC_4_3.
+- 4.3 — Sửa library sync đã qua review độc lập ngày 03/12 (đạt có giới hạn; Reviewer sửa thêm một lỗi hiển thị ở bảng điều khiển). Phạm vi nguồn, bảo toàn, gián đoạn và phục hồi còn mở. HANDOFF: SUA_LIBRARY_SYNC_4_3.
 - 4.4 — Cần kiểm Word, Excel, HTML theo host thật; Excel173 còn thiếu tính, lưu, mở lại và in bằng Excel thật. HANDOFF: GPT_WORKER 41B-R22, R23 và Learning Excel173.
 - 4.5 — Sau L1/L2 cần candidate và gate/review đúng bytes mới. Còn luồng 4.1–4.2 trên gói, T39/host (gồm Python 3.8 local), license, artifact54 và quyền phát hành. HANDOFF: KIEM_ZIP_BCE52F1 và HOAN_THIEN_NGOAI_ROADMAP.
 - 4.6 và §5 — Chưa chạy phản hồi người dùng. Gói kế toán đang thử nội bộ: H01 sai thư mục; A-R01-1 trượt do tạo file; đang chờ B-R01-1. HANDOFF: ACCOUNTING_NATIVE_ADOPTION ngày 02/12.

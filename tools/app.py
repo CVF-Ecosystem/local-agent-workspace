@@ -775,6 +775,9 @@ def library_sync_action(p, apply):
             next_actions=['Chạy / Run: python -m pip install openpyxl'])}
     changed = result['bytes'] is not None
     if apply:
+        # Ứng viên đổi tên được tính trước khi ghi; sau khi ghi, đường dẫn mới đã thuộc ID khác nên lệnh --rename không còn dùng được.
+        # Rename candidates were computed before the write; afterwards their new paths belong to other IDs, so the --rename commands are void.
+        result = dict(result, candidates=[])
         label = (('Source index updated.' if en else 'Đã cập nhật sổ nguồn.') if changed else ('Source index unchanged.' if en else 'Sổ nguồn không đổi.'))
     else:
         label = (('Source index preview.' if en else 'Xem trước cập nhật sổ nguồn.') if changed else ('Source index unchanged.' if en else 'Sổ nguồn không đổi.'))
