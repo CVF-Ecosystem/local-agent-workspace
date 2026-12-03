@@ -676,6 +676,8 @@ Bổ sung25/10 — cùng T2: external finding F-HTML-01 đã tái hiện và s�
 
 Ngoài lần hấp thu: TVPL/ttport và skill riêng chờ intake riêng; T5 chưa có patch được review. Commit/CI/RC mới/publication không được mở bởi quyền sửa này. V0–V5WITH_LIMITS, V6 người thậtNOT_RUN, V7 RC4subset đãcôngbố, CI3/5 và host/môi trường chưa đo giữ nguyên; hoàn tất delta không đóng toàn V7/roadmap/stable. Bộ bảo vệ source/template/userdata hiện có phải được giữ, mọi điều kiện chưa kiểm vẫn ghi rõ trong HANDOFF.
 
+Đợt tiếp nhận riêng Dung_SATESCO ngày 03/12/2026 đã xử lý 11/11 ứng viên. Bốn phần hướng dẫn được tích hợp trong html-reports 1.5, process-mapping 1.3, excel-html-viewer 1.5 và excel-workbooks 1.3. Reviewer đã duyệt tám file VI/EN; kiểm gói sạch, tạo mới và nâng cấp có sửa riêng đã đạt trong phạm vi đó. Các quyết định còn lại và bằng chứng ở [hồ sơ đợt 1 r3](../working/tiep_nhan_Dung_SATESCO_dot1/r3/RESULT.md) và mục r3 trong HANDOFF. Mốc này không bao gồm TVPL/ttport, cài host hoặc phát hành.
+
 ## Nghiệm thu và giữ hướng
 
 **Bắt buộc khi giao việc:** áp dụng quy tắc10 của AGENTS và mục8.3 roadmap nền: nêu mốc sản phẩm/đầu ra/điều kiện đạt; đối chiếu toàn bộ phần đã đạt và còn thiếu của mốc, kể cả bị chặn/hoãn/chưa kiểm hoặc ngoài lần giao; chỉ rõ lần giao đóng phần nào và toàn bộ phần còn lại sau bàn giao. Ghi ngay tại hàng/brief trong HANDOFF, không lập sổ hay tranche mới. Brief thiếu đối chiếu thì hoàn thiện trước khi giao thi công; nhận kết quả phải cập nhật trạng thái mốc, không đồng nhất xong tranche với đạt mốc.

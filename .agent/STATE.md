@@ -19,6 +19,7 @@ Hoàn thiện LAW thành văn phòng ảo trung tâm: Main nhận việc, đánh
 
 ## Current artifact
 
+- 03/12: Đã xử lý 11/11 skill đề cử Đợt 1 Dung_SATESCO và tích hợp phần hướng dẫn vào 4 skill LAW, có bản Việt và Anh. Đã kiểm project tạo mới, nâng cấp và bảo toàn bản sửa riêng. Kết quả và phần còn chặn ở `working/tiep_nhan_Dung_SATESCO_dot1/r3/RESULT.md`. Chưa phát hành. Chủ kho Drive phụ trách 34 dòng pháp luật.
 - Roadmap chính: roadmap/ROADMAP_VAN_PHONG_NGHIEP_VU.md (r8, coverage 4.1 ở §3.1). Tóm tắt tiến độ: roadmap/CATALOG_CAU_TRUC_VA_TIEN_DO.md.
 - Hồ sơ ba ca OFFICE41: working/office-flow-quality-20261106/ (RUN.json, REVIEW.md, reports/, letters/).
 - Hồ sơ Excel173: working/excel-workflow-quality-20261029/ (bản sửa ở repair-20261105/).

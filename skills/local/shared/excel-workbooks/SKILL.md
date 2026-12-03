@@ -7,7 +7,7 @@ description: >-
   spreadsheet-check. Kích hoạt khi người dùng nói: “sổ theo dõi”, “form nhập liệu Excel”,
   “báo cáo tự tổng hợp”, “phụ lục Excel”, “bảng điều hành trong Excel”.
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Dựng sổ và báo cáo bằng Excel
@@ -63,12 +63,16 @@ Phân biệt rõ hạng mục đầu tư mới với tài sản đã có; tên g
   `01_MAU` (chỉ mẫu trống), `02_DU_LIEU\<năm>\`, `03_BAO_CAO_IN` (PDF đã trình ký), `_LUU_TRU` (bản cũ), `HUONG_DAN_SU_DUNG.txt`.
   Thư mục này chỉ chứa file đã chuẩn hóa; file thô để ngoài.
 - Người dùng gửi lại file: chọn theo revision canonical đã tiếp nhận, phạm vi công việc và quyền được cấp. Hash (kể cả md5) chỉ nhận diện nội dung; thời điểm sửa chỉ là tín hiệu, không xác định bản hiện hành. Nếu thiếu hoặc mâu thuẫn thông tin, không tự chọn hoặc ghi đè; cần xác nhận.
-- Sửa sổ ĐANG DÙNG (đã có danh sách chọn, định dạng có điều kiện kiểu mới): không mở rồi lưu lại bằng openpyxl vì có thể mất danh sách chọn;
-  sửa trực tiếp XML trong file, xem `references/openpyxl-notes.md` mục "Sửa trực tiếp XML". Bản cũ vào `_LUU_TRU` trước khi ghi.
+- Khi sửa sổ đang dùng có danh sách chọn hoặc định dạng có điều kiện kiểu mới, giữ nguyên file nguồn vì thao tác mở rồi lưu bằng openpyxl có thể làm mất
+  danh sách chọn. Nếu cần sửa trực tiếp XML để giữ các tính năng này, chỉ thao tác trên bản sao làm việc rồi xuất sang đích mới. Xem
+  `references/openpyxl-notes.md` mục "Sửa trực tiếp XML". Thực hiện trong phạm vi quyền đã cấp.
 - Dữ liệu người dùng nhập sai chỗ (đối tượng sai sheet, số nằm sai cột, mốc thời gian viết trong ghi chú): tách bằng script từ giá trị, chuyển
   đúng cột/sheet; giá trị suy luận ghi "cần xác nhận" ở ghi chú, không bịa giá trị không có căn cứ.
 
 ## Trước khi giao
+
+Khi xuất bản mới, chọn đích riêng và dùng cách ghi tạo mới có kiểm soát trùng tên tại lúc xuất. Đích đã tồn tại thì dừng và chọn tên mới.
+Giữ nguyên file nguồn. Với thay đổi cấu trúc, kiểm các tham chiếu và đối tượng Excel bị ảnh hưởng trên bản kết quả.
 
 Tính lại công thức và xác nhận không còn lỗi (`#NAME?`, `#REF!`...), render ra ảnh hoặc PDF để xem bảng nhiều cột nhất,
 kiểm tra khi dữ liệu đầy tải. Nói rõ phần chưa thử (ví dụ chưa mở bằng Excel thật).

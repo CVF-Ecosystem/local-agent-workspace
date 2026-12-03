@@ -6,7 +6,7 @@ description: >-
   nguồn. Kích hoạt khi người dùng nói: “sơ đồ quy trình”, “bảng bước”, “RACI”,
   “flowchart”, “ai làm gì ở bước nào”.
 metadata:
-  version: "1.1"
+  version: "1.3"
 ---
 
 # Mô tả quy trình bằng bảng và sơ đồ
@@ -35,6 +35,16 @@ Chọn dạng theo nơi dùng:
 - **Mermaid** cho Markdown hoặc trang xem được Mermaid. Word và nhiều phần mềm không
   hiển thị trực tiếp; khi cần dán vào Word, tạo ảnh hoặc SVG.
 - **SVG hoặc HTML một file** khi cần xem offline hoặc in.
+
+Khi quy trình đi qua nhiều đơn vị và điểm bàn giao khó đọc, có thể dùng sơ đồ làn với mỗi làn là một vai trò có trong
+nguồn. Gắn mã bước ở bảng vào khối tương ứng. Nếu cùng giao bảng bước và sơ đồ, dùng chung một danh sách bước và đối
+chiếu hai đầu ra sau khi sửa. Ghi nhãn từng nhánh theo nguồn, kể cả nhánh quay lại. Nếu thiếu điều kiện hoặc đích đến,
+ghi “cần xác nhận” tại chỗ thiếu và giữ rõ đó là nhánh chưa xác định.
+
+Nếu Word cần chỉnh sửa trực tiếp, có thể dùng bảng Word với cột theo vai trò và cột “Tiếp theo” ghi đích của từng nhánh.
+Kiểm khi mở hoặc in rằng các nhãn và đích đều đọc được. Giữ cách trình bày hiện có nếu nó đã đáp ứng nhu cầu; bảng bước
+thường đủ cho quy trình đơn giản. Các bản HTML tĩnh dùng hướng dẫn điều hướng và in của `html-reports` khi phù hợp.
+Việc lập sơ đồ không làm phát sinh quyền thu, lưu hoặc xuất tên, đơn vị hay nội dung góp ý của người đọc.
 
 ```mermaid
 flowchart TD

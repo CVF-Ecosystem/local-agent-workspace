@@ -1,5 +1,31 @@
 # HANDOFF
 
+## 03/12/2026 — Absorb skills Dung_SATESCO / triển khai toàn đợt / r3
+
+**Đã khép mốc xử lý 11/11 ứng viên Đợt 1.** Tích hợp ADD_MISSING_PART cho html-reports 1.5, process-mapping 1.3, excel-html-viewer 1.5 và excel-workbooks 1.3. Hai Worker Sol chuẩn bị phần A/B, Terra kiểm phần C, Reviewer Sol 6.2 Medium duyệt exact bytes A/B sau sửa, Main kiểm gói và tích hợp. Cấu hình là lựa chọn gọi của operator, chưa có telemetry backend. Notes của chỉ mục gốc, template và hồ sơ xuất xứ song ngữ đã cập nhật; không đưa script thử vào gói. Kết quả tạo mới/nâng cấp, hash và từng quyết định nằm tại `working/tiep_nhan_Dung_SATESCO_dot1/r3/RESULT.md`. Các hạng mục thiếu quyền tài sản, đối chứng nghiệp vụ, thẩm định tài chính, host hoặc revision chuẩn vẫn chặn việc nhận thêm; chưa phát hành, không đổi mốc sản phẩm chung.
+
+Terra phụ trách riêng việc chuẩn bị và kiểm phần 3D của Main (demo 3D/2D, dashboard 3D) tại r3/c; Main giữ quyền tích hợp.
+
+Operator giao xử lý toàn bộ roadmap absorb skills. Owner tích hợp Codex. Mốc là quyết định theo từng thành phần của 11 ứng viên r2 sau thi công, kèm phần có thể sử dụng, revision, bằng chứng, giới hạn và phần chặn. Đã có r2 và review, 12 hash khớp; thiếu bản sửa sạch, kiểm ca thật/âm, điều kiện tiếp nhận và luồng tích hợp tương ứng. LAW thực hiện phần bổ sung hẹp và bản thử mới trong working; project nguồn chỉ đọc. Không mở quyền xuất bản hay dùng dữ liệu thật. Các owner sau chỉ ghi phần được giao trong working/tiep_nhan_Dung_SATESCO_dot1/r3, không ghi chồng. A: html-reports và process-mapping. B: excel-html-viewer, excel-workbooks, preflight, ra-soat. Main: source-library, demo 3D/2D, tài chính, kiểm thử đa agent, dashboard 3D và đối chứng office-documents. Sau đó Reviewer kiểm phần đủ điều kiện tích hợp, Main chốt phần còn lại, bao gồm nguồn/QA chuyên môn, thử host và quyền phát hành nếu cần. Các skill ngoài Đợt 1 và kho dữ liệu không thuộc mốc.
+
+## 03/12/2026 — Dung_SATESCO Đợt 1 / đánh giá trước tiếp nhận r2
+
+**Kết quả thi công phần LAW — review r2 và đính chính kèm bản r2.** Reviewer Sol 6.2 Medium đã kiểm đúng SHA r2, đồng ý giữ toàn bộ ứng viên ngoài LAW, yêu cầu ghi căn cứ ĐK3 của viewer và phân biệt kiểm tĩnh với kiểm độc lập. Codex đã đối chiếu trực tiếp các vị trí sau trong snapshot project và bổ sung bằng chứng vào đây để giữ nguyên bản đã review:
+
+- Dòng excel-html-viewer: SKILL.md:94 yêu cầu nhúng **cả workbook** làm dữ liệu mang theo bản HTML trình bày, kể cả khi chỉ trình bày vài chỉ tiêu, không có bước giới hạn dữ liệu theo quyền người nhận trong hướng dẫn đó. Đây là thiếu kiểm soát quyền ở ĐK3 cho phạm vi dùng chung. Rủi ro phát tán là hệ quả có thể xảy ra; chưa ghi nhận sự cố. Riêng scripts/check_offline_html.py:41–42 trả danh sách lỗi rỗng nếu thiếu Playwright; dòng 74 vẫn in ĐẠT nếu kiểm tĩnh không có lỗi. Đó là giới hạn bằng chứng kiểm thử.
+- Dòng excel-workbooks: Main kiểm tĩnh scripts/xlsx_xml_tools.py:409,421,80. CLI so đường dẫn với input, gọi save cho đích được chọn rồi os.replace thay file đích. Reviewer r1 cũng xác nhận phát hiện trong verdict; chưa chạy ca ghi file.
+- Dòng preflight: Main đối chiếu scripts/preflight.py:285,298,300 (danh sách rỗng trả thành công), :271,278 (tìm trên toàn văn), :48 (không kiểm mã thoát tiến trình). Dòng ra-soat-excel-sai-sot: scripts/scan_workbook.py:200,207 mở đầu ra ở chế độ w, scripts/build_register.py:322 gọi wb.save(out). Đây là kiểm tĩnh; chưa có test chạy độc lập hai skill này.
+
+Kết quả đối chiếu bản mới: 12/12 SHA thư mục nguồn còn khớp r2, kể cả skill đối chứng. Phạm vi hồ sơ đã xử lý hai yêu cầu hẹp của Reviewer bằng đính chính này. Giữ 7 REJECT_VERSION, 4 DEFER và đối chứng REUSE_NO_IMPORT. Chưa có thành phần đủ điều kiện thi công tích hợp; sửa ứng viên và làm sạch kho Drive vẫn theo owner đã ghi. Không có lần thử sản phẩm, tích hợp hay phát hành trong lượt này.
+
+Brief review r2, owner Codex: theo yêu cầu thi công khi đã thống nhất, Sol 6.2 Medium kiểm độc lập đúng SHA r2 bên dưới với A1–A4 của phản biện Claude, mã verdict và phạm vi quyết định. Đã có r1, phản biện và hash r2. Lần này đóng phần review hồ sơ nếu đạt; còn thiếu revision/bằng chứng đủ sáu điều kiện để tích hợp, việc sửa nằm ở project đề cử, dữ liệu ở chủ kho. Rà chỉ đọc, trả finding cho Main; không có phần sửa đồng thời, lượt thử sản phẩm hay thay đổi mốc phát hành.
+
+Owner tích hợp: Codex. R1 theo chỉ định của operator: Terra 6.1 High đối chiếu A1, Worker Sol 6.2 Medium đánh giá A2/A3, Reviewer Sol 6.2 Medium kiểm độc lập số liệu pháp luật, manifest A3 và đối chiếu hẹp một số kết luận A1. Claude phản biện r1 trong `roadmap/REVIEW_CLAUDE_TIEP_NHAN_DUNG_SATESCO_DOT1_2026-12-03.md`. R2 do Codex xử lý; chưa có review độc lập trên chính r2.
+
+Mốc lần này là hồ sơ đánh giá trước nhập: đã đối chiếu mã quyết định, mức bằng chứng, phạm vi kho Drive, trách nhiệm và revision. R2 có SHA thư mục, truy vấn và kết quả kiểm nhóm 34 ID. Bản lưu tại `working/tiep_nhan_Dung_SATESCO_dot1/DANH_GIA_TRUOC_TIEP_NHAN_r2.md`, SHA-256 `db6975063924f371e476f00f45d51dc998a53d6651b9fce544655a4c7455c644`. R1 giữ nguyên SHA-256 `a2570dc43e39105243a84a1d65103c3e1e2c6faac3e0aaab4fd9182e2f7a1377`.
+
+Sau bàn giao: dev Dung_SATESCO sửa và cung cấp bằng chứng nếu đề cử lại; chủ kho Drive xử lý chênh lệch dữ liệu. Chưa kiểm chạy ứng viên trong LAW, chưa đạt mốc tiếp nhận/cài/phát hành. Không thay đổi roadmap sản phẩm.
+
 ## 02/12/2026 — ACCOUNTING_NATIVE_ADOPTION / BRIEF r2 / CHỜ B-R01-1
 
 - Owner tích hợp/chấm: Codex. Đợt DEV §5 đã khớp brief r2, runbook r2, fixture hai nhánh, rubric khóa và sổ riêng arm-BC (gói 0.2.0 REVIEW). 4B đã review đạt. Không giao vai phụ trong lượt này.

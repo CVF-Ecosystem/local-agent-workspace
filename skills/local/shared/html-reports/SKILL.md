@@ -7,7 +7,7 @@ description: >-
   người dùng nói: “báo cáo HTML”, “dashboard”, “trang tổng quan chỉ số”, “báo cáo định kỳ
   dạng web”.
 metadata:
-  version: "1.3"
+  version: "1.5"
 ---
 
 # Báo cáo HTML gọn nhẹ
@@ -90,6 +90,17 @@ của đơn vị (tên, người ký) để ở skill riêng của project, khô
 trình chiếu) rồi đưa 2 - 3 phương án, mỗi phương án một dòng mô tả: xanh navy (mặc định, trang trọng), xanh dương sáng (nội
 bộ, hiện đại), xám trung tính (kỹ thuật, pháp lý), đỏ rượu (phân tích, phản biện). Người dùng đưa mã màu hoặc logo thì dùng
 đúng màu đó và kiểm độ tương phản chữ trên nền ở cả chế độ sáng và tối.
+
+### Điều hướng và in báo cáo dài
+
+Giữ bố cục một trang khi người đọc cần xem hoặc so sánh các mục cạnh nhau. Khi tài liệu có nhiều mục dài được đọc riêng,
+cân nhắc mục lục theo nhóm hoặc khung chỉ hiện mục đang xem. Dùng mã mục ổn định trong liên kết nội bộ nếu cần mở thẳng
+đúng chỗ. Trên màn hẹp, đưa điều hướng lên trước nội dung, bỏ cố định nếu che nội dung và kiểm phần tràn ngang.
+
+Nếu mục được ẩn, chỉ đo và vẽ thành phần phụ thuộc kích thước (như đường nối SVG) sau khi hiện mục; đo lại khi đổi kích
+thước vùng chứa. Nếu phạm vi in là cả báo cáo, dùng chế độ in để hiện các mục thuộc phạm vi đó và vẽ lại phần cần đo.
+Kiểm bản in có đủ nội dung, không che hoặc cắt phần cần đọc; sau khi in hoặc hủy in, giữ lại mục người đọc đang xem.
+Nếu dùng PDF hoặc ảnh để tự kiểm, giữ chúng riêng khỏi file giao.
 
 ### Làm lại giao diện một công cụ có sẵn
 

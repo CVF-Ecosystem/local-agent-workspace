@@ -144,3 +144,7 @@ Checks cover the final section and dominant font/size; PASS certifies neither fu
 The local skill_regression grader version was not accepted: quotation/context checks, missing scenarios and Excel recalculation status
 were not strong enough to serve as a reliable gate. Word checks/tests were accepted separately. Real AI-host routing and real users remain untested.
 Installer host mappings, TVPL/ttport integrations, private skills and Excel-XML editing scripts were not accepted in this intake.
+
+## Guidance from the internal skill review on 3 December 2026
+
+Four additions were rewritten against the LAW baseline and recorded as ADD_MISSING_PART. html-reports 1.5 covers navigation and printing for long reports. process-mapping 1.3 checks handoffs and branch destinations. excel-html-viewer 1.5 limits shared data and covers local retention and offline checks. excel-workbooks 1.3 protects the destination when producing a new revision. The additions preserve existing triggers and ship as Vietnamese and English Markdown. Synthetic checks covered Chromium, Word documents rendered in LibreOffice, and create-only output on Windows. AI-host routing, desktop Excel/Word and physical printing remain untested.

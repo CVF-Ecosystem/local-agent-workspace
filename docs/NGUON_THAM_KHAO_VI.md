@@ -142,3 +142,7 @@ Checker chỉ kiểm section cuối và phông/cỡ chủ đạo; PASS không ch
 Không nhận bộ skill_regression local phiên bản này: đối chiếu trích đoạn/ngữ cảnh, ca thiếu và tình trạng tính Excel chưa đủ để làm cổng đáng tin.
 Bộ kiểm và test Word được nhận riêng; chưa thử routing trên host AI hoặc người dùng thật. Ánh xạ host trong installer, tích hợp TVPL/ttport,
 skill riêng và các script sửa XML Excel chưa được tiếp nhận trong lần này.
+
+## Bổ sung từ đợt rà soát skill nội bộ ngày 03/12/2026
+
+Bốn phần hướng dẫn được viết lại trên bản LAW và ghi nhận theo mã ADD_MISSING_PART. html-reports 1.5 hướng dẫn điều hướng và in báo cáo dài; process-mapping 1.3 đối chiếu điểm bàn giao và đích từng nhánh; excel-html-viewer 1.5 giới hạn dữ liệu chia sẻ, lưu trên máy và kiểm offline; excel-workbooks 1.3 bảo vệ đích khi xuất bản mới. Mỗi phần giữ nguyên phạm vi kích hoạt của skill hiện có. Bản giao chỉ bổ sung Markdown tiếng Việt và tiếng Anh. Các phép thử dùng dữ liệu giả trên Chromium, Word render bằng LibreOffice và thao tác file mới trên Windows. Chưa kiểm host AI tự chọn skill, Excel/Word Desktop và máy in vật lý.

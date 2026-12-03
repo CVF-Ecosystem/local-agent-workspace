@@ -8,7 +8,7 @@ description: >-
   says: “tracking workbook”, “Excel data-entry form”, “self-summarising report”, “Excel
   appendix”, “dashboard inside Excel”.
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Building workbooks and reports in Excel
@@ -63,12 +63,16 @@ Separate new investment from assets already owned; a shortened label that can be
   `01_TEMPLATE` (blank template only), `02_DATA\<year>\`, `03_PRINTED` (signed PDFs), `_ARCHIVE` (old versions), `USER_GUIDE.txt`.
   This folder holds only standardised files; raw files stay outside.
 - When the user sends a file back: compare md5 and modification time with the existing copies to know which is newest (it may be saved in the wrong place, for example the template folder).
-- Changing a book ALREADY IN USE (with modern dropdowns or conditional formats): do not open and re-save it with openpyxl, which can drop the dropdowns;
-  edit the XML inside the file directly, see `references/openpyxl-notes.md` section "Editing the XML directly". Put the old version in the archive before writing.
+- Preserve the source when editing a workbook in use that has modern dropdowns or conditional formats, since re-saving with openpyxl can drop dropdowns.
+  If an XML edit is needed to preserve those features, make it only on a working copy and write the result to a new destination. See
+  `references/openpyxl-notes.md`, "Editing the XML directly". Work within the existing authorization.
 - Data entered in the wrong place (object on the wrong sheet, numbers in the wrong column, times written in a note): split it with a script from the values and move it to the
   right column/sheet; inferred values are marked "needs confirmation" in the note; never invent values without a basis.
 
 ## Before delivery
+
+When producing a new revision, choose a separate destination and use create-only output that refuses a collision at publication. If the destination exists,
+stop and choose a new filename. Preserve the source file. For structural changes, verify affected references and Excel objects in the resulting workbook.
 
 Recalculate and confirm there are no errors (`#NAME?`, `#REF!`...), render to an image or PDF and look at the widest table, test with a full load.
 State what was not tried (for example, not opened in real Excel).

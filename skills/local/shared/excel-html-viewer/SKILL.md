@@ -7,7 +7,7 @@ description: >-
   data-charts. Kích hoạt khi người dùng nói: “dashboard đọc file Excel”, “xem số liệu trực
   quan từ Excel”, “công cụ HTML chạy offline”, “bảng điều hành đọc Excel”.
 metadata:
-  version: "1.3"
+  version: "1.5"
 ---
 
 # Công cụ HTML đọc file Excel
@@ -27,6 +27,13 @@ thì xem `excel-workbooks`; biểu đồ xem `data-charts`; báo cáo từ dữ 
   Giữ mã nguồn dựng cạnh sản phẩm (hoặc nói người dùng sao lưu), vì thư mục làm việc tạm có thể mất.
 - Không tin giá trị công thức lưu trong file (file tạo bằng openpyxl không có giá trị tính sẵn): tự tính lại từ dữ liệu gốc,
   bỏ qua ô công thức chưa có giá trị. Công cụ chỉ đọc, không ghi ngược vào file.
+
+## Khi chia sẻ HTML có dữ liệu kèm theo
+
+Khi giao công cụ tương tác, giao công cụ riêng và để người nhận tự nạp workbook được phép mở. Dùng `html-reports` cho báo cáo dữ liệu cố định. Nếu giao một bản trích,
+xác nhận người nhận được phép xem từng trường, dòng, tiêu đề và siêu dữ liệu sẽ giao. Kiểm cả mã nguồn HTML đã tạo. Bản chia sẻ chỉ chứa dữ liệu
+đã duyệt và không nhúng workbook nguồn, sheet ẩn, công thức, tên tệp nội bộ hoặc dữ liệu ngoài bản trích. Bản này không đọc, ghi hoặc khôi phục
+dữ liệu từ bộ nhớ trình duyệt.
 
 ## Chịu được dữ liệu và tên gọi không chuẩn
 
@@ -68,13 +75,13 @@ biểu tượng và chữ, một trục, có chú giải và bảng số.
   Đọc từng file, gắn tên file vào mỗi bản ghi, gộp lại rồi mới kiểm tra (trùng khóa GIỮA các file là lỗi, báo kèm tên hai file).
 - Chọn kỳ nhanh Tháng / Quý / Năm và Từ ngày – Đến ngày; kỳ dài hơn một tháng thì thêm bảng tổng hợp theo tháng. Biểu đồ có
   giới hạn (ví dụ dòng thời gian ≤ 25 mục, xếp hạng 20 mục đầu) phải ghi chú khi bị cắt.
-- Nhớ lần nạp gần nhất: lưu dữ liệu thô đã cắt gọn và thời điểm nạp vào `localStorage` (bọc `try/catch`, trang vẫn chạy khi
-  không lưu được). Nhãn ngắn "N file dữ liệu · nạp lúc …", tên file để trong chú thích khi rê chuột. Nói rõ khi giao: không tự đọc
-  lại Excel khi file đổi, chỉ nhớ trên máy và trình duyệt đó. Cần giữ cả file đính kèm hoặc dữ liệu lớn (vài MB trở lên) thì
-  dùng IndexedDB thay cho `localStorage` (giới hạn khoảng 5 MB), cũng bọc `try/catch`.
+- Công cụ tương tác riêng mặc định giữ dữ liệu trong phiên đang mở. Chỉ bật nhớ và khôi phục lần nạp khi người dùng cho phép lưu rõ phạm vi dữ liệu,
+  máy và thời hạn lưu. Chỉ lưu dữ liệu đã cắt gọn trong phạm vi đó. Nếu lưu hoặc đọc lại thất bại, báo rõ và vẫn cho nạp file. Hiện thời điểm dữ liệu
+  được nạp trước đó và cho người dùng xóa dữ liệu công cụ đã lưu. Khi tắt chế độ nhớ hoặc hết quyền lưu, không đọc lại dữ liệu cũ và xóa bản lưu của công cụ.
+  Công cụ không tự đọc lại Excel khi file đổi.
 - Chống trùng bản ghi theo mã hoặc số hiệu: chuẩn hóa trước khi so (bỏ khoảng trắng, thống nhất hoa thường, NFC, thống nhất
   dấu gạch "-" và "–"), ví dụ "12/2024/nđ-cp" và "12/2024/NĐ-CP " là một.
-- Khi người dùng đã dùng dữ liệu thật thì bỏ nút dữ liệu mẫu; màn đầu là "Chưa có dữ liệu" kèm hướng dẫn nạp.
+- Khi người dùng đã dùng dữ liệu thật thì bỏ nút dữ liệu mẫu. Nếu chưa có dữ liệu được phép khôi phục, màn đầu là "Chưa có dữ liệu" kèm hướng dẫn nạp.
 - Thông báo nạp chỉ ghi số file và số lỗi; không liệt kê tên từng file (rối khi nhiều file).
 
 ## Đối soát chéo giữa các bảng
@@ -86,5 +93,12 @@ bản ghi cha) thì báo cảnh báo, có ngoại lệ ghi rõ. Dùng cùng quy 
 
 ## Kiểm thử và giới hạn khi giao
 
-Danh sách kiểm thử: `references/test-checklist.md`. Khi giao, nói rõ: công cụ chỉ xem, không sửa file, không tự cập nhật (mở lại mỗi lần),
-không lưu lịch sử; số liệu chỉ có ý nghĩa sau khi dữ liệu nhập đã được kiểm kê và chuẩn hóa; phần chưa thử (trình duyệt nào, Excel thật).
+Áp dụng `references/test-checklist.md` theo chức năng cần giao. Các mục về nạp workbook chỉ áp dụng cho công cụ đọc file. Mục 11 về khôi phục lần nạp
+chỉ áp dụng khi đã cho phép và bật chế độ nhớ. Sau khi dùng dữ liệu thật, tải lại công cụ tương tác ở chế độ mặc định phải về màn "Chưa có dữ liệu".
+
+Kiểm tĩnh mã nguồn, sau đó chạy file khi ngắt mạng trên trình duyệt đích. Đối chiếu dữ liệu, kiểm các chức năng cần giao và kiểm không có yêu cầu tài nguyên mạng.
+Thiếu môi trường để chạy thì ghi "chưa chạy kiểm offline". Nếu chạy mà gặp lỗi, không hiển thị đúng dữ liệu hoặc thấy yêu cầu tài nguyên mạng thì ghi
+"kiểm offline không đạt" kèm lỗi, rồi sửa và kiểm lại trước khi giao. Kiểm tĩnh không thay được lần chạy này.
+
+Khi giao, nêu công cụ chỉ xem, cách nạp lại khi Excel thay đổi, công cụ có nhớ lần nạp gần nhất hay không và phần chưa thử, gồm trình duyệt hoặc Excel thật.
+Kiểm kê và chuẩn hóa dữ liệu nhập trước khi dùng số liệu.

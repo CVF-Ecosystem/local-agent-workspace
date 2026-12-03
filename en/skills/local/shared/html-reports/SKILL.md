@@ -6,7 +6,7 @@ description: >-
   multi-section reports, not web apps or deployed dashboards. Triggers when the user says:
   “HTML report”, “dashboard”, “metrics overview page”, “periodic report as a web page”.
 metadata:
-  version: "1.3"
+  version: "1.5"
 ---
 
 # Lightweight HTML reports
@@ -89,6 +89,19 @@ When the organisation has no colours of its own, do not ask an open "which colou
 for management; modern internal; technical; projected on screen), then offer 2 - 3 options with one line each: navy (default,
 formal), bright blue (internal, modern), neutral grey (technical, legal), burgundy (analysis, review). When the user gives colour
 codes or a logo, use exactly those colours and check text-on-background contrast in both light and dark mode.
+
+### Navigation and printing for long reports
+
+Keep a single-page layout when readers need to view or compare sections together. When the document has several long
+sections that readers use separately, consider a grouped contents list or a view that shows one section at a time. Use
+stable section IDs in internal links if readers need to open a section directly. On narrow screens, put navigation
+before the content, unpin it if it obscures content, and check for horizontal overflow.
+
+If a section is hidden, measure and draw components that depend on layout, such as SVG connectors, once the section
+is visible. Measure again when the container changes size. If printing the full report, show the sections in scope in
+print mode and redraw components that need new measurements. Check that print includes the required content without
+clipping or obscuring it. Restore the active section after printing or canceling. Keep PDFs or images used for QA
+separate from the files delivered to readers.
 
 ### Restyling an existing tool
 
