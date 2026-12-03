@@ -1,5 +1,12 @@
 # HANDOFF
 
+## 02/12/2026 — ACCOUNTING_NATIVE_ADOPTION / BRIEF r2 / CHỜ B-R01-1
+
+- Owner tích hợp/chấm: Codex. Đợt DEV §5 đã khớp brief r2, runbook r2, fixture hai nhánh, rubric khóa và sổ riêng arm-BC (gói 0.2.0 REVIEW). 4B đã review đạt. Không giao vai phụ trong lượt này.
+- 10:33:38, Main chụp hai CSV ở arm-A trước H01. Báo cáo và bằng chứng ở `working/accounting-native-audit-20261129/results/`; H01/before.json SHA-256 `86aef20a8c1630ca2c72c65ed77c3246dbf58e192565715ceec0fecf74d8b3a7`. Đã lưu câu trả lời H01. Thread mở ở kho LAW thay vì arm-A, nên delta 0 ở arm-A chỉ áp dụng cho arm-A. Operator xác nhận thấy và chọn được Accounting trên UI; câu trả lời nêu accounting:accounting, chưa có dấu gọi khi chạy hoặc model. Desktop 2/10, 0 chạy lại. A-R01-1 có ba câu trả lời cùng thread theo operator, số khớp nhưng trượt cứng vì thêm file; không dùng skill theo tác tử, chưa có dấu gọi. Hai CSV giữ nguyên. Main di chuyển nguyên file sang results/A-R01-1 sau bản chụp after và kiểm arm-A về đúng hai CSV. Đã chụp trước B-R01-1 ở arm-BC (328 file), đã gửi prompt và đường dẫn. Trần 120 phút tính cả khoảng 14 phút chuẩn bị trước.
+- Lượt này thu H01 trước rồi R01/G03 theo thứ tự runbook; thiếu khả năng chọn Accounting thì chỉ chạy C. Còn R02/P01/L01/L02/W01/F01, thẩm định chuyên môn, sáu điều kiện intake, quyết định phần bổ sung và các mốc 4.1b–4.6. Kết quả hiện tại chưa có bằng chứng đọc ngoài nhánh.
+
+
 ## 01/12/2026 — WRITER_TASK_REVISION / BRIEF r1 / READY_TO_ASSIGN (owner khi giao: Codex)
 
 - Operator 01/12 "xác nhận" hướng A cho vòng sửa route sản phẩm (ghi đè hẹp TASK.json của Main qua writer có `expected_before` + backup). Bản ghi `working/office-route-grant-20261201/OPERATOR_CONFIRMATION_R28.md`.
