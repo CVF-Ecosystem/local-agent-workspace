@@ -4,7 +4,7 @@
 
 **Owner:** khi được giao, Codex là owner tích hợp duy nhất.
 
-**Trạng thái:** BRIEF r1 / READY_TO_ASSIGN.
+**Trạng thái:** BRIEF r2 / ASSIGNED 03/12/2026 (r2 bổ sung mục 5; mục 5 thắng khi khác mục 1–4).
 
 **Ngoài phạm vi:** gói kế toán; OpenAI API; `.agent/EXECUTION_PROFILE.json` và grant (Claude làm sau, có review); `working/office-route-grant-20261201/`, `working/office41b-run27-20261201/`; `publish_new`; đổi schema sổ thư viện; brief SUA_LIBRARY_SYNC_4_3 (riêng).
 
@@ -34,3 +34,14 @@
 - Commit và push lên `main` (không tag, không release).
 - Mục HANDOFF `WRITER_TASK_REVISION / BRIEF r1 / DONE_PENDING_REVIEW`: thiết kế, tool name, quyền tối thiểu cho grant, diff tóm tắt, lệnh + exit, đã kiểm/chưa kiểm, phần còn lại theo mục 1.
 - Đổi writer, contract và quyền nên cần review độc lập (Claude Main gọi Opus 5.5 Medium) trước khi dùng cho grant. Ghi đúng model/effort Codex dùng.
+
+## 5. Bổ sung r2 (Claude Main, 03/12/2026, khi giao)
+
+Operator 03/12: "Giao Codex brief WRITER_TASK_REVISION ngay". Main đối chiếu lại trước khi giao và bổ sung:
+
+1. **Tệp máy bị ghim hash.** Khai tool "theo cách `context_update`" là sửa `.cvf/contracts/v3/control.schema.json`. File này là phần tử đầu của `CVF_MACHINE` (`tools/check_package.py:247–249`, 11 file). Bộ ghim nâng cấp theo thứ tự (HANDOFF GHIM_THEO_THU_TU) so raw SHA-256 của 11 file đó; đổi bytes một file là phải thêm bộ ghim mới qua đúng cơ chế đã review, ảnh hưởng đường nâng cấp project từ rc1/rc2/rc4/rc5.
+   - **Pha A (thiết kế, chưa ghi file nào trong `.cvf/`):** xác định có cách cho grant tham chiếu writer mà **không** đổi bytes 11 file `CVF_MACHINE` không. Nếu có, làm theo cách đó.
+   - **Nếu bắt buộc phải đổi file `CVF_MACHINE` (kể cả schema, routing policy, checker v3):** dừng sau pha A, ghi vào HANDOFF: file nào, diff tối thiểu dự kiến, hệ quả với bộ ghim và các đường nâng cấp đã cam kết, cách thêm bộ ghim. Báo operator; chỉ làm tiếp khi Main và operator xác nhận trong hội thoại. Không nới guard, không sửa pin để test đạt.
+2. **Review:** thay đổi writer, contract và quyền thuộc nhóm G-00–G-04 ở §8.4 nên Reviewer dùng mức **High** (Opus 5.5 High hoặc GPT Sol High qua tín dụng OpenAI của operator, còn 99 USD, hạn 02/01/2027), không phải Medium như mục 4. Main chọn Reviewer khi Codex bàn giao.
+3. **Trạng thái kho trước khi làm:** thay cho mục 2 dòng đầu: HEAD trùng `origin/main` và `git status --short` sạch. Nếu còn file của Claude chưa commit (ví dụ `.agent/HANDOFF.md`, `archive/maintainer/HANDOFF_ARCHIVE_2026-1*.md`), dừng và nhắc operator để Claude commit trước; không stage hay commit thay. Khi commit, chỉ `git add` đúng đường dẫn của lượt này.
+4. **Mốc không đổi** so với mục 1. Bổ sung phần còn lại: nếu phải ghim bộ hash mới thì còn kiểm đường nâng cấp từ các ZIP đã công bố và candidate mới cho 4.5.
