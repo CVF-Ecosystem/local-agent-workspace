@@ -208,6 +208,28 @@ class BehaviourGateDurableDiagnosticsTests(unittest.TestCase):
                 self.assertFalse(any(r['event'] == 'test_start' for r in records))
 
 
+class PackageGuideBudgetTests(unittest.TestCase):
+    def test_oversized_guides_warn_without_blocking_release_check(self):
+        with tempfile.TemporaryDirectory(prefix='package-guide-budget-') as directory:
+            pkg = Path(directory) / 'pkg'
+            cp.materialize(pkg, branding=False)
+            messages = []
+            for rel in ('AGENTS.md', 'en/AGENTS.md', 'roles/office/MAIN.md'):
+                path = pkg / rel
+                limit = cp.GUIDE_SIZE_LIMITS[rel]
+                with path.open('ab') as stream:
+                    stream.write(b'\n' * max(1, limit + 1 - path.stat().st_size))
+                messages.append('%s: %d byte, vượt ngân sách %d byte.' % (rel, path.stat().st_size, limit))
+
+            result = run_tool(pkg, 'check_package.py', '--release', '--result-json')
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            human, env = envelope(result)
+            self.assertEqual((env['code'], env['status']), (0, 'success'))
+            for message in messages:
+                self.assertIn('Cảnh báo: ' + message, human)
+                self.assertIn({'severity': 'warning', 'message': message}, env['findings'])
+
+
 class ReleaseGateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

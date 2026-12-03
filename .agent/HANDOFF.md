@@ -1,5 +1,14 @@
 # HANDOFF
 
+## 03/12/2026 — HOAN_THIEN_NGOAI_ROADMAP / L2 đạt / L3 chờ điều phối
+
+- Codex tích hợp trên baseline `828efb4`. Commit `e2bc0f2` chuyển quy tắc, commit chứa mục này (`Warn when LAW agent guides exceed their byte budgets`) thêm cảnh báo và test riêng. Brief r1 đúng SHA ở mục giao bên dưới. Trước commit đầu, một lệnh Select-String dùng sai tham số đường dẫn; đã kiểm lại bằng -LiteralPath/-Pattern và xác nhận HANDOFF không đổi từ baseline tới commit đó.
+- Đã chuyển nguyên văn từ AGENTS VI/EN lần lượt 4.435/3.851 byte, SHA cũ = SHA thân file mới: `6d3e574b8694a996ba37b6b864f9519f108ef012cc116ddd52fc3d4a67927f7c` / `8068c1185d3bf6ad9b9745ff79601bf62c615710649281621f16c4a6adfa32e4`. SHA toàn file mới có dòng nguồn: `8907564d56d1e4afc6638961d9fa41ce7c59d0b25eb87f9346b2ebd70c7e5fc9` / `e6b6952aa3612e81d0f57c901f3436d9c6c15b23bd6a4c3cc9f7fa6de960ed52`.
+- Bản nguồn VI 26.978→22.994 và EN 23.426→19.961 byte; bản chiếu gói VI 26.987→23.003 và EN 23.435→19.970. Hai file roadmap ngoài gói. Mười quy tắc, toàn bộ bytes ngoài section, PAIRS và ba pin mỗi bản giữ nguyên; đã sửa một dẫn chiếu trong amendment packet. Ngưỡng byte cho VI/EN/MAIN lần lượt 25.293, 21.957 và 69.944, chỉ WARN khi vượt. MAIN tại HEAD 63.586 byte.
+- Worker phần cảnh báo và Reviewer độc lập là hai phiên riêng được gọi với Sol 6.2 High. Quan sát một phiên Worker mới đã mở đầy đủ quy tắc bảo trì trước lần ghi đầu. Reviewer PASS, không yêu cầu sửa; token, chi phí, cấu hình backend thực tế UNKNOWN. Không có phép đo hành vi agent văn phòng.
+- Kiểm đúng bảy file L2 trên checkout Windows/Python 3.11 riêng. `python -X utf8 -B tools/check_package.py` thường và `--release` đều exit 0 (0 cảnh báo); `build_guides_html.py --check` exit 0. Ca vượt cả ba ngưỡng qua CLI trả cảnh báo human/JSON, exit 0. `python -X utf8 -B -m unittest discover -s tests -v` exit 0: 1.852 test, 9 skip, 0 lỗi; package_v3 42/42, upgrade_lifecycle 20 đạt + 1 skip. Tám ca file symlink bị giới hạn quyền Windows, một ca dành cho ngoài Windows. Không đổi pin nâng cấp. Log cục bộ trong TEMP `law-l2-d5f89a-suite.log`, SHA-256 `65c17c2f11f111900bb12030d5d946cf2ad7a326bca56a7a96b97f29813491a2`. Chưa push; chưa có CI trên hai commit L2.
+- L2 khép phần tách quy tắc và cảnh báo của 4.1/4.5. Các hàng 4.1b, luồng trên gói, 4.2–4.6 và §5 còn theo roadmap; 4.5 vẫn cần candidate mới, gate/review đúng bytes, ma trận host/T39, quyền phát hành, license và artifact54. L3 chưa mở; cần điều phối riêng và operator xác nhận không còn phiên ghi HANDOFF/STATE.
+
 ## 03/12/2026 — HOAN_THIEN_NGOAI_ROADMAP / BRIEF r1 / L1 đạt, CI xanh / L2 ASSIGNED cho Codex
 
 - Brief: `roadmap/BRIEF_CODEX_HOAN_THIEN_NGOAI_ROADMAP_L1_L3_2026-12-03.md`, SHA-256 `cdccd85607f5b8ddc60e1db0c9d288e29e90ffeed932eaa3aa56f3bf0bafc97f`. Người giao: Claude (Main), theo lệnh operator 03/12. Owner tích hợp: Codex.

@@ -52,6 +52,12 @@ PAIRS = [('AGENTS.md', 'en/AGENTS.md'), ('PROJECT.md', 'en/PROJECT.md'),
          ('docs/HUONG_DAN_SKILLS_VI.md', 'docs/en/SKILLS_GUIDE.md'),
          ('docs/HUONG_DAN_CHUYEN_DOI_PROJECT_CO_SAN_VI.md', 'docs/en/EXISTING_PROJECT_UPGRADE_GUIDE.md'),
          ('docs/NGUON_THAM_KHAO_VI.md', 'docs/en/SOURCES_AND_REFERENCES.md')]
+# L2 (03/12/2026): kích thước gốc cộng 10%, làm tròn xuống theo byte nguyên.
+GUIDE_SIZE_LIMITS = {
+    'AGENTS.md': 25293,  # 22994 byte sau khi tách mục bảo trì
+    'en/AGENTS.md': 21957,  # 19961 byte sau khi tách mục bảo trì
+    'roles/office/MAIN.md': 69944,  # 63586 byte tại HEAD 828efb4
+}
 GENERATED = {'.agent/PACKAGE_INFO.json', '.agent/MERGE_STATUS.json', 'MANIFEST.sha256'}
 # Mỗi file trong en/ (trừ OVERLAY_SKIP) thay cho file cùng đường dẫn không có tiền tố en/
 
@@ -1075,6 +1081,11 @@ def check_all(release=False):
         except SyntaxError as e: errs.append('%s: lỗi cú pháp Python (%s).' % (f, e))
     crlf = crlf_warning_paths(files)
     if crlf: warns.append('Có %d file dùng CRLF (ví dụ %s); nên dùng LF.' % (len(crlf), crlf[0]))
+    for rel, limit in GUIDE_SIZE_LIMITS.items():
+        if rel in files:
+            size = os.path.getsize(P(rel))
+            if size > limit:
+                warns.append('%s: %d byte, vượt ngân sách %d byte.' % (rel, size, limit))
     # 7a. schema profile và mặc định / profile schema and its default
     errs += _ep().schema_problems()
     # profile sống của một project đã khởi tạo: chỉ cảnh báo (dữ liệu của người dùng, không tự sửa); thiếu/hỏng/phiên bản lạ/mâu thuẫn không bị coi là đạt
