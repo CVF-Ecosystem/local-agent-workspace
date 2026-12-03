@@ -65,6 +65,8 @@ Số phiên bản nằm trong `VERSION` (MAJOR.MINOR.PATCH). Đó là nguồn du
 
 **Bộ hash nâng cấp CVF (bước 6, áp dụng cho cả RC và bản chính thức).** Trước khi giao, đo SHA-256 trên bytes thô của 11 file trong `CVF_MACHINE` theo đúng thứ tự, đọc trực tiếp từ ZIP định giao. Khi file máy khác nhau và cả hai bộ đã ghim, guard chỉ cho chuyển sang bộ ghim sau. Kiểm các đường nâng đã cam kết và dừng phát hành nếu có đường bị chặn. Sau khi giao, ghi `(nhãn, bộ hash)` đo từ ZIP thật ở cuối `CVF_RELEASE_MACHINE_HASHES` theo thứ tự phát hành từ cũ tới mới. Nếu trùng cả 11 hash, bổ sung nhãn phiên bản vào mục đã có tại vị trí cũ.
 
+7. Sau khi công bố RC hoặc bản chính thức, chạy `gh release view <tag> --json name,tagName,isPrerelease,assets`. Đối chiếu phiên bản trong tiêu đề và tên mọi asset với tag. Tải ZIP từ release và đối chiếu `VERSION` trong ZIP với phiên bản cơ sở của tag. SHA-256 của ZIP tải về phải khớp `archive_sha256` trong `.gate.json`, và `isPrerelease` phải đúng với `kind` (true cho rc, false cho official). Với bản chính thức, kiểm `releases/latest` trỏ đúng tag.
+
 ## 4. Cổng chất lượng và báo cáo cổng
 
 `build_release.py` chạy các cổng trước khi đóng gói. Không có ZIP nào được tạo khi một cổng `failed`: công cụ thoát mã 1, envelope có `status: blocked` và `findings` liệt kê cổng lỗi; không có báo cáo cổng.
@@ -165,6 +167,8 @@ The version lives in `VERSION` (MAJOR.MINOR.PATCH), which is the single source.
 5. **Official**: `python tools/build_release.py` (no `--rc`). Keep the ZIP and its `.gate.json` together and record the SHA-256 in the release notes.
 
 **CVF upgrade fingerprints (step 6, for both RCs and official releases).** Before shipping, calculate raw SHA-256 for the 11 files in `CVF_MACHINE` order directly from the ZIP about to ship. When the machine files differ and both sets are pinned, the guard allows migration only to a later pinned set. Check the promised upgrade paths and stop the release if any is blocked. After shipping, append the `(label, hash set)` measured from the actual ZIP to `CVF_RELEASE_MACHINE_HASHES` in release order, oldest first. If all 11 hashes match an existing entry, add the release label to that entry in place.
+
+7. After publishing an RC or official release, run `gh release view <tag> --json name,tagName,isPrerelease,assets`. Match the version in the title and every asset name to the tag. Download the ZIP from the release and match its `VERSION` to the base version of the tag. Compare the downloaded ZIP's SHA-256 with `archive_sha256` in its `.gate.json` and verify that `isPrerelease` matches `kind` (true for rc, false for official). For an official release, check that `releases/latest` points to the tag.
 
 ## 4. Quality gates and the gate report
 

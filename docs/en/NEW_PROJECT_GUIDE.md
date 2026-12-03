@@ -18,7 +18,7 @@ Each piece of work happens in **a copy** of the template. The main way:
   existing folder with the same name is never overwritten. The template is not changed.
 - Press "Open project panel" to switch to the new project ("Open project folder" only opens the folder; neither opens your AI app); from now on, work in that folder.
 
-Python 3.8+ is needed; if it is missing, `APP.bat` explains how to install it. Without Python, do it
+We recommend Python 3.12. Tested on Windows with Python 3.11 and 3.12. If Python is missing, `APP.bat` explains how to install it. Without Python, do it
 by hand: copy the whole template folder (including the hidden `.agent/` folder; file managers may hide
 it), rename the copy after the task, fill in the name on the first line of `PROJECT.md`, then open the
 copy in your AI app.

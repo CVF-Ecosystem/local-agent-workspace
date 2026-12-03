@@ -1,5 +1,16 @@
 # HANDOFF
 
+## 03/12/2026 — HOAN_THIEN_NGOAI_ROADMAP / BRIEF r1 / L1 đạt / L2 chờ Main đối chiếu
+
+- Brief: `roadmap/BRIEF_CODEX_HOAN_THIEN_NGOAI_ROADMAP_L1_L3_2026-12-03.md`, SHA-256 `cdccd85607f5b8ddc60e1db0c9d288e29e90ffeed932eaa3aa56f3bf0bafc97f`. Người giao: Claude (Main), theo lệnh operator 03/12. Owner tích hợp: Codex.
+- L1 đã đạt phần giao của mốc 4.5. Commit chứa mục này trên main, tiêu đề `Align launcher guidance, README navigation and release verification`. L2 chờ Claude (Main) đối chiếu theo §5 trước khi mở. L3 xếp sau L2 và cần operator xác nhận không có phiên khác đang ghi HANDOFF/STATE.
+- Worker Codex tự thi công; Reviewer gọi theo preset Sol 6.2 Medium, một lượt, verdict PASS sau khi Reviewer làm rõ điều kiện APP.bat chỉ cách cài và yêu cầu lấy đúng ZIP đã tải từ release. Model/effort backend, token và chi phí thực tế UNKNOWN.
+- Kiểm bằng Python -X utf8 -B: build_guides_html.py --check (10 trang), check_package.py và --release đều exit 0, package có một cảnh báo CRLF ngoài delta. unittest discover test_package_v3 42/42, test_release_gate 20/20, test_package_user_boundary 10/10, test_delivery_repairs 7/7, đều exit 0. Lần đầu delivery_repairs timeout 120 s khi chạy song song; hai suite nặng được chủ động dừng ở workspace có dữ liệu local. Ba suite này chạy lại trên checkout tạm chứa đúng file L1; không đổi timeout hay checker. Không chạy toàn suite local.
+- SHA-256 trước/sau của khối RC4 giống nhau: VI `a72f51de36098c8d4e5cf468ffee2ec9ff681da415e6bdcd1f02ecb14a690eab`, EN `bc109d002682b28a4a996ec9cb2bcae01fb81727943bfcfb803e6689b7bffe3e`. Bốn launcher chỉ sửa echo, BAT vẫn CRLF và command LF. Không còn 3.8+ ở sáu file chỉ định. tools/app.py:210 đo ngưỡng runtime 3.8 nên giữ nhãn UI. git diff --check exit 0.
+- Chưa push; không có CI cho commit L1. Run 47048599202 thuộc baseline 2b63f78, còn chạy khi ghi nhận. 4.5 còn candidate mới/gate và review đúng bytes, luồng 4.1–4.2 trên gói, T39/host/Python 3.8 local, quyền phát hành, license và artifact54. Các hàng mở 4.1b, 4.2–4.4, 4.6, §5, mục F/B3/B4 giữ nguyên.
+- Reviewer: GPT Sol qua tín dụng OpenAI của operator (còn 99 USD, hạn 02/01/2027, operator báo 03/12); mỗi lượt tối đa một lượt review và một lượt kiểm lại phần sửa. Push chỉ khi operator xác nhận.
+- Căn cứ: file đánh giá `roadmap/DANH_GIA_DOC_LAP_CLAUDE_NGOAI_ROADMAP_2026-12-03.md` (commit `2b63f78`). Release v1.8.0 trên GitHub đã sửa xong 03/12 (tên, asset ZIP 1.8.0 + gate.json, thân bài); chi tiết ở mục C của file đó.
+
 ## 03/12/2026 — Absorb skills Dung_SATESCO / triển khai toàn đợt / r3
 
 **Đã khép mốc xử lý 11/11 ứng viên Đợt 1.** Tích hợp ADD_MISSING_PART cho html-reports 1.5, process-mapping 1.3, excel-html-viewer 1.5 và excel-workbooks 1.3. Hai Worker Sol chuẩn bị phần A/B, Terra kiểm phần C, Reviewer Sol 6.2 Medium duyệt exact bytes A/B sau sửa, Main kiểm gói và tích hợp. Cấu hình là lựa chọn gọi của operator, chưa có telemetry backend. Notes của chỉ mục gốc, template và hồ sơ xuất xứ song ngữ đã cập nhật; không đưa script thử vào gói. Kết quả tạo mới/nâng cấp, hash và từng quyết định nằm tại `working/tiep_nhan_Dung_SATESCO_dot1/r3/RESULT.md`. Các hạng mục thiếu quyền tài sản, đối chứng nghiệp vụ, thẩm định tài chính, host hoặc revision chuẩn vẫn chặn việc nhận thêm; chưa phát hành, không đổi mốc sản phẩm chung.

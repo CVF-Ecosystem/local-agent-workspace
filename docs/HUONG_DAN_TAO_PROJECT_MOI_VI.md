@@ -18,7 +18,7 @@ Mỗi công việc làm trong **một bản sao** của bộ mẫu. Cách chính
   không ghi đè. Bộ mẫu không bị sửa.
 - Bấm "Mở bảng điều khiển dự án" để sang dự án mới (nút "Mở thư mục dự án" chỉ mở thư mục; cả hai không mở ứng dụng AI); từ đây làm việc trong thư mục đó.
 
-Cần Python 3.8+; nếu máy chưa có, `APP.bat` chỉ cách cài. Không có Python thì làm tay: sao chép cả
+Khuyên dùng Python 3.12. Đã kiểm trên Windows với Python 3.11 và 3.12. Nếu máy chưa cài Python, `APP.bat` chỉ cách cài. Không có Python thì làm tay: sao chép cả
 thư mục bộ mẫu (kể cả thư mục ẩn `.agent/`; nó có thể bị ẩn trong trình quản lý file), đổi tên bản sao
 thành tên công việc, điền tên ở dòng đầu `PROJECT.md`, rồi mở bản sao bằng ứng dụng AI.
 
