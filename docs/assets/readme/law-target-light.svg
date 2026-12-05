@@ -39,10 +39,10 @@
 <text data-in="dom" x="721" y="280" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Lĩnh vực đích</text>
 <rect data-box="chip0" data-parent="dom" x="522" y="294" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
 <text data-in="chip0" x="619" y="311" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Hành chính – Văn thư</text>
-<text data-in="chip0" x="619" y="327" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">skill dùng được · gói hoãn</text>
+<text data-in="chip0" x="619" y="327" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">có skill dùng chung · gói hoãn</text>
 <rect data-box="chip1" data-parent="dom" x="726" y="294" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
 <text data-in="chip1" x="823" y="311" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Kế toán – Tài chính</text>
-<text data-in="chip1" x="823" y="327" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">gói hoãn, đang thử</text>
+<text data-in="chip1" x="823" y="327" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">gói hoãn, thử nội bộ</text>
 <rect data-box="chip2" data-parent="dom" x="522" y="342" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
 <text data-in="chip2" x="619" y="359" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Nhân sự</text>
 <text data-in="chip2" x="619" y="375" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">gói hoãn</text>
