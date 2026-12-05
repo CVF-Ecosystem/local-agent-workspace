@@ -36,13 +36,7 @@ Phiên sau, mở APP trong **dự án** và dùng mục **Tiếp tục công vi�
 > [!NOTE]
 > **Môi trường RC4 đã kiểm:** Windows với Python 3.11.9 và 3.12.10. Khuyên dùng Python 3.12. Công cụ Excel và thư viện nguồn cần thêm `openpyxl`. Không có Python vẫn có thể sao chép bộ mẫu và làm việc trực tiếp với AI — xem [hướng dẫn tạo dự án](docs/HUONG_DAN_TAO_PROJECT_MOI_VI.md).
 
-## Main và các vai phối hợp ra sao?
-
-Main là trợ lý chính bạn trao đổi. Khi cần phân vai, Main giao phần việc có phạm vi rõ cho **Scout** (tìm nguồn, nêu căn cứ), **Worker** (thực hiện, tạo bản nháp) và **Reviewer** (kiểm tra độc lập), nhận kết quả và tổng hợp để bạn duyệt.
-
-Việc nhỏ Main có thể làm trực tiếp, không bắt gọi đủ ba vai. Nguồn dùng chung, vùng được ghi và tiêu chí nhận kết quả phải được xác định khi giao việc.
-
-**Mức hoàn thiện:** Main có bộ phương pháp cho khảo sát nguồn, thư ký tổng hợp, thư tín, thị trường, số liệu và đối chiếu. Các luồng đại diện đã được kiểm với DATAMOCK, gồm giao việc, kiểm kết quả, yêu cầu sửa, tiếp phiên và dùng lại ở project khác. Đã có hợp đồng vai, profile chọn host/model và công cụ xuất cấu hình native; bằng chứng gọi vai trong lab có giới hạn theo host. Vai trò không tự cấp quyền, review không thay việc bạn duyệt nội dung; chưa nghiệm thu usability của người thật hoặc hỗ trợ mọi ứng dụng AI. Xem [hợp đồng vai](roles/README.md) và [tích hợp native](tools/README.md#native_agentspy).
+**Main và các vai.** Main là trợ lý chính bạn trao đổi. Khi cần phân vai, Main giao phần việc có phạm vi rõ cho **Scout** (tìm nguồn, nêu căn cứ), **Worker** (thực hiện, tạo bản nháp) và **Reviewer** (kiểm tra độc lập), nhận kết quả và tổng hợp để bạn duyệt. Việc nhỏ Main có thể làm trực tiếp, không bắt gọi đủ ba vai. Nguồn dùng chung, vùng được ghi và tiêu chí nhận kết quả phải được xác định khi giao việc.
 
 ## File nằm ở đâu?
 
@@ -53,16 +47,6 @@ Việc nhỏ Main có thể làm trực tiếp, không bắt gọi đủ ba vai.
 | `output/` | Bản giao hiện hành |
 | `archive/` | Bản cũ cần giữ |
 | `PROJECT.md` · `.agent/STATE.md` | Bối cảnh ổn định · tiến độ để tiếp tục |
-
-## Kỹ năng dùng chung
-
-| Nhóm | Kỹ năng |
-|---|---|
-| **Tài liệu và phối hợp** | `office-documents`, `vn-admin-documents`, `vietnamese-editing`, `document-comparison`, `meeting-minutes`, `process-mapping`, `internal-comms`, `doc-coauthoring` |
-| **Số liệu và trình bày** | `spreadsheet-check`, `excel-workbooks`, `excel-html-viewer`, `data-charts`, `html-reports` |
-| **Nguồn** | `source-library` giúp tra thư viện nguồn trước khi trích dẫn |
-
-Xem [danh mục kỹ năng](skills/local/shared/README.md) và [hướng dẫn chọn, sử dụng kỹ năng](docs/HUONG_DAN_SKILLS_VI.md); chỉ mở kỹ năng phù hợp với việc cần làm.
 
 ## Hướng dẫn theo nhu cầu
 
@@ -77,13 +61,30 @@ Xem [danh mục kỹ năng](skills/local/shared/README.md) và [hướng dẫn c
 
 Khi [gửi phản hồi trên GitHub](https://github.com/CVF-Ecosystem/local-agent-workspace/issues/new?template=phan-hoi.md) hoặc qua phiếu góp ý, ghi tag RC, hệ điều hành, phiên bản Python, ứng dụng AI và các bước tái hiện; che tên người, số liệu và thông tin nội bộ trước khi gửi.
 
-## Mở rộng và bảo trì
+<details>
+<summary><b>14 kỹ năng dùng chung</b></summary>
 
-[Kỹ năng và chuẩn tiếp nhận](skills/README.md) · [Vai Scout / Worker / Reviewer và trạng thái tích hợp](roles/README.md) · [Công cụ bảo trì](tools/README.md) · [Lịch sử thay đổi](CHANGELOG.md) · [Nguồn tham khảo](docs/NGUON_THAM_KHAO_VI.md) · [Catalog cấu trúc và tiến độ](roadmap/CATALOG_CAU_TRUC_VA_TIEN_DO.md) (chỉ có ở kho nguồn)
+- **Tài liệu và phối hợp:** `office-documents`, `vn-admin-documents`, `vietnamese-editing`, `document-comparison`, `meeting-minutes`, `process-mapping`, `internal-comms`, `doc-coauthoring`.
+- **Số liệu và trình bày:** `spreadsheet-check`, `excel-workbooks`, `excel-html-viewer`, `data-charts`, `html-reports`.
+- **Nguồn:** `source-library` giúp tra thư viện nguồn trước khi trích dẫn.
+
+Xem [danh mục kỹ năng](skills/local/shared/README.md) và [hướng dẫn chọn, sử dụng kỹ năng](docs/HUONG_DAN_SKILLS_VI.md); chỉ mở kỹ năng phù hợp với việc cần làm.
+
+</details>
+
+**Mở rộng và bảo trì:** [Kỹ năng và chuẩn tiếp nhận](skills/README.md) · [Vai Scout / Worker / Reviewer và trạng thái tích hợp](roles/README.md) · [Công cụ bảo trì](tools/README.md) · [Lịch sử thay đổi](CHANGELOG.md) · [Nguồn tham khảo](docs/NGUON_THAM_KHAO_VI.md) · [Catalog cấu trúc và tiến độ](roadmap/CATALOG_CAU_TRUC_VA_TIEN_DO.md) (chỉ có ở kho nguồn)
 
 Tài liệu lưu local không có nghĩa mô hình AI chạy offline. Khả năng đọc file, dùng công cụ và gọi vai phụ thuộc ứng dụng AI cùng quyền bạn đã cấp.
 
 ## Phạm vi RC4 và phần còn lại
+
+- Đã kiểm trên Windows với Python 3.11.9 và 3.12.10; Windows/Python 3.8 và macOS/Python 3.12 còn lỗi, chưa được nhận hỗ trợ.
+- Các luồng đại diện được kiểm trên dữ liệu mẫu DATAMOCK; chưa nghiệm thu với người dùng thật, pilot chưa chạy.
+- Vai trò và quyền dựa trên quy tắc hợp tác; chưa xác nhận enforcement hay sandbox của ứng dụng AI.
+- Phát hành stable/final và nghiệm thu toàn sản phẩm vẫn còn mở.
+
+<details>
+<summary><b>Chi tiết phiên bản, kiểm chứng và giới hạn</b></summary>
 
 **Phiên bản.** Bản dùng thử hiện hành 1.9.0-rc4 đã công bố ngày 24/10/2026, chưa phải stable/final. RC1/RC2 vẫn được giữ để tra cứu. Trang [GitHub Latest](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/latest) là bản stable 1.8.0, đính kèm `local-agent-workspace-v1.8.0.zip` (từ 03/12/2026; trước đó trang này mang nhầm ZIP rc2). Xem chi tiết tag lịch sử trong [CHANGELOG](CHANGELOG.md). Đối chiếu ZIP với báo cáo cổng của đúng bản cần dùng. File `VERSION` trong gói RC ghi `1.9.0`; khi phản hồi hãy ghi tag `v1.9.0-rc4`.
 
@@ -99,13 +100,20 @@ Tài liệu lưu local không có nghĩa mô hình AI chạy offline. Khả năn
 | Host và quyền | Hợp đồng/profile/công cụ xuất cấu hình không tự chứng minh host đã đăng ký hoặc gọi đúng chuyên viên. Chưa xác nhận enforcement, sandbox hay hỗ trợ mọi ứng dụng AI; thiếu quyền/capability phải giữ chờ. |
 | Liên kết tệp và giới hạn | Năm ca file-symlink bị skip do thiếu quyền trên máy local đã được quan sát đạt trên CI Windows/Python 3.12 của đúng nguồn 2552d7d. Kết quả này không chứng minh mọi môi trường hoặc loại bỏ TOCTOU và giới hạn hợp tác. |
 
+**Mức hoàn thiện của vai.** Main có bộ phương pháp cho khảo sát nguồn, thư ký tổng hợp, thư tín, thị trường, số liệu và đối chiếu. Các luồng đại diện đã được kiểm với DATAMOCK, gồm giao việc, kiểm kết quả, yêu cầu sửa, tiếp phiên và dùng lại ở project khác. Đã có hợp đồng vai, profile chọn host/model và công cụ xuất cấu hình native; bằng chứng gọi vai trong lab có giới hạn theo host. Vai trò không tự cấp quyền, review không thay việc bạn duyệt nội dung; chưa nghiệm thu usability của người thật hoặc hỗ trợ mọi ứng dụng AI. Xem [hợp đồng vai](roles/README.md) và [tích hợp native](tools/README.md#native_agentspy).
+
 Phần kỹ thuật của các luồng đại diện và tái dùng đã được nhận có giới hạn. RC4 đã công bố; phần còn lại là trải nghiệm/nghiệm thu người thật, hiện pilot chưa chạy. Việc phát hành stable/final và nghiệm thu toàn sản phẩm vẫn còn mở; không coi RC4 hoặc CI đạt một phần là toàn roadmap đã hoàn tất.
+
+</details>
 
 ## Giấy phép và ghi nhận nguồn
 
-Phần do LAW biên soạn (hướng dẫn, công cụ, skill, mẫu) theo giấy phép [MIT](LICENSE). LAW được chia sẻ miễn phí,
-không phân phối thương mại. LAW tận dụng một số repo bên ngoài; để tôn trọng bản quyền, mỗi nguồn được ghi nhận dưới đây
-và giữ giấy phép của tác giả gốc:
+Phần do LAW biên soạn (hướng dẫn, công cụ, skill, mẫu) theo giấy phép [MIT](LICENSE). LAW được chia sẻ miễn phí, không phân phối thương mại. Gói `academic-research` theo CC BY-NC 4.0, **không** theo MIT; một số skill viết lại từ ý tưởng của nguồn bên ngoài. Muốn dùng hay phân phối LAW cho mục đích thương mại thì phải bỏ gói `academic-research` hoặc xin phép tác giả, và tự kiểm điều khoản của các nguồn chưa xác nhận.
+
+<details>
+<summary><b>Bảng ghi nhận từng nguồn</b></summary>
+
+LAW tận dụng một số repo bên ngoài; để tôn trọng bản quyền, mỗi nguồn được ghi nhận dưới đây và giữ giấy phép của tác giả gốc:
 
 | Thành phần trong LAW | Nguồn | Giấy phép của nguồn | Cách dùng |
 |---|---|---|---|
@@ -114,6 +122,6 @@ và giữ giấy phép của tác giả gốc:
 | Gói `packs/phap-ly` | Skill `tu-van-phap-luat` bản 1.0 của Nguyễn Duy Tùng | Chưa xác nhận điều khoản của bản gốc | Viết lại từ ý tưởng, không chép danh mục hay ví dụ. |
 | Skill `vn-admin-documents`, `office-documents`, `html-reports` (một phần) | Skill `xu-ly-van-phong` bản 2.0 của Nguyễn Duy Tùng | Chưa xác nhận điều khoản của bản gốc | Viết lại từ ý tưởng; thông số chỉnh theo Nghị định 30/2020/NĐ-CP. |
 
-Muốn dùng hay phân phối LAW cho mục đích thương mại thì phải bỏ gói `academic-research` hoặc xin phép tác giả, và tự kiểm
-điều khoản của các nguồn chưa xác nhận. Chi tiết từng nguồn: [Nguồn tham khảo](docs/NGUON_THAM_KHAO_VI.md). Đây là ghi nhận
-nguồn, không phải ý kiến pháp lý.
+Chi tiết từng nguồn: [Nguồn tham khảo](docs/NGUON_THAM_KHAO_VI.md). Đây là ghi nhận nguồn, không phải ý kiến pháp lý.
+
+</details>

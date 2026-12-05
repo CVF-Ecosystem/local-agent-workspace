@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 438" width="960" height="438" role="img" aria-labelledby="t d">
+<title id="t">LAW: you assign work, Main works with sources, skills and helper roles, you approve the deliverable</title>
+<desc id="d">You assign work and add sources for Main. When needed, Main uses documents in references, 14 shared skills and domain packs, the built-in tools of the AI app you use, and the helper roles Scout, Worker and Reviewer when useful and granted. Results move from working to output; you review, request changes and approve. Project memory in PROJECT.md, STATE and HANDOFF lets unfinished work continue in the next session.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<rect data-box="you" x="24" y="60" width="200" height="96" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="you" x="124" y="100" font-size="17" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">You</text>
+<text data-in="you" x="124" y="126" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Assign work, add sources</text>
+<rect data-box="main" x="300" y="60" width="360" height="96" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text data-in="main" x="480" y="100" font-size="17" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Main · your main AI assistant</text>
+<text data-in="main" x="480" y="126" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Takes the task, picks a method, checks results</text>
+<rect data-box="out" x="736" y="60" width="200" height="96" rx="10" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+<text data-in="out" x="836" y="100" font-size="17" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Deliverables</text>
+<text data-in="out" x="836" y="126" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace">working/ → output/</text>
+<line data-line="you-main" x1="224" y1="108" x2="298" y2="108" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="main-out" x1="660" y1="108" x2="734" y2="108" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<path data-line="review" d="M836,60 L836,34 L124,34 L124,58" fill="none" stroke="#0969da" stroke-width="1.6" marker-end="url(#a)"/>
+<rect data-label="review" x="356" y="25" width="248" height="18" fill="none"/>
+<text data-in="label" x="480" y="22" font-size="13" font-weight="600" fill="#0969da" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">You review, request changes and approve</text>
+<line data-line="trunk" x1="480" y1="156" x2="480" y2="184" stroke="#59636e" stroke-width="1.6"/>
+<line data-line="bar" x1="129" y1="184" x2="831" y2="184" stroke="#59636e" stroke-width="1.6"/>
+<line data-line="drop129" x1="129" y1="184" x2="129" y2="208" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="drop363" x1="363" y1="184" x2="363" y2="208" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="drop597" x1="597" y1="184" x2="597" y2="208" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="drop831" x1="831" y1="184" x2="831" y2="208" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<text data-in="label" x="490" y="177" font-size="12" font-weight="400" fill="#59636e" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">used when needed</text>
+<rect data-box="src" x="24" y="210" width="210" height="108" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="src" x="129" y="242" font-size="15" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Your sources</text>
+<text data-in="src" x="129" y="270" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Documents in references/</text>
+<text data-in="src" x="129" y="292" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Quotes only library files</text>
+<rect data-box="skill" x="258" y="210" width="210" height="108" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="skill" x="363" y="242" font-size="15" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Skills and packs</text>
+<text data-in="skill" x="363" y="270" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">14 shared skills</text>
+<text data-in="skill" x="363" y="292" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Domain packs on demand</text>
+<rect data-box="host" x="492" y="210" width="210" height="108" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="host" x="597" y="242" font-size="15" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Built-in tools</text>
+<text data-in="host" x="597" y="270" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Of the AI app you use</text>
+<text data-in="host" x="597" y="292" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Claude · Codex · Gemini…</text>
+<rect data-box="roles" x="726" y="210" width="210" height="108" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text data-in="roles" x="831" y="242" font-size="15" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Helper roles</text>
+<text data-in="roles" x="831" y="270" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Scout · Worker · Reviewer</text>
+<text data-in="roles" x="831" y="292" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">When useful and granted</text>
+<rect data-box="mem" x="24" y="350" width="912" height="64" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="mem" x="48" y="387" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Project memory</text>
+<text data-in="mem" x="184" y="387" font-size="13" font-weight="400" fill="#59636e" text-anchor="start" font-family="Consolas, 'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace">PROJECT.md · STATE · HANDOFF</text>
+<text data-in="mem" x="912" y="387" font-size="13" font-weight="400" fill="#59636e" text-anchor="end" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">pick up unfinished work next session</text>
+</svg>
