@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 438" width="960" height="438" role="img" aria-labelledby="t d">
+<title id="t">LAW: bạn giao việc, Main làm cùng nguồn, kỹ năng và vai phụ, bạn duyệt bản giao</title>
+<desc id="d">Bạn giao việc và đưa nguồn cho Main. Main dùng khi cần: tài liệu trong references, 14 kỹ năng dùng chung và gói lĩnh vực, công cụ sẵn có của ứng dụng AI bạn dùng, và vai phụ Scout, Worker, Reviewer khi hữu ích và được cấp quyền. Kết quả đi từ working sang output; bạn xem, yêu cầu sửa và duyệt. Bộ nhớ dự án gồm PROJECT.md, STATE và HANDOFF giúp tiếp tục việc dở ở phiên sau.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9198a1"/></marker></defs>
+<rect data-box="you" x="24" y="60" width="200" height="96" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="you" x="124" y="100" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Bạn</text>
+<text data-in="you" x="124" y="126" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Giao việc, đưa nguồn</text>
+<rect data-box="main" x="300" y="60" width="360" height="96" rx="10" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.5"/>
+<text data-in="main" x="480" y="100" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Main · trợ lý AI chính</text>
+<text data-in="main" x="480" y="126" font-size="13" font-weight="400" fill="#d1d9e0" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Nhận việc, chọn cách làm, kiểm kết quả</text>
+<rect data-box="out" x="736" y="60" width="200" height="96" rx="10" fill="#0f3d1f" stroke="#3fb950" stroke-width="1.5"/>
+<text data-in="out" x="836" y="100" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Bản giao</text>
+<text data-in="out" x="836" y="126" font-size="13" font-weight="400" fill="#d1d9e0" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace">working/ → output/</text>
+<line data-line="you-main" x1="224" y1="108" x2="298" y2="108" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="main-out" x1="660" y1="108" x2="734" y2="108" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<path data-line="review" d="M836,60 L836,34 L124,34 L124,58" fill="none" stroke="#4493f8" stroke-width="1.6" marker-end="url(#a)"/>
+<rect data-label="review" x="356" y="25" width="248" height="18" fill="none"/>
+<text data-in="label" x="480" y="22" font-size="13" font-weight="600" fill="#4493f8" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Bạn xem, yêu cầu sửa và duyệt</text>
+<line data-line="trunk" x1="480" y1="156" x2="480" y2="184" stroke="#9198a1" stroke-width="1.6"/>
+<line data-line="bar" x1="129" y1="184" x2="831" y2="184" stroke="#9198a1" stroke-width="1.6"/>
+<line data-line="drop129" x1="129" y1="184" x2="129" y2="208" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="drop363" x1="363" y1="184" x2="363" y2="208" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="drop597" x1="597" y1="184" x2="597" y2="208" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="drop831" x1="831" y1="184" x2="831" y2="208" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<text data-in="label" x="490" y="177" font-size="12" font-weight="400" fill="#9198a1" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">dùng khi cần</text>
+<rect data-box="src" x="24" y="210" width="210" height="108" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="src" x="129" y="242" font-size="15" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Nguồn của bạn</text>
+<text data-in="src" x="129" y="270" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Tài liệu trong references/</text>
+<text data-in="src" x="129" y="292" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Trích từ file trong thư viện</text>
+<rect data-box="skill" x="258" y="210" width="210" height="108" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="skill" x="363" y="242" font-size="15" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Kỹ năng và gói</text>
+<text data-in="skill" x="363" y="270" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">14 kỹ năng dùng chung</text>
+<text data-in="skill" x="363" y="292" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Gói lĩnh vực cài khi cần</text>
+<rect data-box="host" x="492" y="210" width="210" height="108" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="host" x="597" y="242" font-size="15" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Công cụ sẵn có</text>
+<text data-in="host" x="597" y="270" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Của ứng dụng AI bạn dùng</text>
+<text data-in="host" x="597" y="292" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Claude · Codex · Gemini…</text>
+<rect data-box="roles" x="726" y="210" width="210" height="108" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text data-in="roles" x="831" y="242" font-size="15" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Vai phụ</text>
+<text data-in="roles" x="831" y="270" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Scout · Worker · Reviewer</text>
+<text data-in="roles" x="831" y="292" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Khi hữu ích và được cấp quyền</text>
+<rect data-box="mem" x="24" y="350" width="912" height="64" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="mem" x="48" y="387" font-size="15" font-weight="600" fill="#f0f6fc" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Bộ nhớ dự án</text>
+<text data-in="mem" x="168" y="387" font-size="13" font-weight="400" fill="#9198a1" text-anchor="start" font-family="Consolas, 'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace">PROJECT.md · STATE · HANDOFF</text>
+<text data-in="mem" x="912" y="387" font-size="13" font-weight="400" fill="#9198a1" text-anchor="end" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">tiếp tục việc dở ở phiên sau</text>
+</svg>

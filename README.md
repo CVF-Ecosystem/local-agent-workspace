@@ -1,14 +1,16 @@
 # LAW · Local Assistant Workspace
 
-Bản dùng thử trên Windows dùng dữ liệu văn phòng mẫu. Phiên bản 1.9 hiện ở giai đoạn thử nghiệm.
-
 Workspace local cho công việc văn phòng với Claude, Codex, Gemini hoặc trợ lý AI bạn đang dùng. LAW kết nối tài liệu nguồn, kỹ năng, vai trò AI và bối cảnh dự án để làm việc qua nhiều phiên; bạn giữ quyền giao việc và duyệt kết quả.
+
+> [!IMPORTANT]
+> **Bản dùng thử 1.9.0-rc4 — Prototype văn phòng Windows/DATAMOCK (prerelease).** Chỉ dùng dữ liệu văn phòng mẫu (DATAMOCK), chưa phải bản chính thức (stable/final). Bản stable hiện là 1.8.0. Xem [phạm vi đã kiểm và phần còn lại](#phạm-vi-rc4-và-phần-còn-lại).
 
 [**Tải Prototype 1.9.0-rc4 cho Windows**](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/tag/v1.9.0-rc4) · [Hướng dẫn](docs/README.md) · [Thử với dữ liệu mẫu](examples/demo-project/README.md) · [English](en/README.md)
 
-**Bản dùng thử hiện hành: 1.9.0-rc4 — Prototype văn phòng Windows/DATAMOCK (prerelease).** Đã công bố ngày 24/10/2026, chưa phải stable/final. RC1/RC2 vẫn được giữ để tra cứu. Trang [GitHub Latest](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/latest) là bản stable 1.8.0, đính kèm `local-agent-workspace-v1.8.0.zip` (từ 03/12/2026; trước đó trang này mang nhầm ZIP rc2). Xem chi tiết tag lịch sử trong [CHANGELOG](CHANGELOG.md). Đối chiếu ZIP với báo cáo cổng của đúng bản cần dùng. File `VERSION` trong gói RC ghi `1.9.0`; khi phản hồi hãy ghi tag `v1.9.0-rc4`.
-
-[Gửi phản hồi trên GitHub](https://github.com/CVF-Ecosystem/local-agent-workspace/issues/new?template=phan-hoi.md) hoặc dùng [phiếu phản hồi có sẵn](docs/FEEDBACK_FORM_VI_EN.md). Ghi tag RC, hệ điều hành, phiên bản Python, ứng dụng AI và các bước tái hiện; che tên người, số liệu và thông tin nội bộ trước khi gửi.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/law-overview-dark.svg">
+  <img alt="Sơ đồ: Bạn giao việc và đưa nguồn cho Main. Main dùng khi cần tài liệu trong references, 14 kỹ năng dùng chung và gói lĩnh vực, công cụ sẵn có của ứng dụng AI bạn dùng, và vai phụ Scout, Worker, Reviewer khi hữu ích và được cấp quyền. Kết quả đi từ working sang output; bạn xem, yêu cầu sửa và duyệt. Bộ nhớ dự án gồm PROJECT.md, STATE và HANDOFF giúp tiếp tục việc dở ở phiên sau." src="docs/assets/readme/law-overview-light.svg">
+</picture>
 
 ## LAW giúp gì?
 
@@ -23,15 +25,7 @@ Workspace local cho công việc văn phòng với Claude, Codex, Gemini hoặc 
 
 Trợ lý AI dùng công cụ và kỹ năng phù hợp; LAW bổ sung hướng dẫn, mẫu và quy tắc giữ nguồn gốc, không bịa dữ kiện.
 
-## Bắt đầu
-
-```mermaid
-flowchart LR
-    A["Tải bộ mẫu"] --> B["Tạo dự án riêng"]
-    B --> C["Thêm nguồn và giao việc"]
-    C --> D["Xem và sửa bản nháp"]
-    D --> E["Duyệt bản giao"]
-```
+## Bắt đầu trong ba bước
 
 1. **Tải ZIP và giải nén** vào một thư mục làm bộ mẫu; giữ bộ mẫu để tạo các dự án sau.
 2. **Mở `APP.bat` trên Windows.** Nhập tên công việc → xem trước → tạo dự án riêng.
@@ -39,21 +33,14 @@ flowchart LR
 
 Phiên sau, mở APP trong **dự án** và dùng mục **Tiếp tục công việc**. Muốn đọc cẩm nang trên máy, mở `START_HERE.html` hoặc `START_HERE.en.html` sau khi giải nén.
 
-**Môi trường RC4 đã kiểm:** Windows với Python 3.11.9 và 3.12.10. Khuyên dùng Python 3.12. Công cụ Excel và thư viện nguồn cần thêm `openpyxl`. Không có Python vẫn có thể sao chép bộ mẫu và làm việc trực tiếp với AI — xem [hướng dẫn tạo dự án](docs/HUONG_DAN_TAO_PROJECT_MOI_VI.md).
+> [!NOTE]
+> **Môi trường RC4 đã kiểm:** Windows với Python 3.11.9 và 3.12.10. Khuyên dùng Python 3.12. Công cụ Excel và thư viện nguồn cần thêm `openpyxl`. Không có Python vẫn có thể sao chép bộ mẫu và làm việc trực tiếp với AI — xem [hướng dẫn tạo dự án](docs/HUONG_DAN_TAO_PROJECT_MOI_VI.md).
 
-## Subagent và vai trò phối hợp ra sao?
+## Main và các vai phối hợp ra sao?
 
-Main là trợ lý chính bạn trao đổi. Khi cần phân vai, Main giao phần việc có phạm vi rõ, nhận kết quả và tổng hợp để bạn xem xét.
+Main là trợ lý chính bạn trao đổi. Khi cần phân vai, Main giao phần việc có phạm vi rõ cho **Scout** (tìm nguồn, nêu căn cứ), **Worker** (thực hiện, tạo bản nháp) và **Reviewer** (kiểm tra độc lập), nhận kết quả và tổng hợp để bạn duyệt.
 
-```mermaid
-flowchart LR
-    M["Main giao việc"] --> S["Scout<br/>Tìm nguồn, nêu căn cứ"]
-    S --> W["Worker<br/>Thực hiện, tạo bản nháp"]
-    W --> R["Reviewer<br/>Kiểm tra độc lập"]
-    R --> F["Main tổng hợp<br/>Bạn duyệt kết quả"]
-```
-
-Đây là một luồng minh họa; việc nhỏ Main có thể làm trực tiếp, không bắt gọi đủ ba vai. Nguồn dùng chung, vùng được ghi và tiêu chí nhận kết quả phải được xác định khi giao việc.
+Việc nhỏ Main có thể làm trực tiếp, không bắt gọi đủ ba vai. Nguồn dùng chung, vùng được ghi và tiêu chí nhận kết quả phải được xác định khi giao việc.
 
 **Mức hoàn thiện:** Main có bộ phương pháp cho khảo sát nguồn, thư ký tổng hợp, thư tín, thị trường, số liệu và đối chiếu. Các luồng đại diện đã được kiểm với DATAMOCK, gồm giao việc, kiểm kết quả, yêu cầu sửa, tiếp phiên và dùng lại ở project khác. Đã có hợp đồng vai, profile chọn host/model và công cụ xuất cấu hình native; bằng chứng gọi vai trong lab có giới hạn theo host. Vai trò không tự cấp quyền, review không thay việc bạn duyệt nội dung; chưa nghiệm thu usability của người thật hoặc hỗ trợ mọi ứng dụng AI. Xem [hợp đồng vai](roles/README.md) và [tích hợp native](tools/README.md#native_agentspy).
 
@@ -69,9 +56,11 @@ flowchart LR
 
 ## Kỹ năng dùng chung
 
-- **Tài liệu và phối hợp:** `office-documents`, `vn-admin-documents`, `vietnamese-editing`, `document-comparison`, `meeting-minutes`, `process-mapping`, `internal-comms`, `doc-coauthoring`.
-- **Số liệu và trình bày:** `spreadsheet-check`, `excel-workbooks`, `excel-html-viewer`, `data-charts`, `html-reports`.
-- **Nguồn:** `source-library` giúp tra thư viện nguồn trước khi trích dẫn.
+| Nhóm | Kỹ năng |
+|---|---|
+| **Tài liệu và phối hợp** | `office-documents`, `vn-admin-documents`, `vietnamese-editing`, `document-comparison`, `meeting-minutes`, `process-mapping`, `internal-comms`, `doc-coauthoring` |
+| **Số liệu và trình bày** | `spreadsheet-check`, `excel-workbooks`, `excel-html-viewer`, `data-charts`, `html-reports` |
+| **Nguồn** | `source-library` giúp tra thư viện nguồn trước khi trích dẫn |
 
 Xem [danh mục kỹ năng](skills/local/shared/README.md) và [hướng dẫn chọn, sử dụng kỹ năng](docs/HUONG_DAN_SKILLS_VI.md); chỉ mở kỹ năng phù hợp với việc cần làm.
 
@@ -86,6 +75,8 @@ Xem [danh mục kỹ năng](skills/local/shared/README.md) và [hướng dẫn c
 | Thử trước khi dùng tài liệu thật | [Bài thực hành với dữ liệu mẫu](examples/demo-project/README.md) |
 | Gửi phản hồi | [Phiếu góp ý](docs/FEEDBACK_FORM_VI_EN.md) · [GitHub Issues](https://github.com/CVF-Ecosystem/local-agent-workspace/issues) |
 
+Khi [gửi phản hồi trên GitHub](https://github.com/CVF-Ecosystem/local-agent-workspace/issues/new?template=phan-hoi.md) hoặc qua phiếu góp ý, ghi tag RC, hệ điều hành, phiên bản Python, ứng dụng AI và các bước tái hiện; che tên người, số liệu và thông tin nội bộ trước khi gửi.
+
 ## Mở rộng và bảo trì
 
 [Kỹ năng và chuẩn tiếp nhận](skills/README.md) · [Vai Scout / Worker / Reviewer và trạng thái tích hợp](roles/README.md) · [Công cụ bảo trì](tools/README.md) · [Lịch sử thay đổi](CHANGELOG.md) · [Nguồn tham khảo](docs/NGUON_THAM_KHAO_VI.md) · [Catalog cấu trúc và tiến độ](roadmap/CATALOG_CAU_TRUC_VA_TIEN_DO.md) (chỉ có ở kho nguồn)
@@ -94,7 +85,9 @@ Tài liệu lưu local không có nghĩa mô hình AI chạy offline. Khả năn
 
 ## Phạm vi RC4 và phần còn lại
 
-RC4 là Prototype văn phòng dùng DATAMOCK đã phát hành. Gói tải có ZIP, báo cáo `.gate.json` gắn nguồn `2552d7d` và file checksum; đọc báo cáo đi kèm đúng ZIP để biết các cổng đã chạy. Test đạt không thay việc duyệt nội dung.
+**Phiên bản.** Bản dùng thử hiện hành 1.9.0-rc4 đã công bố ngày 24/10/2026, chưa phải stable/final. RC1/RC2 vẫn được giữ để tra cứu. Trang [GitHub Latest](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/latest) là bản stable 1.8.0, đính kèm `local-agent-workspace-v1.8.0.zip` (từ 03/12/2026; trước đó trang này mang nhầm ZIP rc2). Xem chi tiết tag lịch sử trong [CHANGELOG](CHANGELOG.md). Đối chiếu ZIP với báo cáo cổng của đúng bản cần dùng. File `VERSION` trong gói RC ghi `1.9.0`; khi phản hồi hãy ghi tag `v1.9.0-rc4`.
+
+**Gói tải.** RC4 là Prototype văn phòng dùng DATAMOCK đã phát hành. Gói tải có ZIP, báo cáo `.gate.json` gắn nguồn `2552d7d` và file checksum; đọc báo cáo đi kèm đúng ZIP để biết các cổng đã chạy. Test đạt không thay việc duyệt nội dung.
 
 | Phần | Phạm vi đã kiểm và giới hạn |
 |---|---|
