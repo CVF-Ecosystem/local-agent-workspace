@@ -18,14 +18,16 @@ Mở domain mới trong CVF cần quyết định của operator: quyết địn
 
 ## 2. Hồ sơ đầu vào
 
-Bốn file đang nằm trong kho LAW. Operator chuyển kèm khi bàn giao.
+Bốn file nằm trên máy của operator, trong kho LAW tại `D:\UNG DUNG AI\TOOL AI 2026\CVF-Workspace\local-agent-workspace\`. Chúng **không được commit**: chỉ để agent CVF mở trực tiếp trên máy này. Đối chiếu SHA-256 trước khi dùng.
 
-| File | SHA-256 |
+| File (đường dẫn tính từ gốc kho LAW) | SHA-256 |
 |---|---|
-| `CVF_LAW_Visual_Reporting_Web_Audit_2026-12-04.md` (audit của agent web) | `162a7138a573732f92fcdb5b34f35fabfcf58ba396f499ff491c82926910d815` |
-| `CVF_LAW_Visual_Reporting_Local_Handoff_2026-12-04.md` (đề nghị phạm vi của agent web) | `778fea36573db43eb94f03d7b751e94d8b9d53c31be395250b95be2a35b61fa9` |
-| `LAW_Capability_Awareness_Discovery_v0.1_REVIEW.zip` (skill ứng viên và kế hoạch thử) | `393af94472106f1671e2e560038ba3128ae43762a8f09e2cd1f68e4913efbe43` |
+| `roadmap/CVF_LAW_Visual_Reporting_Web_Audit_2026-12-04.md` (audit của agent web) | `162a7138a573732f92fcdb5b34f35fabfcf58ba396f499ff491c82926910d815` |
+| `roadmap/CVF_LAW_Visual_Reporting_Local_Handoff_2026-12-04.md` (đề nghị phạm vi của agent web) | `778fea36573db43eb94f03d7b751e94d8b9d53c31be395250b95be2a35b61fa9` |
+| `roadmap/LAW_Capability_Awareness_Discovery_v0.1_REVIEW.zip` (skill ứng viên và kế hoạch thử) | `393af94472106f1671e2e560038ba3128ae43762a8f09e2cd1f68e4913efbe43` |
 | `output/DANH_GIA_DOC_LAP_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md` (đánh giá của Codex) | `f778a203f5a66e25b9fd3c5e1928a0797f8ab6d878d1dd4a54f5199d251c1b01` |
+
+Ba file đầu ban đầu nằm ở gốc kho LAW; ngày 05/12 chuyển vào `roadmap/` để không bị chép vào dự án mới tạo từ bộ mẫu. Hash không đổi khi chuyển.
 
 Bản phản biện đầy đủ của Claude, gồm cả các điều đã rút lại sau ý kiến operator: `roadmap/REVIEW_DOC_LAP_CLAUDE_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md`. File đó còn được sửa trong phiên nên không ghi hash ở đây.
 

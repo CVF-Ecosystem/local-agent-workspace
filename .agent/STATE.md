@@ -42,7 +42,7 @@ Mốc 4.1a đã đạt trong phạm vi ba ca text với dữ liệu mẫu. 4.1b 
 - Phân vai bảo trì theo quyết định 29/11 và 01/12: khi Claude điều phối, Worker Haiku 5.5 High hoặc Sonnet 5.5 High cho việc khó; Reviewer Opus 5.5 Medium. L1–L3 có chỉ định riêng trong brief.
 - Các ca mẫu 4.1b/4.2 trên Codex và Claude Code dùng grant riêng từng ca, chỉ đọc và tạo file mới, tối đa 6 lượt gọi vai, review trước và thu hồi sau. Xem working/office-route-grant-20261129/.
 - Tín dụng OpenAI: operator báo 03/12 còn 99 USD, hạn 02/01/2027. Quyền sử dụng theo brief hoặc phê duyệt tương ứng.
-- 05/12: nguồn từ repo ngoài đi qua CVF trước (ghim, giấy phép, sàng lọc), LAW dùng tập con và giữ con trỏ. LAW và CVF học lẫn nhau; sản phẩm của chính operator được thử tại LAW mà không chờ CVF. LAW tập trung vào văn phòng ảo trung tâm.
+- 05/12: nguồn từ repo ngoài đi qua CVF trước (ghim, giấy phép, sàng lọc), LAW dùng tập con và giữ con trỏ. LAW và CVF học lẫn nhau; sản phẩm của chính operator được thử tại LAW mà không chờ CVF. LAW tập trung vào văn phòng ảo trung tâm; đích dài hạn (hai trục vai và lĩnh vực, tám ranh giới chống lệch hướng) ghi ở roadmap/DINH_VI_DICH_VAN_PHONG_AO_LAW.md, không đổi baseline r8.
 - Không chạy lại artifact54 hoặc Excel COM khi chưa có bằng chứng mới. Dữ liệu pháp lý do project nguồn làm sạch; LAW dùng mẫu hoặc nguồn công khai trong quyền. Một số tiến trình Office cũ và cảnh báo vị trí script ở hồ sơ Word chưa được xử lý.
 
 ## Next milestone
