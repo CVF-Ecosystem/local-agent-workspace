@@ -36,6 +36,18 @@ Workspace local cho công việc văn phòng với Claude, Codex, Gemini hoặc 
 
 Trợ lý AI dùng công cụ và kỹ năng phù hợp; LAW bổ sung hướng dẫn, mẫu và quy tắc giữ nguồn gốc, không bịa dữ kiện.
 
+<details>
+<summary><b>Định hướng phát triển: văn phòng ảo trung tâm</b> (đích, chưa phải năng lực hiện có)</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/law-target-dark.svg">
+  <img alt="Sơ đồ đích: người dùng giao mục tiêu cho Main của host và nhận kết quả đã kiểm; Main điều hành, kiêm thư ký điều phối, dùng thư viện nguồn và bộ nhớ dự án; Main giao việc theo hai trục, ai làm (Scout, Worker, Reviewer với các phương pháp) và lĩnh vực nào (bảy lĩnh vực đích, phần lớn gói còn hoãn); hai trục dùng năng lực thực của phiên." src="docs/assets/readme/law-target-light.svg">
+</picture>
+
+Mỗi "phòng ban" là giao điểm của vai (Scout, Worker, Reviewer cùng phương pháp) và lĩnh vực (gói, skill đã tiếp nhận), không mặc định là một agent riêng. Trạng thái lĩnh vực trong hình là ảnh chụp ngày 05/12/2026: phần lớn gói lĩnh vực còn hoãn, nên đây là đích phát triển, không phải danh sách năng lực đã có. Chi tiết, ranh giới chống lệch hướng và điều kiện đạt: [tài liệu đích](roadmap/DINH_VI_DICH_VAN_PHONG_AO_LAW.md) (chỉ có ở kho nguồn).
+
+</details>
+
 ## Bắt đầu trong ba bước
 
 1. **Tải ZIP và giải nén** vào một thư mục làm bộ mẫu; giữ bộ mẫu để tạo các dự án sau.

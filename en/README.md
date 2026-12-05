@@ -50,6 +50,18 @@ files when upgrading, and do not overwrite everything with the new template.
 
 </details>
 
+<details>
+<summary><b>Development target: a central virtual office</b> (target, not current capability)</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/law-target-dark.svg">
+  <img alt="Target diagram: the user gives goals to the host's Main and gets checked results back; Main directs the work, also as secretary and coordinator, and uses the source library and project memory; Main assigns work along two axes, who does it (Scout, Worker, Reviewer with their methods) and which domain (seven target domains, most packs still deferred); both axes use the session's real capabilities." src="docs/assets/readme/law-target-light.svg">
+</picture>
+
+Each "department" is the intersection of a role (Scout, Worker, Reviewer with their methods) and a domain (accepted packs and skills), not a separate agent by default. Domain statuses in the picture are a snapshot of 5 December 2026: most domain packs are still deferred, so this is the development target, not a list of current capabilities. Details, anti-drift boundaries and achievement conditions (Vietnamese): [target document](../roadmap/DINH_VI_DICH_VAN_PHONG_AO_LAW.md) (source repository only).
+
+</details>
+
 ## Getting started
 
 1. **Keep one template:** download the ZIP from [Releases](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/tag/v1.9.0-rc4) and unzip it once into its own folder. That folder is the template: keep it as is and do not work in it (nor inside the ZIP).

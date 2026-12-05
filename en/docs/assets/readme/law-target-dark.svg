@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 628" width="960" height="628" role="img" aria-labelledby="t d">
+<title id="t">LAW target: a central virtual office along two axes, roles and domains</title>
+<desc id="d">The user gives goals to the host's Main and gets checked results back. Main directs the work, also acting as secretary and coordinator, and uses the source library and project memory. Main assigns work along two axes: who does it (Scout surveys sources; Worker does secretarial work, correspondence, market and figures; Reviewer checks the basis) and which domain (seven target domains, most packs still deferred). Both axes use the session's real capabilities: the host's native skills, plugins and MCP plus LAW tools and skills, only what is available and granted. Each department is a role × domain intersection, not a separate agent by default.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9198a1"/></marker></defs>
+<rect data-box="user" x="270" y="16" width="420" height="66" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="user" x="480" y="43" font-size="16" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">You · office owner</text>
+<text data-in="user" x="480" y="67" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">give goals · choose host and provider · approve results</text>
+<line data-line="give" x1="440" y1="82" x2="440" y2="118" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="back" x1="520" y1="118" x2="520" y2="82" stroke="#4493f8" stroke-width="1.6" marker-end="url(#a)"/>
+<text data-in="label" x="430" y="105" font-size="12" font-weight="400" fill="#9198a1" text-anchor="end" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">assign</text>
+<text data-in="label" x="530" y="105" font-size="12" font-weight="600" fill="#4493f8" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">checked results</text>
+<rect data-box="main" x="240" y="120" width="480" height="90" rx="10" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.5"/>
+<text data-in="main" x="480" y="147" font-size="16" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">The host's Main · directs</text>
+<text data-in="main" x="480" y="170" font-size="12.5" font-weight="400" fill="#d1d9e0" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">takes the task · picks method and domain · assigns · checks · integrates</text>
+<text data-in="main" x="480" y="192" font-size="12.5" font-weight="400" fill="#d1d9e0" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">also secretary and coordinator</text>
+<rect data-box="src" x="24" y="120" width="176" height="90" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="src" x="112" y="150" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Source library</text>
+<text data-in="src" x="112" y="173" font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">references/</text>
+<text data-in="src" x="112" y="193" font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">index, revisions</text>
+<rect data-box="mem" x="760" y="120" width="176" height="90" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="mem" x="848" y="150" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Project memory</text>
+<text data-in="mem" x="848" y="173" font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">PROJECT · STATE</text>
+<text data-in="mem" x="848" y="193" font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">HANDOFF · TASK/RESULT</text>
+<line data-line="src-main" x1="202" y1="165" x2="238" y2="165" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<line data-line="main-mem" x1="722" y1="165" x2="758" y2="165" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<line data-line="trunk" x1="480" y1="210" x2="480" y2="230" stroke="#9198a1" stroke-width="1.6"/>
+<line data-line="bar" x1="239" y1="230" x2="721" y2="230" stroke="#9198a1" stroke-width="1.6"/>
+<line data-line="dropL" x1="239" y1="230" x2="239" y2="252" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="dropR" x1="721" y1="230" x2="721" y2="252" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<rect data-box="who" x="24" y="254" width="430" height="230" rx="10" fill="#0d1117" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="who" x="239" y="280" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Who does it: role + method</text>
+<rect data-box="role0" data-parent="who" x="44" y="300" width="390" height="46" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="role0" x="239" y="329" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif"><tspan font-weight="600" fill="#f0f6fc">Scout</tspan> · surveys and checks sources</text>
+<rect data-box="role1" data-parent="who" x="44" y="360" width="390" height="46" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="role1" x="239" y="389" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif"><tspan font-weight="600" fill="#f0f6fc">Worker</tspan> · secretary · letters · market · figures</text>
+<rect data-box="role2" data-parent="who" x="44" y="420" width="390" height="46" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="role2" x="239" y="449" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif"><tspan font-weight="600" fill="#f0f6fc">Reviewer</tspan> · checks the basis</text>
+<rect data-box="dom" x="506" y="254" width="430" height="230" rx="10" fill="#0d1117" stroke="#3d444d" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text data-in="dom" x="721" y="280" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Target domains</text>
+<rect data-box="chip0" data-parent="dom" x="522" y="294" width="194" height="40" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="chip0" x="619" y="311" font-size="12.5" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Admin – Records</text>
+<text data-in="chip0" x="619" y="327" font-size="11" font-weight="400" fill="#d29922" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">skills usable · pack deferred</text>
+<rect data-box="chip1" data-parent="dom" x="726" y="294" width="194" height="40" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="chip1" x="823" y="311" font-size="12.5" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Accounting – Finance</text>
+<text data-in="chip1" x="823" y="327" font-size="11" font-weight="400" fill="#d29922" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">pack deferred, in trial</text>
+<rect data-box="chip2" data-parent="dom" x="522" y="342" width="194" height="40" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="chip2" x="619" y="359" font-size="12.5" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Human resources</text>
+<text data-in="chip2" x="619" y="375" font-size="11" font-weight="400" fill="#d29922" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">pack deferred</text>
+<rect data-box="chip3" data-parent="dom" x="726" y="342" width="194" height="40" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="chip3" x="823" y="359" font-size="12.5" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Legal</text>
+<text data-in="chip3" x="823" y="375" font-size="11" font-weight="400" fill="#d29922" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">pack deferred · high caution</text>
+<rect data-box="chip4" data-parent="dom" x="522" y="390" width="194" height="40" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="chip4" x="619" y="407" font-size="12.5" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Sales</text>
+<text data-in="chip4" x="619" y="423" font-size="11" font-weight="400" fill="#d29922" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">no pack yet</text>
+<rect data-box="chip5" data-parent="dom" x="726" y="390" width="194" height="40" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="chip5" x="823" y="407" font-size="12.5" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Research – Synthesis</text>
+<text data-in="chip5" x="823" y="423" font-size="11" font-weight="400" fill="#d29922" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">pack deferred</text>
+<rect data-box="chip6" data-parent="dom" x="522" y="438" width="194" height="40" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="chip6" x="619" y="455" font-size="12.5" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Port – Logistics</text>
+<text data-in="chip6" x="619" y="471" font-size="11" font-weight="400" fill="#d29922" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">pack deferred</text>
+<text data-in="dom" x="823" y="455" font-size="11" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">status: snapshot 5 Dec 2026</text>
+<text data-in="dom" x="823" y="470" font-size="11" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">details in the target doc, section 3</text>
+<line data-line="axes" x1="456" y1="369" x2="504" y2="369" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<line data-line="capL" x1="239" y1="484" x2="239" y2="516" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="capR" x1="721" y1="484" x2="721" y2="516" stroke="#9198a1" stroke-width="1.6" marker-end="url(#a)"/>
+<rect data-box="cap" x="24" y="518" width="912" height="60" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<text data-in="cap" x="480" y="543" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Real capabilities of the session</text>
+<text data-in="cap" x="480" y="565" font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">host's native skills · plugins · MCP · LAW tools and skills — only what is available and granted</text>
+<text data-in="label" x="480" y="610" font-size="12" font-weight="400" fill="#9198a1" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Each department is a role × domain intersection, not a separate agent by default. This is the target, not current capability.</text>
+</svg>

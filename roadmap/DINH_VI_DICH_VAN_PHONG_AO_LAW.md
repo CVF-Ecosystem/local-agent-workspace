@@ -1,6 +1,6 @@
 # Định vị đích: LAW là văn phòng ảo trung tâm
 
-**Revision:** DICH-VPA-20261205-r2 · **Ngày:** 05/12/2026 · **Nguồn quyết định:** operator trong hội thoại 05/12/2026 giao soạn tài liệu này làm đích phát triển phải bám theo. Đầu vào: mô hình "phòng ban AI" của agent web, đánh giá của Claude và đối chiếu với LAW tại HEAD `561dff1`. r2 sửa theo review độc lập cùng ngày (ACCEPT WITH FIXES).
+**Revision:** DICH-VPA-20261205-r3 · **Ngày:** 05/12/2026 · **Nguồn quyết định:** operator trong hội thoại 05/12/2026 giao soạn tài liệu này làm đích phát triển phải bám theo. Đầu vào: mô hình "phòng ban AI" của agent web, đánh giá của Claude và đối chiếu với LAW tại HEAD `561dff1`. r2 và r3 sửa theo hai lượt review độc lập cùng ngày; r3 thêm quyết định của operator về ranh giới 4 và 7.
 
 **Quan hệ với roadmap chính.** Tài liệu này là bản đồ đích dài hạn, bổ sung cho mục "Đích sản phẩm", "Kiến trúc và trách nhiệm phải giữ" và "Bộ chuyên môn phải được thiết kế từ đầu" của [ROADMAP_VAN_PHONG_NGHIEP_VU.md](ROADMAP_VAN_PHONG_NGHIEP_VU.md). Nó **không đổi baseline r8** ở §1.1 của roadmap đó: phạm vi, tiêu chí, các mục hoãn (kể cả năm gói ngành và academic), thứ tự ưu tiên và cách kiểm soát tiến độ giữ nguyên. Muốn kéo một phần của đích vào baseline thì đi theo thủ tục "Đổi baseline" ở §1.1. Chỗ nào tài liệu này và roadmap chính khác nhau thì roadmap chính thắng cho tới khi baseline được đổi.
 
@@ -19,36 +19,12 @@ Một "phòng ban" của văn phòng ảo **không mặc định là một nhân
 
 Ví dụ: "phòng kế toán đối soát chứng từ" là Main giao cho Worker theo phương pháp phân tích số liệu, dùng gói kế toán nội bộ (khi đã được tiếp nhận) và công cụ tính của host, rồi Reviewer theo phương pháp đối chiếu căn cứ kiểm lại.
 
-```mermaid
-flowchart TB
-    U["Người dùng · chủ văn phòng<br/>giao mục tiêu · chọn host và provider · duyệt kết quả"]
-    M["Main của host · điều hành, kiêm thư ký – điều phối<br/>nhận việc · chọn phương pháp và lĩnh vực · giao · kiểm · tích hợp"]
-    subgraph AI["Ai làm: vai + phương pháp"]
-        S["Scout<br/>khảo sát nguồn"]
-        W["Worker<br/>thư ký · thư tín · thị trường · số liệu"]
-        R["Reviewer<br/>đối chiếu căn cứ"]
-    end
-    subgraph DOM["Lĩnh vực đích (trạng thái thật ở bảng §3)"]
-        D1["Hành chính – Văn thư"]
-        D2["Kế toán – Tài chính"]
-        D3["Nhân sự"]
-        D4["Pháp chế"]
-        D5["Kinh doanh"]
-        D6["Nghiên cứu – Tổng hợp"]
-        D7["Cảng – Logistics"]
-    end
-    CAP["Năng lực thực của phiên<br/>native skill · plugin · MCP của host · công cụ và skill của LAW<br/>chỉ dùng phần khả dụng và đã được cấp quyền"]
-    MEM["Bộ nhớ dự án<br/>PROJECT · STATE · HANDOFF · TASK/RESULT · thư viện nguồn"]
-    U --> M
-    M --> AI
-    AI <--> DOM
-    AI --> CAP
-    M <--> MEM
-    R --> M
-    M -->|"kết quả đã kiểm, kèm phần chưa kiểm"| U
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/assets/readme/law-target-dark.svg">
+  <img alt="Sơ đồ đích: người dùng giao mục tiêu cho Main của host và nhận kết quả đã kiểm; Main điều hành, kiêm thư ký điều phối, dùng thư viện nguồn và bộ nhớ dự án; Main giao việc theo hai trục, ai làm (Scout, Worker, Reviewer với các phương pháp) và lĩnh vực nào (bảy lĩnh vực đích kèm ảnh chụp trạng thái); hai trục dùng năng lực thực của phiên." src="../docs/assets/readme/law-target-light.svg">
+</picture>
 
-Sơ đồ chỉ minh họa; bảng ở mục 3 là nội dung chính. Lĩnh vực thứ tám, Thư ký – Điều phối, nằm ở ô Main chứ không ở nhóm lĩnh vực.
+Sơ đồ chỉ minh họa; bảng ở mục 3 là nội dung chính. Lĩnh vực thứ tám, Thư ký – Điều phối, nằm ở ô Main chứ không ở nhóm lĩnh vực. Ảnh sinh bằng `working/readme-visual-trial-20261205/scripts/make_target_svg.py` (chỉ có ở máy bảo trì); khi ảnh chụp trạng thái ở mục 3 đổi, sửa chuỗi trong script rồi sinh lại.
 
 ## 3. Bản đồ lĩnh vực và trạng thái
 
@@ -87,13 +63,13 @@ Tranche, brief hay đề xuất tiếp nhận không được vi phạm các đi
 | # | Ranh giới | Nguồn gốc |
 |---|---|---|
 | 1 | Không mặc định, không bắt mỗi phòng ban thành một agent, model hay MCP server riêng. Cách biểu diễn chuyên môn chọn theo mục "Bộ chuyên môn" của roadmap chính. | Roadmap §1 (chuyên môn), "Bộ chuyên môn" |
-| 2 | Không xây runtime điều phối, chat server, scheduler nền hay marketplace công khai/lưu trữ riêng. "Trung tâm" là tổ chức trách nhiệm và hồ sơ chung, chạy trong host người dùng chọn. Công cụ gói hiện có (`tools/pack.py`, trang "Gói lĩnh vực" của APP) không thuộc điều này. | Roadmap §1 (mặt giao việc), "Đích sản phẩm" |
+| 2 | Không xây runtime điều phối, chat server, scheduler nền hay marketplace công khai/lưu trữ riêng. "Trung tâm" là tổ chức trách nhiệm và hồ sơ chung, chạy trong host người dùng chọn. Công cụ gói hiện có (`tools/pack.py`, trang "Gói lĩnh vực" của APP) không thuộc điều này. | Roadmap §1 (mặt giao việc; "chưa … dựng runtime/UI mới"), §1.1 ("rollout/publish tự động"), "Đích sản phẩm" |
 | 3 | Với skill và gói: không chép lại năng lực native hay plugin đã đáp ứng; chỉ bổ sung khoảng trống có bằng chứng, qua chuẩn tiếp nhận sáu điều kiện của `skills/README.md`. Sửa core không đi theo đường tiếp nhận này. | `AGENTS.md` "Chọn cách phù hợp"; `skills/README.md` |
-| 4 | Không công bố một lĩnh vực là đã có khi chưa có phần được tiếp nhận: gói chưa có `intake` đạt và chưa được người dùng `pack.py confirm`, hoặc skill chưa `AVAILABLE`/`ACTIVE`. README, hướng dẫn và giới thiệu chỉ mô tả phần đã nhận; tầm nhìn ghi ở tài liệu này. | `AGENTS.md`; `skills/README.md` |
+| 4 | Không công bố một lĩnh vực là đã có khi chưa có phần được tiếp nhận: gói chưa có `intake` đạt và chưa được người dùng `pack.py confirm`, hoặc skill chưa `AVAILABLE`/`ACTIVE`. README, hướng dẫn và giới thiệu chỉ mô tả phần đã nhận. Ngoại lệ duy nhất: README được có một khối thu gọn ghi rõ "đích, chưa phải năng lực hiện có", chứa sơ đồ đích kèm ảnh chụp trạng thái và liên kết về tài liệu này; không liệt kê lĩnh vực nào như năng lực đã có. | `AGENTS.md`; `skills/README.md`; ngoại lệ README theo quyết định operator 05/12/2026 (r3) |
 | 5 | Không hạ chuẩn theo model hay host. Chuẩn bất biến của §1.1 roadmap chính áp dụng cho mọi lĩnh vực. | Roadmap §1, §1.1 |
 | 6 | Pháp chế, tài chính và văn bản gửi ra ngoài luôn ở mức thận trọng cao. Nhận định pháp lý là gợi ý để người có thẩm quyền xác nhận. | `AGENTS.md` "Mức thận trọng cao" |
-| 7 | Skill, kiến thức hay mã từ repo ngoài nhằm dùng chung cho nhiều project: ghim, kiểm giấy phép và sàng lọc ở CVF trước (phía bảo trì). LAW vẫn ghi đủ sáu điều kiện trong hồ sơ tiếp nhận của mình, kèm con trỏ về hồ sơ CVF. Thử tại LAW ở trạng thái `REVIEW` không phải chờ CVF. Sản phẩm của chính operator và dữ liệu nguồn dùng cho công việc không thuộc điều này. | Quyết định operator 05/12/2026 (STATE, mục Decisions) |
-| 8 | Không ép trình tự lĩnh vực. Mở thêm lĩnh vực khi có ca dùng thật và nhu cầu của operator, theo thủ tục đổi baseline. | Roadmap §1.1 |
+| 7 | Skill, kiến thức hay mã từ repo ngoài nhằm dùng chung cho nhiều project: ghim, kiểm giấy phép và sàng lọc ở CVF trước (phía bảo trì). LAW vẫn ghi đủ sáu điều kiện trong hồ sơ tiếp nhận của mình, kèm con trỏ về hồ sơ CVF. Thử tại LAW ở trạng thái `REVIEW` (khi người dùng đã đặt hoặc cài ứng viên, theo `AGENTS.md`) không phải chờ CVF. Sản phẩm của chính operator và dữ liệu nguồn dùng cho công việc không thuộc điều này. | Quyết định operator 05/12/2026; phạm vi thu hẹp này được operator xác nhận cùng ngày (r3) và ghi ở STATE, mục Decisions |
+| 8 | Không ép trình tự lĩnh vực. Mở thử DEV một gói đang hoãn theo điều kiện xét lại ở roadmap §5 (nhu cầu, nguồn và quyền) và quyết định của operator; đưa một lĩnh vực vào phạm vi bản dùng được thì theo thủ tục đổi baseline §1.1. | Roadmap §1.1, §5 |
 
 ## 6. Cách dùng tài liệu này khi giao việc
 
@@ -105,7 +81,7 @@ Khi một brief đã cần có theo `roadmap/QUY_TAC_BAO_TRI_LAW.md`, phần đ�
 
 Không đặt ngày. Đích chỉ được coi đạt cho một lĩnh vực khi đủ cả bốn điều:
 
-1. Phần của lĩnh vực được tiếp nhận: gói có `intake` đạt và được người dùng confirm, hoặc skill đạt `AVAILABLE`; có ca dùng thật, đối chứng với cách sẵn có, và có thẩm định chuyên môn khi lĩnh vực có hậu quả cao (pháp chế, tài chính) theo `skills/README.md`.
+1. Phần của lĩnh vực được tiếp nhận: gói có `intake` đạt và được người dùng confirm, hoặc skill đạt `AVAILABLE`/`ACTIVE`; có ca dùng thật, đối chứng với cách sẵn có, và có thẩm định chuyên môn khi lĩnh vực có hậu quả cao (pháp chế, tài chính) theo `skills/README.md`.
 2. Luồng việc ở mục 4 chạy trọn vòng cho ít nhất một ca của lĩnh vực đó trên một host có bằng chứng, kể cả bước sửa và tiếp phiên.
 3. Giới hạn của lĩnh vực (host, định dạng, dữ liệu, pháp lý) được ghi trong support matrix.
 4. Người dùng thật đã dùng và phản hồi (theo lịch feedback sau Prototype/MVP của roadmap chính).
@@ -124,4 +100,5 @@ Toàn đích văn phòng ảo đạt khi các lĩnh vực operator chọn làm p
 | Revision | Ngày | Thay đổi | Nguồn quyết định |
 |---|---|---|---|
 | DICH-VPA-20261205-r1 | 05/12/2026 | Bản đầu: định vị, hai trục, bản đồ tám lĩnh vực, luồng việc, ranh giới chống lệch hướng, dòng "Bám đích" trong brief, điều kiện đạt | Operator trong hội thoại 05/12/2026 |
-| DICH-VPA-20261205-r2 | 05/12/2026 | Sửa theo review độc lập (ACCEPT WITH FIXES): giữ nguyên thứ tự ưu tiên và cách kiểm soát tiến độ của r8, đổi dòng "Bám đích" thành một vế trong đối chiếu mốc đã có; ghi mục 3 là ảnh chụp, nguồn có thẩm quyền thắng; thu hẹp ranh giới 1, 3, 7 cho khớp roadmap và `skills/README.md`, thêm cột nguồn gốc; sửa câu 3D, hàng Pháp chế, trạng thái plugin kế toán, tiêu đề nhóm lĩnh vực trong sơ đồ; thêm thẩm định chuyên môn ở điều kiện đạt và mục quản lý tài liệu | Review độc lập cùng ngày; nội dung trong phạm vi operator giao |
+| DICH-VPA-20261205-r2 | 05/12/2026 | Sửa theo review độc lập (ACCEPT WITH FIXES): giữ nguyên thứ tự ưu tiên và cách kiểm soát tiến độ của r8, đổi dòng "Bám đích" thành một vế trong đối chiếu mốc đã có; ghi mục 3 là ảnh chụp, nguồn có thẩm quyền thắng; thu hẹp ranh giới 1, 3, 7 cho khớp roadmap và `skills/README.md`, thêm cột nguồn gốc; sửa câu 3D, hàng Pháp chế, trạng thái plugin kế toán, tiêu đề nhóm lĩnh vực trong sơ đồ; thêm thẩm định chuyên môn ở điều kiện đạt và mục quản lý tài liệu | Review độc lập cùng ngày (trong hội thoại 05/12/2026, không lưu file riêng); nội dung trong phạm vi operator giao |
+| DICH-VPA-20261205-r3 | 05/12/2026 | Sửa theo review lại r2 (ACCEPT WITH FIXES, trong hội thoại 05/12/2026): ranh giới 7 thêm điều kiện "khi người dùng đã đặt hoặc cài"; ranh giới 8 tách mở thử DEV theo §5 với đưa vào phạm vi theo đổi baseline; thêm nguồn cho vế marketplace; `AVAILABLE`/`ACTIVE` ở điều kiện đạt; ghi chỗ tra review r1. Thay sơ đồ Mermaid bằng ảnh SVG sáng/tối để xem được trong mọi trình xem. Ranh giới 4 thêm ngoại lệ cho một khối "Định hướng phát triển" trong README | Operator 05/12/2026: chọn giữ phạm vi thu hẹp của ranh giới 7, yêu cầu khối định hướng trong README |

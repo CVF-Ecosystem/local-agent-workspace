@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 628" width="960" height="628" role="img" aria-labelledby="t d">
+<title id="t">Đích của LAW: văn phòng ảo trung tâm theo hai trục, vai và lĩnh vực</title>
+<desc id="d">Người dùng giao mục tiêu cho Main của host và nhận lại kết quả đã kiểm. Main điều hành, kiêm thư ký điều phối, dùng thư viện nguồn và bộ nhớ dự án. Main giao việc theo hai trục: ai làm (Scout khảo sát nguồn, Worker thư ký, thư tín, thị trường, số liệu, Reviewer đối chiếu căn cứ) và lĩnh vực nào (bảy lĩnh vực đích, phần lớn gói còn hoãn). Hai trục dùng năng lực thực của phiên: native skill, plugin, MCP của host và công cụ, skill của LAW, chỉ phần khả dụng và đã được cấp quyền. Mỗi phòng ban là giao điểm vai và lĩnh vực, không mặc định là một agent riêng.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<rect data-box="user" x="270" y="16" width="420" height="66" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="user" x="480" y="43" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Người dùng · chủ văn phòng</text>
+<text data-in="user" x="480" y="67" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">giao mục tiêu · chọn host và provider · duyệt kết quả</text>
+<line data-line="give" x1="440" y1="82" x2="440" y2="118" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="back" x1="520" y1="118" x2="520" y2="82" stroke="#0969da" stroke-width="1.6" marker-end="url(#a)"/>
+<text data-in="label" x="430" y="105" font-size="12" font-weight="400" fill="#59636e" text-anchor="end" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">giao việc</text>
+<text data-in="label" x="530" y="105" font-size="12" font-weight="600" fill="#0969da" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">kết quả đã kiểm</text>
+<rect data-box="main" x="240" y="120" width="480" height="90" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text data-in="main" x="480" y="147" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Main của host · điều hành</text>
+<text data-in="main" x="480" y="170" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">nhận việc · chọn phương pháp và lĩnh vực · giao · kiểm · tích hợp</text>
+<text data-in="main" x="480" y="192" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">kiêm thư ký – điều phối</text>
+<rect data-box="src" x="24" y="120" width="176" height="90" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="src" x="112" y="150" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Thư viện nguồn</text>
+<text data-in="src" x="112" y="173" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">references/</text>
+<text data-in="src" x="112" y="193" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">sổ chỉ mục, revision</text>
+<rect data-box="mem" x="760" y="120" width="176" height="90" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="mem" x="848" y="150" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Bộ nhớ dự án</text>
+<text data-in="mem" x="848" y="173" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">PROJECT · STATE</text>
+<text data-in="mem" x="848" y="193" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">HANDOFF · TASK/RESULT</text>
+<line data-line="src-main" x1="202" y1="165" x2="238" y2="165" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<line data-line="main-mem" x1="722" y1="165" x2="758" y2="165" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<line data-line="trunk" x1="480" y1="210" x2="480" y2="230" stroke="#59636e" stroke-width="1.6"/>
+<line data-line="bar" x1="239" y1="230" x2="721" y2="230" stroke="#59636e" stroke-width="1.6"/>
+<line data-line="dropL" x1="239" y1="230" x2="239" y2="252" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="dropR" x1="721" y1="230" x2="721" y2="252" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect data-box="who" x="24" y="254" width="430" height="230" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="who" x="239" y="280" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Ai làm: vai + phương pháp</text>
+<rect data-box="role0" data-parent="who" x="44" y="300" width="390" height="46" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="role0" x="239" y="329" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif"><tspan font-weight="600" fill="#1f2328">Scout</tspan> · khảo sát và kiểm nguồn</text>
+<rect data-box="role1" data-parent="who" x="44" y="360" width="390" height="46" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="role1" x="239" y="389" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif"><tspan font-weight="600" fill="#1f2328">Worker</tspan> · thư ký · thư tín · thị trường · số liệu</text>
+<rect data-box="role2" data-parent="who" x="44" y="420" width="390" height="46" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="role2" x="239" y="449" font-size="13" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif"><tspan font-weight="600" fill="#1f2328">Reviewer</tspan> · đối chiếu căn cứ</text>
+<rect data-box="dom" x="506" y="254" width="430" height="230" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text data-in="dom" x="721" y="280" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Lĩnh vực đích</text>
+<rect data-box="chip0" data-parent="dom" x="522" y="294" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="chip0" x="619" y="311" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Hành chính – Văn thư</text>
+<text data-in="chip0" x="619" y="327" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">skill dùng được · gói hoãn</text>
+<rect data-box="chip1" data-parent="dom" x="726" y="294" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="chip1" x="823" y="311" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Kế toán – Tài chính</text>
+<text data-in="chip1" x="823" y="327" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">gói hoãn, đang thử</text>
+<rect data-box="chip2" data-parent="dom" x="522" y="342" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="chip2" x="619" y="359" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Nhân sự</text>
+<text data-in="chip2" x="619" y="375" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">gói hoãn</text>
+<rect data-box="chip3" data-parent="dom" x="726" y="342" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="chip3" x="823" y="359" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Pháp chế</text>
+<text data-in="chip3" x="823" y="375" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">gói hoãn · thận trọng cao</text>
+<rect data-box="chip4" data-parent="dom" x="522" y="390" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="chip4" x="619" y="407" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Kinh doanh</text>
+<text data-in="chip4" x="619" y="423" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">chưa có gói</text>
+<rect data-box="chip5" data-parent="dom" x="726" y="390" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="chip5" x="823" y="407" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Nghiên cứu – Tổng hợp</text>
+<text data-in="chip5" x="823" y="423" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">gói hoãn</text>
+<rect data-box="chip6" data-parent="dom" x="522" y="438" width="194" height="40" rx="7" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="chip6" x="619" y="455" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Cảng – Logistics</text>
+<text data-in="chip6" x="619" y="471" font-size="11" font-weight="400" fill="#9a6700" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">gói hoãn</text>
+<text data-in="dom" x="823" y="455" font-size="11" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">trạng thái: ảnh chụp 05/12/2026</text>
+<text data-in="dom" x="823" y="470" font-size="11" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">chi tiết ở tài liệu đích, mục 3</text>
+<line data-line="axes" x1="456" y1="369" x2="504" y2="369" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<line data-line="capL" x1="239" y1="484" x2="239" y2="516" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<line data-line="capR" x1="721" y1="484" x2="721" y2="516" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect data-box="cap" x="24" y="518" width="912" height="60" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text data-in="cap" x="480" y="543" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Năng lực thực của phiên</text>
+<text data-in="cap" x="480" y="565" font-size="12.5" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">native skill · plugin · MCP của host · công cụ và skill của LAW — chỉ phần khả dụng và đã được cấp quyền</text>
+<text data-in="label" x="480" y="610" font-size="12" font-weight="400" fill="#59636e" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', Arial, sans-serif">Mỗi phòng ban là giao điểm vai × lĩnh vực, không mặc định là một agent riêng. Đây là đích, chưa phải năng lực hiện có.</text>
+</svg>
