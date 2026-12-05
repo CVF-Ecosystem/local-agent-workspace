@@ -29,9 +29,12 @@ Mốc 4.1a đã đạt trong phạm vi ba ca text với dữ liệu mẫu. 4.1b 
 - 4.5 — Sau L1/L2 cần candidate và gate/review đúng bytes mới. Còn luồng 4.1–4.2 trên gói, T39/host (gồm Python 3.8 local), license, artifact54 và quyền phát hành. HANDOFF: KIEM_ZIP_BCE52F1 và HOAN_THIEN_NGOAI_ROADMAP.
 - 4.6 và §5 — Chưa chạy phản hồi người dùng. Gói kế toán đang thử nội bộ: H01 sai thư mục; A-R01-1 trượt do tạo file; đang chờ B-R01-1. HANDOFF: ACCOUNTING_NATIVE_ADOPTION ngày 02/12.
 
+- Ngoài roadmap — Trình bày trực quan và nhận biết năng lực host: đã đánh giá hai đề xuất của agent web (05/12). Chưa tiếp nhận nguồn nào, chưa thi công. Skill ứng viên Capability Awareness v0.1 đang hoãn. Phần 3D cho ca giả lập sẽ dựng từ hai ứng viên Dung_SATESCO, còn thiếu quyền dùng tài sản, bằng chứng cô lập, ca so sánh và luồng tích hợp. Hồ sơ: roadmap/REVIEW_DOC_LAP_CLAUDE_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md.
+
 ## Waiting on user
 
 - Ca kế toán chờ operator thực hiện bước B-R01-1 theo runbook r2. Lịch trình/push/phát hành theo quyền riêng của từng việc.
+- Trình bày trực quan: operator chuyển tài liệu bàn giao cho agent CVF (roadmap/BAN_GIAO_CVF_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md) và quyết ba việc: mở domain này trong CVF; phần 3D ở LAW có đi trước hay không và nguồn gốc tài sản 3D; host và plugin nào dùng cho ca thử đầu.
 
 ## Decisions
 
@@ -39,6 +42,7 @@ Mốc 4.1a đã đạt trong phạm vi ba ca text với dữ liệu mẫu. 4.1b 
 - Phân vai bảo trì theo quyết định 29/11 và 01/12: khi Claude điều phối, Worker Haiku 5.5 High hoặc Sonnet 5.5 High cho việc khó; Reviewer Opus 5.5 Medium. L1–L3 có chỉ định riêng trong brief.
 - Các ca mẫu 4.1b/4.2 trên Codex và Claude Code dùng grant riêng từng ca, chỉ đọc và tạo file mới, tối đa 6 lượt gọi vai, review trước và thu hồi sau. Xem working/office-route-grant-20261129/.
 - Tín dụng OpenAI: operator báo 03/12 còn 99 USD, hạn 02/01/2027. Quyền sử dụng theo brief hoặc phê duyệt tương ứng.
+- 05/12: nguồn từ repo ngoài đi qua CVF trước (ghim, giấy phép, sàng lọc), LAW dùng tập con và giữ con trỏ. LAW và CVF học lẫn nhau; sản phẩm của chính operator được thử tại LAW mà không chờ CVF. LAW tập trung vào văn phòng ảo trung tâm.
 - Không chạy lại artifact54 hoặc Excel COM khi chưa có bằng chứng mới. Dữ liệu pháp lý do project nguồn làm sạch; LAW dùng mẫu hoặc nguồn công khai trong quyền. Một số tiến trình Office cũ và cảnh báo vị trí script ở hồ sơ Word chưa được xử lý.
 
 ## Next milestone
