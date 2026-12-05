@@ -1,11 +1,22 @@
+<div align="center">
+
+<img src="docs/assets/readme/logo.png" alt="CSG Saigon Port logo" height="104">
+
 # LAW · Local Assistant Workspace
 
 A local workspace for office work with Claude, Codex, Gemini or another assistant. LAW connects source documents, skills, AI roles and project context so work can continue across sessions; you keep the right to assign work and approve results.
 
-> [!IMPORTANT]
-> **Current trial: 1.9.0-rc4 — Windows DATAMOCK office Prototype (prerelease).** This Windows trial uses sample office data only (DATAMOCK); stable/final acceptance remains open. The current stable release is 1.8.0. See [checked scope and remaining work](#rc4-scope-and-remaining-work).
+[<img src="docs/assets/readme/badge-version.svg" alt="trial: 1.9.0-rc4 · prerelease">](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/tag/v1.9.0-rc4)
+[<img src="docs/assets/readme/badge-stable.svg" alt="stable: 1.8.0">](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/latest)
+<img src="docs/assets/readme/badge-platform.svg" alt="platform: Windows · Python 3.12">
+[<img src="docs/assets/readme/badge-license.svg" alt="license: MIT + exceptions">](#license-and-credits)
 
-[**Download Prototype 1.9.0-rc4 for Windows**](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/tag/v1.9.0-rc4) · [Guides](docs/README.md) · [Try it with sample data](examples/demo-project/README.md) · [Tiếng Việt](../README.md)
+[**Download Prototype 1.9.0-rc4 for Windows**](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/tag/v1.9.0-rc4) · [Guides](docs/README.md) · [Try it with sample data](examples/demo-project/README.md) · [Send feedback](https://github.com/CVF-Ecosystem/local-agent-workspace/issues/new?template=phan-hoi.md) · [Tiếng Việt](../README.md)
+
+</div>
+
+> [!IMPORTANT]
+> **Current trial: 1.9.0-rc4 — Windows DATAMOCK office Prototype (prerelease).** This Windows trial was checked with sample office data (DATAMOCK); stable/final acceptance remains open. The current stable release is 1.8.0. See [checked scope and remaining work](#rc4-scope-and-remaining-work).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/law-overview-dark.svg">
@@ -46,13 +57,17 @@ files when upgrading, and do not overwrite everything with the new template.
 3. **Add sources and give the task:** copy documents into the project's `references/`, open the project folder in your AI app (Claude, Codex, Gemini) and send the message copied from the project's control panel (fill in the part in square brackets first). Results go to `output/`.
 4. **Continue next time:** open `APP` in the project folder; the "Continue the work" box shows where things stand; the "Review unfinished work" message has the AI assistant summarise before carrying on.
 
+<img src="docs/assets/readme/panel.png" alt="Control panel of the sample project &quot;Báo cáo tuần&quot;, The work page: Continue the work, Current draft and the three steps to give the AI assistant a task, with 4 source documents. The organisation logo and name at the top left come from the assets folder.">
+
+<sub>The control panel of a project created from the template, with 4 illustrative documents in `references/`. The organisation logo and name at the top left come from the `assets/` folder (see `assets/README.md`).</sub>
+
 **Open `START_HERE.en.html` to read the handbook in English (or `START_HERE.html` for the Vietnamese version; every page has a language switch button).** The page opens directly
 in a browser, with no installation, server, online font or network connection.
 
 > [!NOTE]
 > We recommend Python 3.12. RC4 was tested on Windows with Python 3.11.9 and 3.12.10. Without Python: copy the whole template folder (including the hidden `.agent/` folder), rename it and open it in your AI app; see `docs/en/NEW_PROJECT_GUIDE.md`. Excel checking and the source library also need `openpyxl` (`python -m pip install openpyxl`); tools never install it. To try it first with synthetic data: `examples/demo-project/README.md`, in a trial project.
 
-**Main and the roles.** Main is the main assistant you talk to. When splitting the work helps, Main hands a clearly scoped part to **Scout** (finds sources, states the basis), **Worker** (does the work, produces a draft) and **Reviewer** (checks independently), takes the results back and consolidates them for you to approve. Main can do small jobs directly; it does not have to call all three roles. Shared sources, the areas that may be written and the acceptance criteria must be set when the work is assigned.
+**Main and the roles.** Main is the main assistant you talk to. When splitting the work helps, Main hands a clearly scoped part to **Scout** (finds sources, states the basis), **Worker** (does the work, produces a draft) and **Reviewer** (checks independently), takes the results back and consolidates them for you to approve; a review does not replace your approval of the content. Main can do small jobs directly; it does not have to call all three roles. Shared sources, the areas that may be written and the acceptance criteria must be set when the work is assigned.
 
 ## Guides
 
@@ -200,6 +215,7 @@ The shared project-structure and progress catalog for agents is [roadmap/CATALOG
 ## RC4 scope and remaining work
 
 - Tested on Windows with Python 3.11.9 and 3.12.10; Windows/Python 3.8 and macOS/Python 3.12 still fail and are not accepted as supported.
+- [CI 39985758160](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/39985758160) has an overall FAILURE result: 3/5 jobs passed; each Ubuntu suite has 447 skips, which does not establish full office-work support on Linux.
 - Representative flows were checked on DATAMOCK sample data; real-user acceptance remains outstanding and the pilot has not run.
 - Roles and authority rest on cooperative rules; enforcement and sandboxing by AI apps remain unconfirmed.
 - Stable/final release and whole-product acceptance remain open.
@@ -207,21 +223,29 @@ The shared project-structure and progress catalog for agents is [roadmap/CATALOG
 <details>
 <summary><b>Version, verification and limits in detail</b></summary>
 
-**Version.** The current trial is [1.9.0-rc4](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/tag/v1.9.0-rc4), published 24 October 2026; stable/final acceptance remains open. RC1/RC2 remain available for reference. [GitHub Latest](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/latest) is stable 1.8.0 with `local-agent-workspace-v1.8.0.zip` attached (since 3 December 2026; before that it carried the rc2 ZIP by mistake). See the [CHANGELOG](../CHANGELOG.md) for the historical tag details. Verify the ZIP against the gate report for the intended release. The RC package keeps `VERSION` at `1.9.0`; include the tag `v1.9.0-rc4` in feedback.
-
-**Download.** RC4 is the published Windows office Prototype using DATAMOCK. The download contains the ZIP, its `.gate.json` report bound to source `2552d7d`, and a checksum file. Read the report for that exact ZIP to see which gates ran; passing tests does not approve its content.
+| Version | Details |
+|---|---|
+| **Current trial** | [1.9.0-rc4](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/tag/v1.9.0-rc4), published 24 October 2026; stable/final acceptance remains open. RC1/RC2 remain available for reference. |
+| **GitHub Latest** | [GitHub Latest](https://github.com/CVF-Ecosystem/local-agent-workspace/releases/latest) is stable 1.8.0 with `local-agent-workspace-v1.8.0.zip` attached (since 3 December 2026; before that it carried the rc2 ZIP by mistake). See the [CHANGELOG](../CHANGELOG.md) for the historical tag details. |
+| **Verify the download** | Verify the ZIP against the gate report for the intended release. The RC package keeps `VERSION` at `1.9.0`; include the tag `v1.9.0-rc4` in feedback. |
+| **Download** | RC4 is the published Windows office Prototype using DATAMOCK. The download contains the ZIP, its `.gate.json` report bound to source `2552d7d`, and a checksum file. Read the report for that exact ZIP to see which gates ran; passing tests does not approve its content. |
 
 | Area | Checked scope and limits |
 |---|---|
-| Windows environment | Checked locally on Windows/NTFS/Python 3.11.9 and CI Windows Server 2025/Python 3.12.10. Windows/Python 3.8 and macOS/Python 3.12 still fail and are not accepted as supported Prototype environments. |
-| Gates and CI | The clean RC4 package passed 4/4 gates; the behaviour suite ran 1,622 tests with 6 skips. [CI 39985758160](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/39985758160) has an overall FAILURE result: 3/5 jobs passed (Ubuntu/Python 3.8, Ubuntu/Python 3.12, Windows/Python 3.12). Each Ubuntu suite has 447 skips; these results do not establish full office-work support on Linux. |
-| Office work | Reviewed mock cases cover reports, CSV/Decimal analysis, price comparison and reply drafts. These specific cases do not prove every trade or real-data workflow. Reply drafts never send or touch a mailbox. |
-| Work record | Reads referenced assignments, results, decisions and waiting items; checks fresh-process reopening and holds after source/revision changes. The page is read-only, calls no AI and replaces no draft; continue/stop only copy a request for Main and do not stop a host. |
-| Reuse and preservation | Method reuse in another project and new/adopt/upgrade on copies with private data have been checked: private data, choices and native configuration are kept, without carrying project A's data or authority to B. Mocks do not establish real-user usability. |
-| Hosts and authority | Contracts, profiles and configuration exporters do not by themselves prove host registration or specialist invocation. Enforcement, sandboxing and support across AI apps remain unconfirmed; missing permission/capability holds the affected work. |
-| File links and limits | Five real file-symlink cases skipped locally for lack of privileges were observed passing on CI Windows/Python 3.12 at the exact source 2552d7d. This does not establish support in every environment or remove TOCTOU and cooperative-control limits. |
+| **Windows environment** | Checked locally on Windows/NTFS/Python 3.11.9 and CI Windows Server 2025/Python 3.12.10. Windows/Python 3.8 and macOS/Python 3.12 still fail and are not accepted as supported Prototype environments. |
+| **Gates and CI** | The clean RC4 package passed 4/4 gates; the behaviour suite ran 1,622 tests with 6 skips. [CI 39985758160](https://github.com/CVF-Ecosystem/local-agent-workspace/actions/runs/39985758160) has an overall FAILURE result: 3/5 jobs passed (Ubuntu/Python 3.8, Ubuntu/Python 3.12, Windows/Python 3.12). Each Ubuntu suite has 447 skips; these results do not establish full office-work support on Linux. |
+| **Office work** | Reviewed mock cases cover reports, CSV/Decimal analysis, price comparison and reply drafts. These specific cases do not prove every trade or real-data workflow. Reply drafts never send or touch a mailbox. |
+| **Work record** | Reads referenced assignments, results, decisions and waiting items; checks fresh-process reopening and holds after source/revision changes. The page is read-only, calls no AI and replaces no draft; continue/stop only copy a request for Main and do not stop a host. |
+| **Reuse and preservation** | Method reuse in another project and new/adopt/upgrade on copies with private data have been checked: private data, choices and native configuration are kept, without carrying project A's data or authority to B. Mocks do not establish real-user usability. |
+| **Hosts and authority** | Contracts, profiles and configuration exporters do not by themselves prove host registration or specialist invocation. Enforcement, sandboxing and support across AI apps remain unconfirmed; missing permission/capability holds the affected work. |
+| **File links and limits** | Five real file-symlink cases skipped locally for lack of privileges were observed passing on CI Windows/Python 3.12 at the exact source 2552d7d. This does not establish support in every environment or remove TOCTOU and cooperative-control limits. |
 
-**Role maturity.** Main has methods for source surveys, secretarial consolidation, correspondence, market work, figures and reconciliation. Representative flows have been checked with DATAMOCK, including assigning work, checking results, requesting changes, continuing a session and reuse in another project. Role contracts, a host/model selection profile and a native configuration exporter exist; evidence of role calls in the lab is limited by host. Roles grant themselves no authority, and a review does not replace your approval of the content; real-user usability and support for every AI app have not been accepted. See the [role contracts](../roles/README.md) and [native integration](../tools/README.md#native_agentspy).
+**Role maturity**
+
+- Main has methods for source surveys, secretarial consolidation, correspondence, market work, figures and reconciliation.
+- Representative flows have been checked with DATAMOCK, including assigning work, checking results, requesting changes, continuing a session and reuse in another project.
+- Role contracts, a host/model selection profile and a native configuration exporter exist; evidence of role calls in the lab is limited by host.
+- Roles grant themselves no authority, and a review does not replace your approval of the content; real-user usability and support for every AI app have not been accepted. See the [role contracts](../roles/README.md) and [native integration](../tools/README.md#native_agentspy).
 
 Technical checks of representative workflows and reuse have been accepted with limits. RC4 publication is complete; real-user experience and acceptance remain outstanding, and the pilot has not run. Stable/final release and whole-product acceptance remain open; RC4 or a partly passing CI run does not complete the entire roadmap.
 
@@ -229,7 +253,7 @@ Technical checks of representative workflows and reuse have been accepted with l
 
 ## License and credits
 
-The parts written for LAW (guides, tools, skills, templates) are under the [MIT](../LICENSE) license. LAW is shared free of charge and is not distributed commercially. The `academic-research` pack is under CC BY-NC 4.0, **not** MIT; some skills were rewritten from ideas in outside sources. To use or distribute LAW commercially, remove the `academic-research` pack or obtain the author's permission, and check the terms of the sources not yet confirmed.
+The parts written for LAW (guides, tools, skills, templates) are under the [MIT](../LICENSE) license. LAW is shared free of charge and is not distributed commercially. The `academic-research` pack is under CC BY-NC 4.0, **not** MIT; some skills were rewritten from ideas in outside sources. To use or distribute LAW commercially, remove the `academic-research` pack or obtain the author's permission, and check the terms of the sources not yet confirmed. Details per source (Vietnamese): [reference sources](../docs/NGUON_THAM_KHAO_VI.md). This is a credit list, not legal advice.
 
 <details>
 <summary><b>Credits per source</b></summary>
@@ -242,7 +266,5 @@ LAW makes use of some outside repositories; to respect their authors, each sourc
 | Skills `office-documents`, `internal-comms`, `doc-coauthoring`, `vietnamese-editing`, `data-charts`, `html-reports`, and the general skill-writing approach (ideas from skill-creator) | [everything-everywhere-for-antigravity](https://github.com/sharkrebel/everything-everywhere-for-antigravity/tree/68a4398e3dd32c83831bc4720024ed95a91c6757) by sharkrebel, commit `68a4398` | LAW's records note only lieflat-charts: [PolyForm Noncommercial 1.0.0](https://github.com/sharkrebel/everything-everywhere-for-antigravity/blob/68a4398e3dd32c83831bc4720024ed95a91c6757/skills/lieflat-charts/LICENSE); other components not recorded | Ideas only, rewritten in Vietnamese; no code, templates or layouts copied. |
 | Pack `packs/phap-ly` | Skill `tu-van-phap-luat` version 1.0 by Nguyễn Duy Tùng | Terms of the original not yet confirmed | Rewritten from ideas; no lists or examples copied. |
 | Skills `vn-admin-documents`, `office-documents`, `html-reports` (in part) | Skill `xu-ly-van-phong` version 2.0 by Nguyễn Duy Tùng | Terms of the original not yet confirmed | Rewritten from ideas; settings adjusted to Decree 30/2020/ND-CP. |
-
-Details per source (Vietnamese): [reference sources](../docs/NGUON_THAM_KHAO_VI.md). This is a credit list, not legal advice.
 
 </details>

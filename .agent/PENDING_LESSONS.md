@@ -1,5 +1,18 @@
 # Bài học chờ xem xét
 
+## 05/12/2026 — Trình bày lại tài liệu và vẽ sơ đồ: kiểm không mất dữ kiện và kiểm hình học
+
+Ca: operator yêu cầu trình bày lại README của LAW cho đẹp, chuyên nghiệp hơn (commit `95bf4de`, rút gọn ở `c36b667`). Áp nguyên tắc đọc từ bốn repo trình bày trực quan (Visual Explainer, Diagram Design, HTML Artifact Report, OpenAI Data Visualization), không chạy mã của chúng: kết luận và trạng thái lên đầu; một sơ đồ chọn theo ý cần nói thay hai sơ đồ Mermaid (một sơ đồ lặp lại danh sách bước, một sơ đồ vẽ vai thành dây chuyền cố định trái với lời văn); chi tiết dài thu vào khối `<details>` kèm dòng tóm tắt giới hạn luôn hiện. Reviewer so sánh mù theo cặp chọn bản mới, không thấy mất dữ kiện.
+
+Phần đáng dùng lại là hai phép kiểm, không phải câu chữ:
+
+- Kiểm không mất dữ kiện khi trình bày lại: đếm liên kết, đoạn mã, con số và câu của bản cũ, báo phần thiếu trong bản mới; giải từng liên kết tương đối và neo. Phần thiếu có chủ đích phải nêu tên từng mục, không gộp thành "đạt".
+- Kiểm sơ đồ SVG trên Edge không giao diện, chặn mọi yêu cầu mạng: chữ trong khung có lề, khung không chồng, đường nối không cắt khung, nhãn không chạm đường, không có yêu cầu ra ngoài, kèm ảnh chụp và ảnh co về 358 px. Độ tương phản tính riêng theo WCAG; bản tối ban đầu có hai cặp dưới 4,5:1.
+
+Script ở `working/readme-visual-trial-20261205/scripts/` (`check_facts.py` SHA256 `53bc3c0f5bb89748a3b1237eb59ef8d9378553078693794d49995d9ce8fcccf3`, `check_svg.py` `e0d73ca09e465c1c7ecfa0b88334454745c976379c95605c14fdfac7af9cec70`, `make_svg.py` `5483b50b19b9ac21a818bcec79a7109a8f2f2666b0a8d68e8d5873cfec3e0b10`). Thư mục `working/` bị loại khỏi git trên máy bảo trì, nên script chỉ có ở local; chưa có test, chỉ đo theo bố cục của chính sơ đồ README.
+
+Phạm vi dự kiến khi có lần dùng thứ hai: kiểm không mất dữ kiện bổ sung cho `office-documents` hoặc `document-comparison` (viết lại quy trình, báo cáo cho gọn mà không rơi số liệu); kiểm sơ đồ bổ sung cho `process-mapping` (skill hiện chưa có bước kiểm hình học). Hướng dẫn viết README thuộc dự án phần mềm, hợp với CVF hơn LAW. Chưa so với một agent viết README không có các nguyên tắc này, nên chưa biết phần tăng thêm so với native. Hiện trạng: LOCAL_RECORDED / EFFECTIVENESS_NOT_PROVEN; chưa đưa vào skill, chưa gửi CVF ngoài đoạn bổ sung trong `roadmap/BAN_GIAO_CVF_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md`.
+
 ## 06/11/2026 — Giữ mục tiêu sản phẩm khi điều phối roadmap
 
 Operator đã chấp thuận tích hợp tại LAW và yêu cầu form dùng chung cho CVF. Phân loại: APPLICATION_GAP của Project Development Application và milestone coverage hiện hữu; không dựng thêm framework/checker hay coi việc bổ sung tài liệu đã ngăn tái diễn.

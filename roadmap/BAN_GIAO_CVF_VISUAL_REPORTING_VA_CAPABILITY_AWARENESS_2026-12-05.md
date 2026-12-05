@@ -143,7 +143,37 @@ Một điểm cần lưu ý về phạm vi: trình bày báo cáo và sơ đồ 
 2. Phần 3D ở LAW có đi trước, không chờ nhánh CVF hay không; và nguồn gốc các tài sản 3D trong bài thử Dung_SATESCO (tự làm hay lấy từ đâu).
 3. Host và plugin chuyên ngành nào đang bật trên máy operator để làm ca thử đầu tiên cho mục 4.2.
 
-## 8. Giới hạn kiểm chứng
+## 8. Bổ sung: ca dùng thật đầu tiên (05/12/2026)
+
+Sau khi soạn tài liệu này, operator giao một ca nhỏ: trình bày lại README của chính kho LAW cho đẹp và chuyên nghiệp hơn. Đây là lần đầu các nguyên tắc từ bốn nguồn ở mục 3 được áp vào một sản phẩm thật. Kết quả đã lên GitHub ở commit `95bf4de` (bố cục và sơ đồ mới) và `c36b667` (rút gọn, bản tiếng Anh).
+
+| Nguồn | Nguyên tắc đã áp | Có dùng mã của nguồn không |
+|---|---|---|
+| VE | Kết luận và trạng thái lên đầu trang; mỗi hình một ý; phương pháp so sánh mù theo cặp để đánh giá | Không |
+| DD | Chọn loại sơ đồ theo ý cần nói: một sơ đồ tổng quan thay hai sơ đồ Mermaid; font hệ thống; kiểm hình học trước khi giao | Không; bộ kiểm hình học tự viết |
+| HA | Đối chiếu từng dữ kiện thay vì chỉ kiểm cấu trúc: mọi liên kết, con số, đoạn mã của bản cũ phải còn trong bản mới | Không; bộ đối chiếu tự viết |
+| OAI | Tương phản và chế độ tối: hai bản SVG sáng/tối, mọi cặp chữ/nền từ 4,9:1 trở lên | Không |
+
+Kết quả đo được:
+
+- Phần hiện ra trước khi bấm mở giảm khoảng 48% ở bản tiếng Việt (11.963 xuống 6.184 ký tự) và 69% ở bản tiếng Anh (18.353 xuống 5.680 ký tự). Không mất liên kết hay con số nào ngoài các mục gộp có chủ đích đã ghi tên.
+- Sơ đồ: 0 yêu cầu mạng khi mở trong trình duyệt có chặn mạng; không chữ tràn, không khung chồng, không đường nối cắt khung.
+- Một Reviewer so sánh hai bản dưới tên trung tính, chọn bản mới với độ tin trung bình–cao, không thấy mất dữ kiện. Đây là một lần so sánh, một người thực hiện.
+
+**Phép đối chứng A/B (chạy sau, cùng ngày).** Một agent mới (yêu cầu Sonnet 5.5, effort high) làm việc trên bản sao kho tại commit `0d032ce`, không có tài liệu nào về bốn nguồn, nhận đúng câu yêu cầu gốc của operator. Một Reviewer (yêu cầu Opus 5.5, effort medium) so mù kết quả đó với README tại `c36b667`.
+
+| | README gốc | Agent đối chứng | Bản dùng nguyên tắc từ bốn nguồn |
+|---|---|---|---|
+| Phần hiện ra | 11.567 ký tự | 13.102 ký tự (dài hơn gốc) | 6.184 ký tự |
+| Dữ kiện bị mất | — | 0 | 0 ngoài mục gộp có chủ đích |
+| Sơ đồ | 2 Mermaid | giữ nguyên 2 Mermaid, kể cả sơ đồ vai dạng dây chuyền trái lời văn | 1 sơ đồ tổng quan, kiểm hình học |
+| Tuyên bố mới không có trong gốc | — | huy hiệu "giấy phép MIT" trên đầu trang (gói `academic-research` không theo MIT); một câu khẩu hiệu | không |
+
+Reviewer chọn bản dùng nguyên tắc từ bốn nguồn, độ tin khoảng 65–70%. Điểm số theo tiêu chí (bản đối chứng / bản dùng nguyên tắc): màn hình đầu 4/5, thẩm mỹ 3/4, độ dài 2/4, tính đúng 3/4, độ bền 3/4. Kết luận rút ra: agent đối chứng cũng không làm rơi dữ kiện, nên phép kiểm dữ kiện không phải chỗ khác biệt lớn. Khác biệt nằm ở ba điểm: rút gọn có chủ đích, chọn sơ đồ theo ý cần nói, và tránh tuyên bố quá mức. Agent đối chứng có ý hay ở phần đầu trang (căn giữa, huy hiệu, bảng phiên bản); các ý này đã được lấy vào bản tiếp theo. Đây là một lần so sánh, khác model giữa hai nhánh, nên chỉ là bằng chứng ban đầu.
+
+Ý nghĩa cho mục 4.1: giá trị đến từ nguyên tắc và từ các phép kiểm, không cần chạy mã của bốn repo. Điều này ủng hộ hướng giữ chúng làm nguồn tham chiếu chỉ đọc. Hai script kiểm (đối chiếu dữ kiện, kiểm hình học sơ đồ SVG) hiện ở thư mục làm việc local của LAW, chưa có test; agent CVF có thể xin operator chuyển kèm nếu cần làm mẫu.
+
+## 9. Giới hạn kiểm chứng
 
 - Không chạy mã upstream, renderer, MCP, phép so sánh A/B, kiểm lưu lượng mạng, bản in, màn hẹp hay WebGL. Mọi nhận định về hành vi của mã là đọc tĩnh tại commit ghim.
 - Chưa đọc: nội dung các file test của DD; `kit/vendor/pele.mjs`, phần video và pptx của VE; hai file SVG và phần lớn tài liệu tham chiếu của OAI (chỉ tìm theo từ khóa); thư mục `docs/` và `examples/` của HA.
