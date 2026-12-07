@@ -39,7 +39,7 @@
   - Câu "cả hai lần chạy trên máy phát triển" đổi thành câu ghi đúng phạm vi của biên nhận.
 
   Bản đã chấm giữ nguyên.
-- **Việc của operator:** chọn hướng cho Đợt 2 CVF như báo cáo nêu, không có hạn chót. Đây là quyết định nghiệp vụ của operator. Ca thử không thay đổi quyết định đó.
+- **Vị trí của bản giao:** bản này là đầu ra của ca thử. Bản được lưu để operator xem cùng kết quả khi roadmap hoàn tất. Ca thử không đặt ra yêu cầu nào cho operator trong lúc làm. Quyết định về Đợt 2 vẫn theo trạng thái hiện có của CVF: không có hạn chót.
 
 ## 4. Áp dụng tiếp
 
