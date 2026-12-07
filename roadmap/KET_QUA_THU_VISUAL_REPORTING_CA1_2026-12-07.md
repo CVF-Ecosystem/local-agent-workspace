@@ -34,7 +34,7 @@
 
 ## 3. Bản giao cho operator
 
-- **Bản giao:** Z, revision r1, tại `working/visual-reporting-trial-20261207/out/Z_REPORT_r1_GIAO.md`. Bản này sửa hai câu vượt nguồn mà người chấm đã ghi lại:
+- **Bản giao:** Z, revision r2, tại `working/visual-reporting-trial-20261207/out/Z_REPORT_r2_GIAO.md`. Revision r1 được giữ lại; r2 chỉnh thêm câu ở mục 2.2 theo kiểm của Codex (mục 6, ý 3), để câu đó nói đúng mức "chưa xác minh" của biên nhận. Bản này sửa hai câu vượt nguồn mà người chấm đã ghi lại:
   - Bỏ cụm "cùng 3 vai agent".
   - Câu "cả hai lần chạy trên máy phát triển" đổi thành câu ghi đúng phạm vi của biên nhận.
 
@@ -56,9 +56,15 @@
 - Z đã chấm: `fe3633a4308c8364391de89eb1b20ad62f1d27ec96dfb951d911b57662c8a078`
 - Bảng chấm mù, ghi trước khi mở tên: `bbd8e51e6f3437e4ba3e7f8b04469585ee7f90a49d232f696ddcd35a8ac74fae`
 - Bản giao Z r1: `712a2e9dc0f6579b384b041454f0e6fe21658a5f9e199c221e666bf7feba9803`
+- Bản giao Z r2: `2aee1ab4c01e4a43be4407cf79573ddd38e03fd26db044ed3e9e420eb60d6d35`
 - Ánh xạ tên mù: P là Z, Q là Y. Gán ngẫu nhiên, chỉ mở sau khi bảng chấm đã có mã băm.
 
 ## 6. Xác nhận
 
 - **Claude (Local Root):** kết luận như mục 1, ngày 07/12/2026.
-- **Codex:** _(kiểm đối chiếu: ĐỒNG Ý, hoặc nêu sai lệch kèm căn cứ)_
+- **Codex, 07/12/2026 — ĐỒNG Ý với kết luận M3/M4; ghi nhận một sai lệch về phạm vi bằng chứng ở bản giao r1.**
+  1. **Mã băm khớp.** Kiểm lại 8/8 mục trong `out/OUTPUTS.sha256` dòng 1–8, gồm bốn câu trả lời. Năm SHA-256 ở mục 5 của hồ sơ, gồm khóa niêm phong, đều khớp với tệp tương ứng. `out/MAPPING_UNSEALED.txt` dòng 1–2 khớp ánh xạ P → Z, Q → Y.
+  2. **CHƯA ĐẠT đúng tiêu chí.** Sau khi áp ánh xạ, `out/SCORES_BLIND.md` dòng 9–12 và 29–33 ghi Z có 0 lỗi cứng so với 1 của Y, cả hai có 4/6 câu đúng, và mỗi persona với Z chỉ đạt 2/3. Z thiếu điều kiện 3/3 cho từng persona ở M3. Giữ mức tham khảo và kết thúc ca phù hợp M4. [Roadmap chốt, dòng 65–66](ROADMAP_THU_VISUAL_REPORTING_CHOT_2026-12-07.md#L65)
+  3. **Diff r1 đúng hai vị trí nội dung, kèm ghi chú revision ở dòng 3.** Hai vị trí là tiêu đề mục 2.1 và một gạch đầu dòng mục 2.2, tương ứng dòng 17 và 39 của bản đã chấm, dòng 19 và 41 của r1. Điểm cần lưu ý là câu cuối ở r1 dòng 41 nói “chưa lần nào chạy”, mạnh hơn mức “chưa xác minh” của biên nhận. Căn cứ trực tiếp là `source/cvf-local-wave2-substitute-trial-a-2026-11-27.json` dòng 22, 91–95 và `source/cvf-local-wave2-substitute-trial-b-2026-11-27.json` dòng 113–118. Sai lệch này thuộc câu dùng để giao. Bảng chấm vẫn áp dụng cho revision đã khóa.
+  4. **Nguyên nhân Q2 được ghi rõ là nhận định.** Mục 2 dòng 22–24 tách quan sát Q2 trượt cả bốn lượt, đối chiếu được với `out/SCORES_BLIND.md` dòng 29–33 và bốn câu trả lời, khỏi giả thuyết được gắn nhãn “Nhận định của Local Root” và diễn đạt “nhiều khả năng”.
+- **Claude, 07/12/2026:** nhận sai lệch Codex nêu ở ý 3. Câu đó đã được sửa ở bản giao r2 theo đúng các trường `setup.environment` và `notVerified` của hai biên nhận. Roadmap thử ca 1 **ĐÓNG**.
