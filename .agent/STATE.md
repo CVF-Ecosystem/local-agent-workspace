@@ -30,12 +30,12 @@ Mốc 4.1a đã đạt trong phạm vi ba ca text với dữ liệu mẫu. 4.1b 
 - 4.5 — Sau L1/L2 cần candidate và gate/review đúng bytes mới. Còn luồng 4.1–4.2 trên gói, T39/host (gồm Python 3.8 local), license, artifact54 và quyền phát hành. HANDOFF: KIEM_ZIP_BCE52F1 và HOAN_THIEN_NGOAI_ROADMAP.
 - 4.6 và §5 — Chưa chạy phản hồi người dùng. Gói kế toán đang thử nội bộ: H01 sai thư mục; A-R01-1 trượt do tạo file; đang chờ B-R01-1. HANDOFF: ACCOUNTING_NATIVE_ADOPTION ngày 02/12.
 
-- Ngoài roadmap — Trình bày trực quan và nhận biết năng lực host: đã đánh giá hai đề xuất của agent web (05/12) và bàn giao phần dùng chung cho CVF. Chưa tiếp nhận nguồn ngoài nào. Skill ứng viên Capability Awareness v0.1 đang hoãn. Phần 3D cho ca giả lập chưa có; nếu làm thì dựng từ hai ứng viên Dung_SATESCO (đều REJECT_VERSION 03/12), còn thiếu quyền tài sản và nguồn thành phần, quyền lưu dữ liệu, bằng chứng cô lập, ca so sánh, luồng tích hợp. Hồ sơ: roadmap/REVIEW_DOC_LAP_CLAUDE_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md. Script kiểm dữ kiện, kiểm sơ đồ và sinh ảnh README ở working/readme-visual-trial-20261205/scripts/ (chỉ trên máy này); bài học trong .agent/PENDING_LESSONS.md.
+- Ngoài roadmap — Trình bày trực quan và nhận biết năng lực host: đã đánh giá hai đề xuất của agent web (05/12) và bàn giao phần dùng chung cho CVF. Chưa tiếp nhận nguồn ngoài nào. Skill ứng viên Capability Awareness v0.1 đang hoãn. Phần 3D cho ca giả lập chưa có; nếu làm thì dựng từ hai ứng viên Dung_SATESCO (đều REJECT_VERSION 03/12), còn thiếu quyền tài sản và nguồn thành phần, quyền lưu dữ liệu, bằng chứng cô lập, ca so sánh, luồng tích hợp. Hồ sơ: roadmap/REVIEW_DOC_LAP_CLAUDE_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md. Script kiểm dữ kiện, kiểm sơ đồ và sinh ảnh README ở working/readme-visual-trial-20261205/scripts/ (chỉ trên máy này); bài học trong .agent/PENDING_LESSONS.md. 07/12: Claude và Codex chốt roadmap thử trên một báo cáo thật (bản đối chứng cùng model, chấm lỗi cứng theo khóa, persona đọc mù); đang ở mốc chọn ca. Hồ sơ: roadmap/ROADMAP_THU_VISUAL_REPORTING_CHOT_2026-12-07.md.
 
 ## Waiting on user
 
 - Ca kế toán chờ operator thực hiện bước B-R01-1 theo runbook r2. Lịch trình/push/phát hành theo quyền riêng của từng việc.
-- Trình bày trực quan: operator chuyển tài liệu bàn giao cho agent CVF (roadmap/BAN_GIAO_CVF_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md; ba file gốc của agent web để ở roadmap/, không đưa lên git) và quyết ba việc: mở domain này trong CVF; phần 3D ở LAW có đi trước hay không và nguồn gốc tài sản 3D; host và plugin nào dùng cho ca thử đầu.
+- Trình bày trực quan: CVF đã sàng lọc bốn nguồn ngày 06/12 (đều tạm giữ, chỉ dùng tham khảo); ba file gốc của agent web để ở roadmap/, không đưa lên git. Ca thử đầu chỉ dùng nguyên tắc, không cài plugin. Còn chờ operator quyết: mở domain này trong CVF; phần 3D ở LAW có đi trước hay không và nguồn gốc tài sản 3D.
 
 ## Decisions
 
