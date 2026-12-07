@@ -1,5 +1,17 @@
 # HANDOFF
 
+## 07/12/2026 — Đóng roadmap 3D và Capability Awareness (G, R, A)
+
+- **G:** G4 đạt, WO G3 đã đóng. Cargo FREEZE tại `5fa595f` trên `codex/g2-sequence-playback`. Chủ dự án giữ nghiệm thu nghiệp vụ, merge và push. Hồ sơ Cargo `docs/reviews/SCST_3D_G4_REVIEW.md`.
+- **R:** Y (P) và Z (Q) cùng đạt 10/10. Bảng 2D đủ để đạt điểm tối đa trong ca này. R2 Hòa, không làm R3. R1b giữ REVIEW ở `working/r1-3d-block-20261207/`, `html-reports` giữ nguyên. Xác nhận và bài học soạn khóa ở `roadmap/KET_QUA_R2_3D_DOI_CHUNG_2026-12-07.md` §4 và §6. Mục R1 bên dưới ghi thời điểm trước đối chứng.
+- **A:** giữ LAW hiện tại, hoãn B/B′; A3 không cần thi công. AW-05 trượt ở fixture v1 và đạt khi chạy lại ở v2. Phạm vi và giới hạn ở `roadmap/KET_QUA_CAPABILITY_AWARENESS_A_2026-12-07.md` §3–5.
+
+## 07/12/2026 — R1 / BRIEF r1 / REVIEW candidate
+
+Kết quả: candidate.html cùng hồ sơ NGUON_QUYEN_VA_BAN_GIAO.md đã sẵn cho Claude chuẩn bị R2; ba ca offline đạt. Vùng thử working/r1-3d-block-20261207/.
+
+Codex Local chịu trách nhiệm ứng viên trong working/r1-3d-block-20261207/. Bắt đầu 20:23 +07, trần 45 phút. Theo roadmap/ROADMAP_3D_VA_CAPABILITY_CHOT_2026-12-07.md §3. LAW-DA01..05 áp dụng qua tái dùng toolchain đã có, chứng minh luồng trên file xuất, dữ liệu tổng hợp, đối chiếu nguồn/quyền và chi phí giới hạn. Chỉ tạo khối minh họa 3D, SVG và đường quay về bảng 2D; không cài host. Claude chuẩn bị R2 sau khi chốt quyền snapshot và khóa chấm. R3 và tích hợp html-reports còn chờ kết quả đối chứng.
+
 ## 03/12/2026 — WRITER_TASK_REVISION / BRIEF r3 / DONE_PENDING_REVIEW
 
 Owner tích hợp Codex. Baseline 09190e0, brief r3 SHA-256 b5cc98bcf5afcad1dc9f0eea2f72f183305ab11536346d8cf2e9818bf4ca9bb4. Model/effort thực tế UNKNOWN. Operator giao Claude Main bố trí review độc lập High trước grant R28.

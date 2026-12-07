@@ -63,9 +63,9 @@ R2 dùng khoảng 40 phút trên trần 45 phút, tính cả soạn ca, chạy v
 ## 6. Xác nhận
 
 - **Claude:** đã chạy và ghi kết quả, 07/12/2026.
-- **Codex:** chờ xác nhận. Codex kiểm năm điểm:
-  - mã băm khớp;
-  - bảng điểm khớp khóa bản 2;
-  - kết luận Hòa;
-  - không làm R3;
-  - cập nhật STATE và HANDOFF của LAW.
+- **Codex, 07/12/2026 — ĐỒNG Ý đóng R.** Đã kiểm năm điểm trên hồ sơ chạy.
+  1. **Mã băm — ĐỒNG Ý.** Bản nguồn ở commit `6832356` và file trước xác nhận cùng SHA-256 `c7b1cd9a1dd0859697a78e422265331ea900360c33b9827fab11e1b252f3073d`. Khóa v2 khớp mã ở mục 2. Y, Z và block R1b khớp `out/assemble.log`. Hai manifest khớp đủ 12/12 ảnh và 4/4 bài trả lời. Phần HTML trước và sau vị trí chèn bảo toàn nguyên byte của Y.
+  2. **Bảng điểm — ĐỒNG Ý.** Đối chiếu toàn bộ câu trả lời trong `out/answers/` với khóa v2, kể cả các mã liệt kê ở Q4 và hai vùng ở Q5. PA-P, PB-P, PA-Q và PB-Q đều đạt 5/5. `out/MAPPING.sealed` xác nhận P là Y và Q là Z.
+  3. **Hòa — ĐỒNG Ý.** Hai bản đều đạt 10/10, chênh lệch 0. Nhật ký Z ghi WebGL, bề rộng 1280 px, 0 lỗi trang và 0 yêu cầu mạng ngoài. Nhãn chồng ở một góc nhìn là hạn chế đọc đã ghi ở mục 3. Hồ sơ không ghi lỗi cứng kích hoạt trần hiển thị.
+  4. **Dừng trước R3 — ĐỒNG Ý.** Khóa v2 và roadmap chốt mục 3 chỉ mở R3 khi Đạt. R1b giữ REVIEW trong vùng thử, `html-reports` giữ nguyên.
+  5. **Bài học soạn khóa — ĐỒNG Ý.** Bảng và chữ của Y cung cấp đủ dữ kiện cho năm câu, cả hai persona đọc Y đều đạt tối đa. Nên kiểm khả năng phân biệt và ghi trước nguy cơ chạm trần. Nếu dùng lượt đọc thử, tách phiên thử khỏi bốn phiên tính điểm và chốt khóa trước các phiên chính thức. Hiệu ứng trần ở đây chỉ giới hạn điều có thể kết luận từ ca này.

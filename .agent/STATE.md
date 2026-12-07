@@ -17,6 +17,7 @@ Mốc 4.1a đã đạt trong phạm vi ba ca text với dữ liệu mẫu. 4.1b 
 
 ## Current artifact
 
+- Roadmap 3D và Capability ngày 07/12 đã đóng G, R, A. Cargo FREEZE tại 5fa595f. R2 Hòa 10/10–10/10; R1b giữ REVIEW ở working/r1-3d-block-20261207/ (candidate.html và NGUON_QUYEN_VA_BAN_GIAO.md). Kết quả và xác nhận: roadmap/KET_QUA_R2_3D_DOI_CHUNG_2026-12-07.md §6.
 - HANDOFF đang dùng ở .agent/HANDOFF.md. Mục “Chỉ mục lưu trữ” dẫn đến hồ sơ tháng 10, tháng 11 và lịch sử trước đây của STATE.
 - Ca mẫu OFFICE41 ở working/office-flow-quality-20261106/. Bằng chứng Word ở working/v4-office/acceptance-20261104/format-qa/, Excel173 ở working/excel-workflow-quality-20261029/.
 - ZIP rc5 cũ ở working/release-closure-20261031/attempt2/artifacts/. Kết quả B–D áp dụng cho candidate bce52f1; đã có thay đổi sau candidate.
@@ -30,12 +31,12 @@ Mốc 4.1a đã đạt trong phạm vi ba ca text với dữ liệu mẫu. 4.1b 
 - 4.5 — Sau L1/L2 cần candidate và gate/review đúng bytes mới. Còn luồng 4.1–4.2 trên gói, T39/host (gồm Python 3.8 local), license, artifact54 và quyền phát hành. HANDOFF: KIEM_ZIP_BCE52F1 và HOAN_THIEN_NGOAI_ROADMAP.
 - 4.6 và §5 — Chưa chạy phản hồi người dùng. Gói kế toán đang thử nội bộ: H01 sai thư mục; A-R01-1 trượt do tạo file; đang chờ B-R01-1. HANDOFF: ACCOUNTING_NATIVE_ADOPTION ngày 02/12.
 
-- Ngoài roadmap — Trình bày trực quan và nhận biết năng lực host: đã đánh giá hai đề xuất của agent web (05/12) và bàn giao phần dùng chung cho CVF. Chưa tiếp nhận nguồn ngoài nào. Capability Awareness (07/12): LAW hiện tại đạt cả bốn ca thử (AW-01, 02, 05, 09'), nên không thêm skill hay câu AGENTS; ZIP v0.1 vẫn không tiếp nhận (roadmap/KET_QUA_CAPABILITY_AWARENESS_A_2026-12-07.md). Phần 3D cho ca giả lập chưa có; nếu làm thì dựng từ hai ứng viên Dung_SATESCO (đều REJECT_VERSION 03/12), còn thiếu quyền tài sản và nguồn thành phần, quyền lưu dữ liệu, bằng chứng cô lập, ca so sánh, luồng tích hợp. Hồ sơ: roadmap/REVIEW_DOC_LAP_CLAUDE_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md. Script kiểm dữ kiện, kiểm sơ đồ và sinh ảnh README ở working/readme-visual-trial-20261205/scripts/ (chỉ trên máy này); bài học trong .agent/PENDING_LESSONS.md. 07/12: Claude và Codex chốt roadmap thử; ca 1 (báo cáo chọn hướng Đợt 2 của CVF) CHƯA ĐẠT: bản theo phương pháp 0 lỗi cứng so với 1 của bản đối chứng, đọc hiểu ngang nhau 4/6 nhưng không đạt mức 3/3 mỗi persona. Visual Explainer giữ mức tham khảo, không mở vòng hai. Hồ sơ: roadmap/KET_QUA_THU_VISUAL_REPORTING_CA1_2026-12-07.md.
+- Ngoài roadmap — Trình bày trực quan và nhận biết năng lực host: đã đánh giá hai đề xuất của agent web (05/12) và bàn giao phần dùng chung cho CVF. Chưa tiếp nhận nguồn ngoài nào. Capability Awareness (07/12): giữ LAW hiện tại, hoãn B/B′. Ba ca đạt ở fixture v1; AW-05 trượt ở v1, đạt sau khi sửa fixture ở v2. A3 đóng, không thêm skill hay câu AGENTS; ZIP v0.1 vẫn không tiếp nhận (roadmap/KET_QUA_CAPABILITY_AWARENESS_A_2026-12-07.md). Hai bản Dung_SATESCO vẫn REJECT_VERSION. Đối chứng đã dùng ứng viên sạch R1b; R3 dừng theo khóa. Hồ sơ: roadmap/REVIEW_DOC_LAP_CLAUDE_VISUAL_REPORTING_VA_CAPABILITY_AWARENESS_2026-12-05.md. Script kiểm dữ kiện, kiểm sơ đồ và sinh ảnh README ở working/readme-visual-trial-20261205/scripts/ (chỉ trên máy này); bài học trong .agent/PENDING_LESSONS.md. 07/12: Claude và Codex chốt roadmap thử; ca 1 (báo cáo chọn hướng Đợt 2 của CVF) CHƯA ĐẠT: bản theo phương pháp 0 lỗi cứng so với 1 của bản đối chứng, đọc hiểu ngang nhau 4/6 nhưng không đạt mức 3/3 mỗi persona. Visual Explainer giữ mức tham khảo, không mở vòng hai. Hồ sơ: roadmap/KET_QUA_THU_VISUAL_REPORTING_CA1_2026-12-07.md.
 
 ## Waiting on user
 
 - Ca kế toán chờ operator thực hiện bước B-R01-1 theo runbook r2. Lịch trình/push/phát hành theo quyền riêng của từng việc.
-- Trình bày trực quan: CVF đã sàng lọc bốn nguồn ngày 06/12 (đều tạm giữ, chỉ dùng tham khảo); ba file gốc của agent web để ở roadmap/, không đưa lên git. Ca thử đầu chỉ dùng nguyên tắc, không cài plugin. Còn chờ operator quyết: mở domain này trong CVF; phần 3D ở LAW có đi trước hay không và nguồn gốc tài sản 3D.
+- Trình bày trực quan: CVF đã sàng lọc bốn nguồn ngày 06/12 (đều tạm giữ, chỉ dùng tham khảo); ba file gốc của agent web để ở roadmap/, không đưa lên git. Ca thử đầu chỉ dùng nguyên tắc, không cài plugin. Mở domain mới trong CVF thuộc quyền operator. Chủ Cargo giữ quyền nghiệm thu nghiệp vụ, merge và push.
 
 ## Decisions
 
