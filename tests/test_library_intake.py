@@ -395,6 +395,36 @@ class Intake(unittest.TestCase):
         self.assertEqual(self.index.read_bytes(), user)
         self.assertFalse(self.target.exists())
 
+    def test_rollback_preserves_imported_source_if_a_saved_catalog_keeps_its_entry(self):
+        original_index = self.index.read_bytes()
+        ident = self.fault('commit:2')
+        self.edit_index(lambda wb: wb['Danh mục'].cell(1, 10, 'user save after intake wrote the catalog'))
+        user_index = self.index.read_bytes()
+
+        recovered = tx.rollback(str(self.root), ident)
+        self.assertEqual((recovered['code'], recovered['status'], recovered['changes']), (1, 'partial', False))
+        self.assertEqual(self.index.read_bytes(), user_index)
+        self.assertEqual(self.read_cells()['Danh mục'][(5, 1)][0], 'SRC-000001')
+        self.assertEqual(self.target.read_bytes(), self.source.read_bytes())
+        backup = self.root / recovered['backup_dir'] / 'references/_INDEX.xlsx'
+        self.assertEqual(backup.read_bytes(), original_index)
+
+    def test_rollback_preserves_source_on_catalog_save_between_steps(self):
+        ident = self.fault('commit:2')
+        imported_catalog = self.index.read_bytes()
+        def restore_user_copy(point, path):
+            if point == 'rollback' and Path(path) == self.target:
+                self.index.write_bytes(imported_catalog)
+        previous_hook = tx._HOOK
+        tx._HOOK = restore_user_copy
+        try:
+            result = tx.rollback(str(self.root), ident)
+        finally:
+            tx._HOOK = previous_hook
+        self.assertEqual(result['status'], 'partial')
+        self.assertEqual(self.index.read_bytes(), imported_catalog)
+        self.assertEqual(self.target.read_bytes(), self.source.read_bytes())
+
     def test_newfile_user_atomic_save_samebytes_is_preserved_and_blocks_index(self):
         original = self.index.read_bytes()
         ident = self.fault()

@@ -110,10 +110,15 @@ def main():
     stamp = today.replace('-', '')
     log = []
     virt = {}    # rel -> nội dung text sau khi ghi / text content after the write
+    overlay = {}  # Translated documents and media retain their original bytes.
     baks = []    # (đường dẫn .bak, bytes cũ) / (backup path, old bytes)
 
     def cur(rel):
-        return virt[rel] if rel in virt else rd(rel)
+        if rel in virt:
+            return virt[rel]
+        if rel in overlay:
+            return overlay[rel].decode('utf-8')
+        return rd(rel)
 
     def pristine(dst):
         """File còn ở dạng mẫu (chưa điền) thì được thay bằng bản tiếng Anh."""
@@ -146,8 +151,12 @@ def main():
         for src, dst in pairs:
             if dst in virt:  # đã quyết định ở trên (STATE người bảo trì) / already decided above (maintainer STATE)
                 continue
-            new = rd(src)
-            old = rd(dst) if os.path.isfile(P(dst)) else None
+            with open(P(src), 'rb') as f:
+                new = f.read()
+            old = None
+            if os.path.isfile(P(dst)):
+                with open(P(dst), 'rb') as f:
+                    old = f.read()
             if old == new:
                 continue
             if old is not None and not pristine(dst):
@@ -159,9 +168,8 @@ def main():
                 log.append(L('Chép %s -> %s', 'Copied %s -> %s') % (src, dst) +
                            (L(' (sao lưu bản cũ .bak-%s)', ' (old copy saved as .bak-%s)') % stamp if keep else ''))
             if keep:
-                with open(P(dst), 'rb') as f:
-                    baks.append((dst + '.bak-' + stamp, f.read()))
-            virt[dst] = new
+                baks.append((dst + '.bak-' + stamp, old))
+            overlay[dst] = new
         if swapped > 6:
             log.append(L('... và %d file khác trong en/ (tổng %d file đã chép).', '... and %d more files from en/ (%d copied in total).') % (max(swapped - 6, 0), swapped))
 
@@ -218,8 +226,8 @@ def main():
 
     # chỉ những file thật sự đổi / only files whose bytes really change
     writes = []
-    for rel, text in virt.items():
-        data = text.encode('utf-8')
+    overlay.update((rel, text.encode('utf-8')) for rel, text in virt.items())
+    for rel, data in overlay.items():
         old = None
         if os.path.isfile(P(rel)):
             with open(P(rel), 'rb') as f:

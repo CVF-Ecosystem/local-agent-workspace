@@ -445,7 +445,14 @@ def cmd_check(args):
 
 
 def has_fulltext(row, path):
-    return bool(fold(row.get('fulltext')) == 'co' and path and os.path.isfile(os.path.join(REF, *path.split('/'))))
+    if fold(row.get('fulltext')) != 'co' or not path:
+        return False
+    source = os.path.join(REF, *path.split('/'))
+    try:
+        info = os.stat(source)
+    except (OSError, ValueError):
+        return False
+    return stat.S_ISREG(info.st_mode) and info.st_size > 0
 
 
 def show(r):
@@ -884,6 +891,12 @@ def sync_usage():
              'Usage: python tools/library.py sync [--apply [--expect-plan TOKEN]] [--rename ID=path#sha256 ...] [--json]')
 
 
+def rename_preview_notice(lang):
+    if lang == 'en':
+        return 'For a confirmed rename or move, preview again with --rename to retain the ID. Applying this plan assigns new IDs to those paths.'
+    return 'Nếu đây là đổi tên hoặc di chuyển, hãy xem trước với --rename đã xác nhận để giữ ID. Ghi theo kế hoạch hiện tại sẽ cấp ID mới cho các đường dẫn đó.'
+
+
 def cmd_sync(args):
     import library_sync
     if args.get('query'):
@@ -910,8 +923,7 @@ def cmd_sync(args):
     next_actions = []
     if changed and not applying:
         if result['candidates']:
-            next_actions.append(L('Nếu đây là đổi tên hoặc di chuyển, hãy xem trước với --rename đã xác nhận để giữ ID. Ghi theo kế hoạch hiện tại sẽ cấp ID mới cho các đường dẫn đó.',
-                                  'For a confirmed rename or move, preview again with --rename to retain the ID. Applying this plan assigns new IDs to those paths.'))
+            next_actions.append(rename_preview_notice(LANG))
         command = 'python tools/library.py sync --apply --expect-plan ' + token
         if renames:
             command += L(' (kèm đúng các tùy chọn --rename đã dùng khi xem trước)',

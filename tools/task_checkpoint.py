@@ -127,6 +127,38 @@ def _assignment_revision(old, proposed, parent):
             paths[i] = after
     return len(slots) == 1 and json.dumps(revised, sort_keys=True) == json.dumps(proposed, sort_keys=True)
 
+def _previous_result(task_rel, task):
+    parent = task_rel.rsplit('/', 1)[0]
+    prefix = parent + '/assignments/'
+    first_target = next(path for paths in _slot_paths(task) for path in paths)
+    slot = first_target[len(prefix):].split('/')[0]
+    return prefix + slot + '/RESULT.json'
+
+def verify_task_revision(v3, project, op, backup):
+    """Read back the validated delta and check the previous slot while backup still exists."""
+    import transaction
+    task_rel = op['path']
+    backup_rel = os.path.relpath(backup, project).replace(os.sep, '/')
+    old, old_digest, why = read_record(v3, project, backup_rel, 'task')
+    if why or old_digest != 'sha256:' + op['before']:
+        return 'TASK_BACKUP_MISMATCH'
+    now, digest, why = read_record(v3, project, task_rel, 'task')
+    parent = task_rel.rsplit('/', 1)[0]
+    if why or digest != 'sha256:' + op['after'] or not _assignment_revision(old, now, parent):
+        return 'TASK_READBACK_MISMATCH'
+    result_rel = _previous_result(task_rel, old)
+    result_path = os.path.join(project, *result_rel.split('/'))
+    if not transaction.link_free(result_path, project):
+        return 'RESULT_PATH_LINKED'
+    try:
+        os.lstat(result_path)
+    except FileNotFoundError:
+        return None
+    result, _, why = read_record(v3, project, result_rel, 'result')
+    if why or result['binding']['task_revision'] == now['task_revision']:
+        return why or 'OLD_RESULT_NOT_PROVEN_STALE'
+    return None
+
 
 def task_revision_update(v3, project, task_rel, new_task, *, expected_before, old_result_rel=None, reason=None):
     """Revise the bound working TASK on local Windows NTFS. Caller checks the grant before calling."""
@@ -172,10 +204,7 @@ def task_revision_update(v3, project, task_rel, new_task, *, expected_before, ol
         parent = '/'.join(parts[:-1])
         if not _assignment_revision(old, proposed, parent):
             return refuse('TASK_SCOPE_CHANGED')
-        first_target = next(path for paths in _slot_paths(old) for path in paths)
-        prefix = parent + '/assignments/'
-        previous_slot = first_target[len(prefix):].split('/')[0]
-        result_rel = prefix + previous_slot + '/RESULT.json'
+        result_rel = _previous_result(task_rel, old)
         if old_result_rel is not None and old_result_rel != result_rel:
             return refuse('RESULT_PATH_MISMATCH')
         # The future assignment must not point outside the task through an existing junction.
@@ -184,7 +213,7 @@ def task_revision_update(v3, project, task_rel, new_task, *, expected_before, ol
                 for rel in paths:
                     if not transaction.link_free(os.path.join(project, *rel.split('/')), project):
                         return refuse('ASSIGNMENT_PATH_LINKED')
-        tx = transaction.Transaction(project, 'task_revision_update', prune=False)
+        tx = transaction.Transaction(project, transaction.TASK_REVISION, prune=False)
         try:
             if transaction.incomplete(project, strict=True):
                 return refuse('TRANSACTION_UNFINISHED')
@@ -192,21 +221,15 @@ def task_revision_update(v3, project, task_rel, new_task, *, expected_before, ol
                 tx.journal['reason'] = reason
             tx.add(task_rel, payload, expected_before=before[7:])
             tx.run()
+            why = transaction.confirm_task_revision(project, tx.txid, tx.journal, v3)
         except (OSError, ValueError, TypeError, AttributeError, transaction.TransactionError):
             out['txid'] = tx.txid
             return refuse('TASK_WRITE_FAILED')
         finally:
             tx.close()
-        now, digest, why = read_record(v3, project, task_rel, 'task')
-        if why or digest != sha(payload) or now['task_revision'] != proposed['task_revision']:
+        if why:
             out['txid'] = tx.txid
-            return refuse('TASK_READBACK_MISMATCH')
-        result_path = os.path.join(project, *result_rel.split('/'))
-        if os.path.lexists(result_path):
-            result, _, why = read_record(v3, project, result_rel, 'result')
-            if why or result['binding']['task_revision'] == now['task_revision']:
-                out['txid'] = tx.txid
-                return refuse(why or 'OLD_RESULT_NOT_PROVEN_STALE')
+            return refuse(why)
         out['voided'] = True
         return out
 
