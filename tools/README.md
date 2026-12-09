@@ -161,6 +161,27 @@ Nút "Cập nhật sổ" chạy `library_sync.plan` (xem trước, không ghi); 
 
 ## library.py
 
+**Tham chiếu kho nguồn dùng chung (K3).** Dòng `- Kho nguồn dùng chung: ttport-legal tại <gốc tuyệt đối>`
+trong `PROJECT.md` gắn tên logic với một gốc đã được người dùng chọn. Bản tiếng Anh dùng
+`- Shared source store: ttport-legal at <absolute root>`. Mỗi tên logic phải có đúng một khai báo.
+Sổ ghi `kho://ttport-legal/<doc_id>/<kind>/<sha256>` trong cột đường dẫn, không ghi đường dẫn của máy.
+Khi mở nguồn, công cụ tra đúng hàng `files` trong snapshot `ttport_legal.sqlite` ở chế độ chỉ đọc,
+kiểm cổng `dat`, kích thước và SHA-256 của file dưới `<gốc kho>/goc/`. Kho thiếu, khai báo mâu thuẫn, bản thiếu
+hoặc sai hash đều có mã lý do. Kết quả chỉ đối chiếu bytes, còn xác minh nội dung và hiệu lực phải làm riêng.
+
+- `repository-link ID=kho://NAME/DOC_ID/KIND/SHA256 [...]` xem trước một lô. Khi đã được giao ghi sổ,
+  chạy lại cùng các cặp ID và tham chiếu với `--apply --expect-plan TOKEN`. Chỉ chuyển khi file local,
+  sổ và bản kho hiện đều khớp cùng SHA-256. Giữ nguyên ID, revision, lịch sử và mức xác minh.
+  Sổ giữ vị trí local cũ trong `LAW prior local path`. Giao dịch chỉ ghi `_INDEX.xlsx`;
+  nếu ngắt lúc ghi thì xem `transaction.py status`, chạy `transaction.py rollback TXID` cho giao dịch
+  đang dở, rồi xem trước lại. `resume` kiểm workbook và nhật ký, không chạy lại kiểm nguồn kho của lô.
+- `find`, `check`, `sync` báo kết quả đối chiếu của bản kho. `sync` giữ nguyên tham chiếu khi kho
+  chưa sẵn sàng. Nó bỏ qua bản local còn cùng hash tại vị trí cũ khi xét file chưa có trong sổ.
+  `intake` vẫn từ chối ghi đè dòng đã có vị trí, kể cả vị trí kho.
+- `open ID REVISION [--sha256 SHA256]` trả đường dẫn sau khi đối chiếu lại. Trích dẫn đã ghi theo
+  ID, revision và SHA tiếp tục mở được sau khi chuyển vị trí cùng bytes. Mở từ APP cũng kiểm lại trước
+  khi gọi trình mở mặc định. Phục hồi giao dịch chỉ xử lý sổ; bước mở vẫn kiểm lại bản kho lúc dùng.
+
 Lõi/helper `library_audit.py` giữ Python 3.8+; extractor tùy chọn đã thử cục bộ là `pdfminer.six`20250506/Python3.11, bản engine này yêu cầu Python>=3.9. Không tự cài, vendored hoặc thêm dependency bắt buộc. `python -B -m unittest discover -s tests -p test_library_audit.py -v` dùng fixture giả bằng stdlib; khi thiếu engine, hai ca extraction thật ghi skip/NOT_TESTED. Office chỉ kiểm content-types, root relationship và main XML của OOXML transitional, không kiểm mọi thành phần hoặc nội dung. Engine/dependency nếu được phân phối phải rà license/attribution đúng phiên bản.
 
 `check --content-audit` bổ sung cảnh báo chỉ đọc về hash, lời khai kiểm theo phạm vi và dấu hiệu PDF theo trang. Engine `pdfminer.six` là tùy chọn, không tự cài; giới hạn 20 MiB/file, 100 trang, 15 giây/PDF, ZIP 2.000 entry/40 MiB giải nén/1 MiB XML. Lỗi, thiếu engine hoặc quá giới hạn là chưa kiểm; cảnh báo không đổi mã thoát cơ bản. Không OCR hay xác minh hiệu lực/toàn văn; kiểm scope liên kết không chống mọi race.
@@ -702,10 +723,11 @@ mẫu minh họa, `isDemo`, tài nguyên mạng trong HTML) và chuyển `.csv`/
 Mã thoát: **0** đã kiểm đạt trong phạm vi hỗ trợ; **1** đã kiểm có vấn đề/cần xem xét; **2** có file chưa kiểm được.
 Kiểm nhiều file lấy trạng thái nghiêm trọng nhất, đồng thời báo từng file. Caller cũ cần cập nhật cách hiểu mã 1 và 2.
 Word: đọc thân bài, đầu/chân trang, chú thích chân trang/cuối tài liệu, kể cả chữ chia thành nhiều đoạn định dạng.
-Thêm kiểm cơ học bố cục bằng stdlib: `--profile auto|nd30|none`. `auto` nhận Quốc hiệu rồi kiểm A4/lề section cuối,
+Thêm kiểm cơ học bố cục bằng stdlib: `--profile auto|nd30|none`. `auto` nhận Quốc hiệu rồi kiểm A4/lề từng section (trang ngang: chỉ lưu ý về lề),
 phông/cỡ chủ đạo có kế thừa style; `nd30` ép kiểm, `none` chỉ kiểm chữ. Generic DOCX khổ Letter vẫn dùng được.
 Cảnh báo ngắt dòng giữa câu, lặp chữ sau bảng, dòng trống; tài liệu hành chính dài được nhắc khi thiếu số trang.
-Chưa kiểm section khác, giãn đoạn/canh lề từng đoạn, chữ trong ảnh, bình luận, tracked changes hoặc hiển thị Word.
+`--profile-file <đường dẫn>`: kiểm bố cục .docx theo file JSON `law.docx-profile/1` của mẫu công ty/dự án (không dùng chung với `--profile`; chỉ đọc đúng file đó). File khai báo khổ giấy, điều kiện trang ngang ("chỉ khi section có bảng trên N cột"), lề từng hướng (`null` = chuẩn chưa quy định, ghi LƯU Ý), và tùy chọn phông/cỡ chữ chủ đạo; mỗi quy tắc có locator tới mục của mẫu đã duyệt. Chỉ kiểm điều đã khai báo; không áp quy tắc Nghị định 30. File lỗi (JSON hỏng, khóa trùng/lạ, version lạ, ngoài miền, thiếu trường) cho kết quả "chưa kiểm", mã thoát 2, không tự chuyển sang profile khác. Mỗi phát hiện ghi mức, `section k/N`, giá trị quan sát/yêu cầu và căn cứ. `auto` khi tự áp Nghị định 30 vì Quốc hiệu in thêm dòng `THÔNG TIN` nêu đoạn kích hoạt (không tính vào kết quả).
+Chưa kiểm giãn đoạn/canh lề từng đoạn, chữ trong ảnh, bình luận, tracked changes hoặc hiển thị Word.
 File lỗi hoặc định dạng không hỗ trợ không được báo đạt; ĐẠT không chứng nhận toàn thể thức/pháp lý.
 
 `python tools/vn_legal_docx.py INPUT.html OUTPUT.docx [--title TITLE] [--overwrite]` là renderer mẫu hành chính cục bộ

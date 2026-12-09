@@ -139,7 +139,7 @@ This does not replace native tools or claim superiority over them.
 
 Conclusion: **ROOT_ELIGIBLE within this scope**, with the user's source-update authority. The existing 14 AVAILABLE statuses remain;
 this grants no authority to a new project and proves no host auto-loading. Images, nested tables and unsupported structure need another tool.
-Checks cover the final section and dominant font/size; PASS certifies neither full format/legal compliance nor visual rendering.
+Checks cover paper size/margins of every section (landscape margins: note only) and dominant font/size; PASS certifies neither full format/legal compliance nor visual rendering.
 
 The local skill_regression grader version was not accepted: quotation/context checks, missing scenarios and Excel recalculation status
 were not strong enough to serve as a reliable gate. Word checks/tests were accepted separately. Real AI-host routing and real users remain untested.

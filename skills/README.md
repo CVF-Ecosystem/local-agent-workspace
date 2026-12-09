@@ -177,6 +177,16 @@ trước khi giải nén. Thử trong bản sao tạm không có secrets hay d�
 giờ được công cụ của package chép sang ứng dụng, nhưng nếu ứng dụng tự quét chúng thì chọn chỗ khác. File người
 dùng tự đặt ở đâu thì agent không tự chuyển/xóa, nhưng cũng không coi là đã qua tiếp nhận.
 
+**Học cách làm, viết lại theo LAW.** Với phần LAW phát hành (skill trong `local/shared/`, gói trong `packs/`,
+công cụ trong `tools/`, mẫu), nguồn ngoài được tiếp thu bằng cách đọc để hiểu cách làm hay rồi viết lại; không
+chép nguyên văn SKILL.md, script, schema hay danh mục của repo khác vào bộ khung. Giấy phép chỉ là một lý do (có
+nguồn cấm sao chép, có nguồn đòi ghi công hoặc lại lấy từ nguồn khác). Lý do chính là mỗi phần của LAW phải tuân
+quy tắc kiểm soát riêng của LAW, kế thừa từ CVF: quyền tác động và routing trong `.cvf/`, chuẩn nghiệm thu, sáu
+điều kiện, kiểm bắt buộc và bằng chứng. Mã viết cho hệ khác không được làm để tuân theo các quy tắc đó. Cái hay thì
+nên học: ghi link và commit đã đọc vào `docs/NGUON_THAM_KHAO_VI.md`, ghi công nguồn đã học, rồi đưa phần viết lại
+qua tiếp nhận như skill tự viết. Bản chép nguyên văn chỉ là vật liệu thử trong `working/`, không phát hành.
+`skills/external/` vẫn là chỗ người dùng tự đặt skill ngoài cho project của họ, giữ nguồn gốc và điều khoản đi kèm.
+
 Gói được đánh giá theo phần thực sự nhận cùng tác động chung (dependency, hook, quyền, xung đột tên); không nhận
 cả gói vì một skill tốt. Không tách an toàn được thì hoãn hoặc từ chối. Bản nâng cấp hay bản sửa local là ứng
 viên mới cho phần thay đổi: tái dùng bằng chứng không bị ảnh hưởng, đọc lại phần đổi và phụ thuộc liên quan.

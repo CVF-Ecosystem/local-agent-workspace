@@ -71,6 +71,8 @@ xác nhận bằng `sync --rename`, cùng hash hay cùng tên chưa đủ.
 Sổ ghi nhận file và revision; một dòng tự động mới chưa có nghĩa nội dung/hiệu lực đã được xác minh.
 Trước khi trích dẫn một văn bản pháp luật hoặc quy định nội bộ, tra chỉ mục (`python tools/library.py find <từ khóa>`); chỉ trích
 nguyên văn từ file có trong thư viện, không có file thì ghi "[chưa đối chiếu toàn văn]" và không đặt trong ngoặc kép (skill `source-library`).
+Kho pháp luật dùng chung `ttport-legal` (chỉ đọc) chỉ được đọc khi PROJECT khai báo ở dòng "Kho nguồn dùng chung" hoặc người dùng đồng ý đề xuất của agent;
+cách khai báo, tham chiếu và các tình huống lỗi nằm ở mục "Kho nguồn dùng chung" của skill `source-library`.
 
 Khi nhiệm vụ cần biểu mẫu, nguồn hoặc quy tắc nghiệp vụ của project, tra cột “Use when” trong `.agent/SKILL_INDEX.md` trước khi chốt phương pháp; đọc skill phù hợp và dùng yêu cầu đã xác nhận. Sửa một câu có thể làm trực tiếp. Version/hash chỉ phát hiện lệch: chọn revision đã tiếp nhận theo nguồn canonical và phạm vi, không tự dùng bản cao hơn, tạo mirror hay kích hoạt ứng viên.
 
@@ -100,7 +102,8 @@ không phải cấu trúc tài liệu bắt buộc. Dùng lại skill đã đư�
 
 Thêm, nhập hoặc nâng một skill hay gói thì theo chuẩn tiếp nhận ở `skills/README.md`, chung cho skill tự rút ra
 và nguồn ngoài. Không sao chép native skill chỉ để đủ bộ; bản tương tự chỉ được nhận khi có bằng chứng tốt hơn
-trên phạm vi đã nêu; ưu tiên bổ sung mẫu, nguồn, quy tắc nghiệp vụ hẹp. File đã tải hoặc đặt vào thư mục chưa
+trên phạm vi đã nêu; ưu tiên bổ sung mẫu, nguồn, quy tắc nghiệp vụ hẹp. Cách làm hay của repo khác thì học và viết
+lại theo quy tắc kiểm soát của LAW, không chép nguyên văn vào skill, gói hay công cụ của LAW. File đã tải hoặc đặt vào thư mục chưa
 có nghĩa được kích hoạt; không chạy installer, script hay hook của ứng viên chưa duyệt. Chỉ cập nhật bộ mẫu gốc
 theo quyền người dùng đã cấp; không sửa native hay cấu hình toàn cục để hoàn tất tiếp nhận. Người dùng quyết định
 giữ hay bỏ skill.

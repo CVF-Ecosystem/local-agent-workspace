@@ -644,7 +644,7 @@ class Intake(unittest.TestCase):
     def test_standalone_cli_uses_callers_result_envelope(self):
         tools = self.root / 'tools'
         tools.mkdir()
-        for name in ('library.py', 'library_intake.py', 'library_sync.py', 'transaction.py', 'result_schema.py', 'artifacts.py'):
+        for name in ('library.py', 'library_repository.py', 'library_intake.py', 'library_sync.py', 'transaction.py', 'result_schema.py', 'artifacts.py'):
             shutil.copyfile(ROOT / 'tools' / name, tools / name)
         def cli(*args, fault=None):
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1')

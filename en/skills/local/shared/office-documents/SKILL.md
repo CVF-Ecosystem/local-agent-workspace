@@ -90,7 +90,8 @@ to preserve every structure of an existing document. Existing output is refused 
 
 Before delivery run `python tools/check_output.py FILE.docx`: text checks use stdlib; `auto` applies
 A4/margins/font/size only when the national title is present, `nd30` forces those checks, `none` skips
-layout checks. Final-section dimensions/margins, dominant font/size with style inheritance, suspicious
+layout checks; a company template with its own standard uses `--profile-file <law.docx-profile/1 JSON>` (not combinable with `--profile`; only declared
+properties are checked; an invalid file means not checked). Final-section dimensions/margins, dominant font/size with style inheritance, suspicious
 line breaks/duplicate text and page-number warnings on long files are mechanical checks only.
 Other sections, per-paragraph spacing/alignment, images, comments, tracked changes and visual rendering
 are not verified. Resolve findings and open/render the result; PASS does not certify legal compliance,

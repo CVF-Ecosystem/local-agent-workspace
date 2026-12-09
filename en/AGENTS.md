@@ -78,6 +78,8 @@ the exceptions line of PROJECT (never fill it in yourself); a rename or move rej
 mean its content or legal status was verified.
 Before quoting a legal document or internal regulation, look it up in the index (`python tools/library.py find <keyword>`); quote
 verbatim only from a file in the library; without a file, mark "[not checked against full text]" and use no quotation marks (skill `source-library`).
+The shared read-only legal store `ttport-legal` is read only when PROJECT declares it on the "Shared source store" line or the user agrees to the agent's proposal;
+declaration, references and failure cases are in the "Shared source store" section of the `source-library` skill.
 
 When a task needs project forms, sources or business rules, check the “Use when” column in `.agent/SKILL_INDEX.md` before settling the method; read a relevant skill and follow confirmed requirements. A one-sentence edit can be direct. Version/hash only detects divergence: use the revision accepted for the canonical source and scope, without automatically choosing a higher version, mirroring or activating a candidate.
 
@@ -111,7 +113,8 @@ its scope needs no new approval.
 Adding, importing or promoting a skill or pack follows the intake standard in `skills/README.md`, the same for
 skills learned while working and for outside sources. Do not copy native skills merely to complete a set; a
 similar version is accepted only with evidence that it is better within the stated scope; prefer adding narrow
-templates, sources or business rules. A file downloaded or placed in a folder is not thereby activated; do not
+templates, sources or business rules. Learn good methods from other repositories and rewrite them under LAW's
+control rules; do not copy them verbatim into LAW skills, packs or tools. A file downloaded or placed in a folder is not thereby activated; do not
 run installers, scripts or hooks of an unreviewed candidate. Update the template root only under the permission
 the user granted; do not edit native skills or global settings to complete an intake. The user decides which
 skills to keep or remove.

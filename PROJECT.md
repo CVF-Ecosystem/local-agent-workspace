@@ -15,6 +15,7 @@ Chỉ điền điều hữu ích và ổn định. Tiến độ hiện tại thu
 - Mức nhạy cảm dữ liệu: [Công khai / Nội bộ / Có dữ liệu cá nhân hoặc mật; nêu cách xử lý]
 - Phạm vi được giao cho agent phụ: Xem .agent/EXECUTION_PROFILE.json (quyền gọi vai do profile giữ; chưa có grant thì chưa có quyền)
 - Ngoại lệ thư mục nguồn cũ: [Không có / thư mục trong project, nhiều thư mục ngăn bằng dấu ; ví dụ: Tai-lieu-cu; Ho-so-2023]
+- Kho nguồn dùng chung: [Không có / tên logic và gốc trên máy, ví dụ ttport-legal tại <thư mục Google Drive>\ttport-legal]
 
 ## Mục đích của workspace
 

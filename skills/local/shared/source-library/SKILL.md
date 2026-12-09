@@ -8,7 +8,7 @@ description: >-
   luật”, “chỉ mục tài liệu”, “quy chế công ty”, “văn bản nào còn hiệu lực”, hoặc trước khi
   trích dẫn văn bản pháp luật hay quy định nội bộ.
 metadata:
-  version: "1.1"
+  version: "1.3"
 ---
 
 # Thư viện nguồn của project
@@ -58,6 +58,49 @@ tóm tắt" > "Cần đối chiếu". Không nâng mức khi chưa làm đúng v
 5. Ngày kiểm tình trạng quá 6 tháng: nói rõ, tra lại trước khi dùng cho văn bản gửi ra ngoài.
 
 Bảng `legal-basis.md` trong các gói lĩnh vực là mốc tham khảo chung; khi project có chỉ mục, chỉ mục của project được ưu tiên.
+
+## Kho nguồn dùng chung
+
+Ngoài `references/`, operator có thể có một kho pháp luật dùng chung, **chỉ đọc**, tên logic `ttport-legal` (một thư mục Google
+Drive gồm `ttport_legal.sqlite`, thư mục `goc` chứa file gốc, thư mục `ung_dung` chứa công cụ tra cứu). Văn bản dùng chung và dạng tham chiếu
+không ghi đường dẫn máy; đường dẫn chỉ nằm ở dòng khai báo của từng project.
+
+- **Khai báo.** `PROJECT.md` có dòng "Kho nguồn dùng chung" ghi tên logic và gốc kho trên máy này, dạng
+  `- Kho nguồn dùng chung: ttport-legal tại <đường dẫn tuyệt đối>` (nhãn in đậm, đường dẫn trong backtick hoặc ghi chú đuôi
+  "(chỉ đọc)" vẫn được nhận). Dòng còn `[...]`, ghi "Không
+  có" hoặc không có thì chưa đọc kho. Khi cần kho mà chưa khai báo: agent được đề xuất thư mục `ttport-legal` nằm ngay dưới gốc
+  Google Drive ("My Drive", "Drive của tôi"; chỉ kiểm tên thư mục đó, không quét sâu), nêu đường dẫn cho người dùng và chỉ đọc
+  kho sau khi người dùng đồng ý trong hội thoại. Khi đã đồng ý, agent có thể tự ghi đúng dòng đó vào `PROJECT.md`.
+- **Chỉ đọc gốc đã khai báo.** Không đọc kho khác, không quét thư mục Drive khác, không ghi, đổi tên hay xóa gì trong kho
+  (kể cả file tạm). Đây không phải quyền quét hay quyền ghi ngoài project.
+- **Tra cứu.** Dùng công cụ của kho: `python -X utf8 -B <gốc>/ung_dung/tra_cuu_ttport.py --db <gốc>/ttport_legal.sqlite --json tim <từ khóa>`
+  (hoặc `xem <id>`, `goc <id>`), hoặc tự mở SQLite với `mode=ro`. Luôn chỉ rõ `--db` bằng gốc đã khai báo: không chỉ thì công cụ tự
+  tìm theo biến môi trường rồi các gốc Drive, có thể ra kho khác hoặc bản làm việc chưa xuất bản. `-B` để không ghi `.pyc` vào kho.
+  Công cụ có thể giữ bản đọc tại máy trong thư mục dữ liệu ứng dụng của người dùng; đó là việc của công cụ, không phải thư viện project.
+- **Loại bản (`kind`).** `pdf_<mã nguồn>` là PDF chính thức có lớp chữ (ví dụ `pdf_cb` từ Công báo, `pdf_cp`, `pdf_vmw`); `ocr_<mã nguồn>`
+  là bản tự OCR (file vẫn đuôi `.pdf`, trích phải soát với ảnh trang); `pdf` là bản có sẵn từ trước, thường là bản quét; `docx` là bản Word.
+  Một văn bản có thể có nhiều bản; chọn bản có lớp chữ để trích, bản quét để đối chiếu trang.
+- **Tham chiếu.** Ghi theo: tên logic kho + ID văn bản + `kind` + sha256 của bản đã đọc,
+  ví dụ `ttport-legal / id <ID> / pdf_cb / sha256 <hash>`. Không chứa đường dẫn máy. Trong sổ `references/_INDEX.xlsx`, cột đường dẫn
+  ghi dạng máy đọc được `kho://ttport-legal/<ID>/<kind>/<sha256>` (sha256 chữ thường). Một số hiệu có thể ứng với nhiều ID trong kho;
+  chọn theo cơ quan, ngày, phạm vi và bản, không theo số hiệu riêng lẻ; có hai ID không
+  chứng minh có hai phiên bản pháp lý, và có trong kho không chứng minh còn hiệu lực.
+- **Tình huống phải có kết quả tường minh:**
+  - *Không có kho* (chưa khai báo, người dùng không đồng ý, không tìm thấy): không đọc; mọi nội dung phụ thuộc kho ghi "chưa đối chiếu".
+  - *Nhiều thư mục cùng tên `ttport-legal`* (hoặc khai báo mâu thuẫn): không tự chọn; liệt kê cho người dùng chọn rồi mới đọc; chưa chọn thì coi như không có kho.
+  - *Kho offline* (Drive chưa gắn, thiếu `ttport_legal.sqlite`, file gốc chưa tải về): báo "kho chưa sẵn sàng", thử lại một lần; không dùng bản cũ trên máy hay kho khác thay thế; phần phụ thuộc ghi "chưa đối chiếu".
+  - *Hash sai* (sha256 tính lại từ file gốc khác giá trị trong kho hoặc trong tham chiếu): không trích; báo hash đã ghi và hash thực; không sửa gì.
+  - *Revision đổi* (cùng ID nhưng bản hoặc hash khác tham chiếu cũ): giữ nguyên tham chiếu cũ, báo thay đổi; kết luận dựa trên bản cũ cần kiểm lại; không tự dùng bản mới thay bản đã dẫn.
+- **Trích dẫn.** Trích nguyên văn chỉ từ file gốc mở được và khớp hash, nêu đúng bản đã đọc. Chữ trong CSDL hoặc kết quả `xem` là
+  tra cứu, chưa phải toàn văn đã đối chiếu: ghi "[chưa đối chiếu toàn văn]" và không đặt trong ngoặc kép.
+- **Đưa vào thư viện project.** Nguồn mới thì đi qua `intake` (đặt file vào staging, rồi `python tools/library.py intake`),
+  không chép thẳng file từ kho vào `references/`. Lệnh chép riêng của kho không thay `intake`.
+- **Trỏ dòng sổ sang kho.** Dòng đã có trong sổ mà file local trùng từng byte với một bản trong kho thì có thể trỏ sang kho, giữ ID,
+  revision, SHA, lịch sử và mức xác minh: `python tools/library.py repository-link "<ID>=kho://ttport-legal/<doc_id>/<kind>/<sha256>"`
+  để xem trước (in `plan_token`), rồi chạy lại với `--apply --expect-plan <token>` khi người dùng đã đồng ý. Vị trí local cũ được giữ
+  ở cột `LAW prior local path`. Không trùng byte thì không trỏ được; việc xóa bản local thừa là quyết định riêng của người dùng.
+- **Mở nguồn trong sổ để trích.** `python tools/library.py open <ID> <REVISION> [--sha256 <hash>]` kiểm lại hash của bytes hiện hành
+  rồi mới trả đường dẫn. Báo lỗi thì không trích, và chép lại thông báo (có hash kỳ vọng và hash thực).
 
 ## Thêm hoặc cập nhật văn bản
 

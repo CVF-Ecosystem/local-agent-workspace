@@ -307,6 +307,7 @@ def next_row(ws, cols):
 
 
 def plan(root, renames=()):
+    import library_repository
     _, index = guard_targets(root)
     if not os.path.isfile(index):
         raise SyncError('No index / Chưa có sổ. Run: python tools/library.py init')
@@ -335,6 +336,7 @@ def plan(root, renames=()):
     old_headers = tuple(ws.cell(library.HEADER_ROW, i).value for i in range(1, ws.max_column + 1))
     cols = columns(ws)
     by_path, by_id, ids = {}, {}, set()
+    repository_rows = {}
     maximum = 0
     for row in range(library.HEADER_ROW + 1, ws.max_row + 1):
         ident = str(ws.cell(row, cols['id']).value or '').strip()
@@ -353,7 +355,21 @@ def plan(root, renames=()):
             if path in by_path:
                 raise SyncError('Duplicate source path / Trùng đường dẫn: ' + path)
             by_path[path] = row
+            if library_repository.is_reference(path):
+                repository_rows[path] = row
     scanned, skipped = sources(root, zones)
+    scanned_all = scanned.copy()
+    repository = []
+    for path, row in repository_rows.items():
+        prior = library.norm_path(ws.cell(row, cols['prior_local']).value) if 'prior_local' in cols else ''
+        sha = str(ws.cell(row, cols['LAW SHA-256']).value or '').strip().lower()
+        rev = ws.cell(row, cols['LAW revision']).value
+        ref = library_repository.parse(path)
+        _, reason = library.locate_catalog_source(root, path, rev, sha)
+        repository.append({'path': path, 'row': row, 'status': reason or 'matched_bytes',
+                           **({'detail': reason.detail} if getattr(reason, 'detail', None) else {})})
+        if prior and prior not in by_path and ref and sha == ref[3] and scanned.get(prior) == sha:
+            del scanned[prior]  # a retained, byte-identical local copy of this same row
     empty_sources = sorted(path for path, sha in scanned.items() if sha == EMPTY_SOURCE_SHA)
     changes = []
     observed = datetime.date.today().isoformat()
@@ -365,6 +381,8 @@ def plan(root, renames=()):
         old = library.norm_path(ws.cell(row, cols['file']).value)
         if not old:
             raise SyncError('Rename: the SourceID has no path / Đổi tên: mã chưa có đường dẫn: ' + item['id'])
+        if old in repository_rows:
+            raise SyncError('Rename cannot move a repository reference / Đổi tên không chuyển được nguồn kho: ' + old)
         if old in scanned:
             raise SyncError('Rename: the file is still at its old path, so this is a copy, not a move / '
                             'Đổi tên: file vẫn còn ở đường dẫn cũ, đây là bản sao chứ không phải đổi tên: ' + old)
@@ -398,7 +416,7 @@ def plan(root, renames=()):
     for old, row in by_path.items():
         old_sha = str(ws.cell(row, cols['LAW SHA-256']).value or '')
         ident = str(ws.cell(row, cols['id']).value or '').strip()
-        if old in scanned or not old_sha or not ident or not really_missing(root, zones, old):
+        if old in repository_rows or old in scanned or not old_sha or not ident or not really_missing(root, zones, old):
             continue
         for new in fresh:
             if scanned[new] == old_sha:
@@ -464,7 +482,7 @@ def plan(root, renames=()):
             ws.cell(row, cols['id'], 'SRC-%06d' % maximum)
             changes.append({'action': 'assign_id', 'path': path, 'id': ws.cell(row, cols['id']).value})
     for path, row in by_path.items():
-        if path in scanned:
+        if path in repository_rows or path in scanned:
             continue
         state = lost_state(root, zones, path)
         if state is None:
@@ -475,17 +493,17 @@ def plan(root, renames=()):
             ws.cell(row, cols['LAW observed'], observed)
             changes.append({'action': action, 'path': path, 'id': ws.cell(row, cols['id']).value})
     changed_header = old_headers != tuple(ws.cell(library.HEADER_ROW, i).value for i in range(1, ws.max_column + 1))
-    extra = {'candidates': candidates, 'scopes': [zone['path'] for zone in zones], 'notices': [],
+    extra = {'candidates': candidates, 'scopes': [zone['path'] for zone in zones], 'notices': [], 'repository': repository,
              'empty_sources': empty_sources}
     if not (changes or changed_header):
         wb.close()
-        return dict(extra, snapshot=snapshot, changes=[], skipped=skipped, bytes=None, sources=scanned)
+        return dict(extra, snapshot=snapshot, changes=[], skipped=skipped, bytes=None, sources=scanned_all)
     stream = io.BytesIO()
     wb.save(stream)
     wb.close()
     opx.load_workbook(io.BytesIO(stream.getvalue()), read_only=True).close()
     extra['notices'] = lossy_notices(original)
-    return dict(extra, snapshot=snapshot, changes=changes, skipped=skipped, bytes=stream.getvalue(), sources=scanned)
+    return dict(extra, snapshot=snapshot, changes=changes, skipped=skipped, bytes=stream.getvalue(), sources=scanned_all)
 
 
 def preview_binding(result):

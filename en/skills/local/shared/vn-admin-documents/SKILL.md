@@ -80,6 +80,9 @@ the portable generic helper does not provide every ND30 setting. The renderer su
 text/tables, refusing images, nested tables and unsupported spans before writing. No overwrite by default.
 
 Run `python tools/check_output.py FILE.docx --profile nd30` to force the administrative profile.
-`auto` detects the national title; `none` skips layout checks for another template. Mechanical checks
-cover the final section and dominant font/size; they do not replace checking each component,
+`auto` detects the national title (an internal form carrying the title is also checked, and an INFO line names the triggering paragraph); `none` skips layout checks for another template.
+A company/project template with its own standard is declared in a `law.docx-profile/1` JSON file and run with `--profile-file <file>` (not combinable with `--profile`):
+only the declared properties are checked (paper size, orientation, margins per section, font/size if declared), ND30 rules are not applied, margins the standard leaves unspecified give a NOTE,
+and an invalid file means not checked (exit 2) with no fallback to another profile. Mechanical checks
+cover paper size/margins of every section (landscape margins: note only) and dominant font/size; they do not replace checking each component,
 opening/rendering every page, or checking current law. PASS does not certify legal compliance or the full format.

@@ -719,9 +719,9 @@ def library_api(path, body):
         rec, why = library.rebind(ROOT, body.get('selection'))
         if why:
             return {'ok': False, 'reason': why}
-        full, why = library.locate_source(ROOT, rec['locator'])
+        full, why = library.locate_catalog_source(ROOT, rec['locator'], rec['revision'], rec['sha256'])
         if why:
-            return {'ok': False, 'reason': why}
+            return {'ok': False, 'reason': why, **({'detail': why.detail} if getattr(why, 'detail', None) else {})}
         try:
             launch(full)
         except OSError:

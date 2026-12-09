@@ -88,7 +88,8 @@ Không dùng để giữ nguyên mọi cấu trúc của một tài liệu có s
 `--overwrite` chỉ dùng khi người dùng đã cho phép. Thông tin loại/cơ quan không được suy thêm vào metadata.
 
 Trước giao Word chạy `python tools/check_output.py FILE.docx`: kiểm chữ bằng stdlib; profile `auto`
-chỉ áp A4/lề/phông/cỡ khi có Quốc hiệu, `nd30` ép kiểm, `none` bỏ kiểm bố cục. Kiểm khổ/lề section cuối,
+chỉ áp A4/lề/phông/cỡ khi có Quốc hiệu, `nd30` ép kiểm, `none` bỏ kiểm bố cục; mẫu công ty có chuẩn riêng dùng `--profile-file <JSON law.docx-profile/1>`
+(không dùng chung với `--profile`, chỉ kiểm điều file khai báo, file lỗi thì chưa kiểm). Kiểm khổ/lề từng section (trang ngang chỉ ghi lưu ý về lề),
 phông/cỡ chủ đạo (có kế thừa style), cảnh báo ngắt dòng/lặp chữ và số trang của tài liệu dài chỉ là
 kiểm cơ học. Chưa kiểm toàn bộ section, giãn đoạn/canh lề từng đoạn, ảnh, bình luận, tracked changes
 hoặc hiển thị thực. Đọc kết quả, sửa phát hiện và mở/render xem trước; không suy ĐẠT thành chứng nhận

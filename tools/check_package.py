@@ -137,12 +137,16 @@ def private_file(name):
 
 def _walk(base, skip_private=True):
     base = os.fspath(base)
+    source_tree = os.path.isdir(os.path.join(base, 'release_templates'))
     out = []
     for d, dirs, files in os.walk(base):
-        dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS and not (d == base and x in ROOT_ONLY_SKIP)
-                         and os.path.relpath(os.path.join(d, x), base).replace(os.sep, '/') != RUNTIME_DIR
-                         and not private_namespace(os.path.relpath(os.path.join(d, x), base))
-                         and not maintainer_namespace(os.path.relpath(os.path.join(d, x), base)))
+        if source_tree and os.path.relpath(d, base).replace(os.sep, '/') == 'working':
+            dirs[:] = []  # kho nguồn LAW giữ file trực tiếp ở working/ (working/README.md), không quét sâu thư mục con / source tree keeps top-level working/ files, skips nested scratch
+        else:
+            dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS and not (d == base and x in ROOT_ONLY_SKIP)
+                             and os.path.relpath(os.path.join(d, x), base).replace(os.sep, '/') != RUNTIME_DIR
+                             and not private_namespace(os.path.relpath(os.path.join(d, x), base))
+                             and not maintainer_namespace(os.path.relpath(os.path.join(d, x), base)))
         for f in sorted(files):
             rel = os.path.relpath(os.path.join(d, f), base).replace(os.sep, '/')
             if private_namespace(rel) or maintainer_namespace(rel) or maintainer_registry(rel):

@@ -190,6 +190,18 @@ skills folder); `skills/inbox/` and `skills/external/` are never copied into app
 app scans them itself, choose another place. Wherever the user put a file, the agent does not move or delete it on
 its own, and does not treat it as having passed intake either.
 
+**Learn the method, rewrite it the LAW way.** For what LAW ships (skills in `local/shared/`, packs in `packs/`,
+tools in `tools/`, templates), outside sources are absorbed by reading them to understand a good method and then
+rewriting it; do not copy another repository's SKILL.md, scripts, schemas or lists verbatim into the framework.
+Licences are only one reason (some sources forbid copying, some require attribution or were themselves taken from
+elsewhere). The main reason is that every part of LAW must follow LAW's own control rules, inherited from CVF:
+effect authority and routing in `.cvf/`, the acceptance standard, the six conditions, required checks and
+evidence. Code written for another system was not built to follow those rules. Good ideas should be learned:
+record the link and the commit read in `docs/en/SOURCES_AND_REFERENCES.md`, credit the source learned from, and
+put the rewrite through intake like a skill written in-house. A verbatim copy is only test material in `working/`
+and is never shipped. `skills/external/` remains the place where users put outside skills for their own project,
+keeping origin and accompanying terms.
+
 A pack is evaluated on the parts actually taken plus their shared impact (dependencies, hooks, permissions, name
 clashes); never take a whole pack for one good skill. If it cannot be separated safely, defer or reject. An
 upgrade or a local edit is a new candidate for the changed part: reuse evidence that is unaffected, re-read the

@@ -33,6 +33,10 @@ Dùng / Usage (chạy từ thư mục gốc của project / run from the project
                                                nhập create-only từ staging project đã khai; mặc định chỉ xem trước,
                                                không xác minh danh tính/toàn văn/hiệu lực; giữ nguyên staging.
                                                create-only from configured staging; preview by default, staging retained.
+  python tools/library.py repository-link ID=kho://NAME/DOC_ID/KIND/SHA256 [...] [--apply --expect-plan TOKEN]
+                                               chuyển vị trí khi cùng bytes / retarget same-byte versions as one batch.
+  python tools/library.py open ID REVISION [--sha256 SHA256]
+                                               trả đường dẫn của bản khớp / resolve the matching cited version.
   Thêm --json để lấy kết quả dạng JSON (bảng điều khiển dùng) / add --json for JSON output.
 
 find/check/stats đọc sheet "Danh mục"; sync --apply chỉ ghi sổ này và sheet lịch sử LAW, không sửa file nguồn.
@@ -68,6 +72,7 @@ KEYS = {
     'fulltext': 'Có toàn văn', 'file': 'Đường dẫn file', 'articles': 'Điều', 'sensitivity': 'Mức nhạy cảm',
     'used_by': 'Gói', 'url': 'Nguồn', 'notes': 'Ghi chú',
     'law_revision': 'LAW revision', 'law_sha': 'LAW SHA-256', 'law_observed': 'LAW observed', 'law_state': 'LAW file state',
+    'prior_local': 'LAW prior local path',
 }
 # cột cần có để đọc/duyệt sổ (find, stats, bảng điều khiển); metadata LAW không bắt buộc để xem sổ cũ
 # columns needed to read/browse the index; the LAW metadata columns are not required to view an older index
@@ -349,6 +354,7 @@ def cmd_init(args):
 
 
 def cmd_check(args):
+    import library_repository
     cols, data = load(require_columns=False)  # thiếu cột được báo thành lỗi bên dưới / missing columns are reported as findings below
     days = int(args.get('days') or 180)
     today = datetime.date.today()
@@ -377,17 +383,26 @@ def cmd_check(args):
                 seen[key] = n
         path = norm_path(r.get('file'))
         ft = fold(r.get('fulltext'))
-        if path:
+        if library_repository.is_reference(path):
+            full, why = locate_row_source(ROOT, r)
+            if why:
+                errs.append((n, L('Chưa đối chiếu nguồn kho (%s): %s', 'Repository source unverified (%s): %s') % (library_repository.explain(why), path)))
+            if same_local_copy(ROOT, r):
+                indexed.add(norm_path(r.get('prior_local')))
+            if full and ft != 'co':
+                warns.append((n, L('Có file kho nhưng chưa khai có toàn văn', 'Repository file exists but full text is undeclared')))
+        elif path:
             indexed.add(path)
             if '[' in path:
                 warns.append((n, L('đường dẫn file còn chỗ trống: %s', 'file path has a placeholder: %s') % path))
             elif not os.path.isfile(os.path.join(REF, *path.split('/'))):
                 (errs if ft == 'co' else warns).append((n, L('không thấy file references/%s', 'file not found: references/%s') % path))
-        if fold(r.get('verify')) == 'da doi chieu toan van' and not (path and os.path.isfile(os.path.join(REF, *path.split('/')))):
+        if (not library_repository.is_reference(path) and fold(r.get('verify')) == 'da doi chieu toan van'
+                and not (path and os.path.isfile(os.path.join(REF, *path.split('/'))))):
             warns.append((n, L('ghi "Đã đối chiếu toàn văn" nhưng không có file trong thư viện', '"checked against full text" but no file in the library')))
         if ft == 'co' and not path:
             errs.append((n, L('Có toàn văn = Có nhưng không có đường dẫn file', 'Full text = Có but no file path')))
-        if path and ft != 'co' and os.path.isfile(os.path.join(REF, *path.split('/'))):
+        if path and not library_repository.is_reference(path) and ft != 'co' and os.path.isfile(os.path.join(REF, *path.split('/'))):
             warns.append((n, L('có file nhưng cột Có toàn văn chưa ghi "Có"', 'file exists but Full text is not "Có"')))
         st = fold(r.get('status'))
         rb = str(r.get('replaced_by') or '').strip()
@@ -447,6 +462,9 @@ def cmd_check(args):
 def has_fulltext(row, path):
     if fold(row.get('fulltext')) != 'co' or not path:
         return False
+    import library_repository
+    if library_repository.is_reference(path):
+        return locate_row_source(ROOT, row)[0] is not None
     source = os.path.join(REF, *path.split('/'))
     try:
         info = os.stat(source)
@@ -456,12 +474,16 @@ def has_fulltext(row, path):
 
 
 def show(r):
+    import library_repository
     path = norm_path(r.get('file'))
+    shared = library_repository.is_reference(path)
+    full, why = locate_row_source(ROOT, r) if shared else (None, None)
     return {'row': r['_row'], 'id': fmt(r.get('id')), 'group': fmt(r.get('group')), 'number': fmt(r.get('number')),
             'type': fmt(r.get('type')), 'title': fmt(r.get('title')), 'status': fmt(r.get('status')),
             'checked': fmt(r.get('checked')), 'verify': fmt(r.get('verify')), 'effective': fmt(r.get('effective')),
             'replaced_by': fmt(r.get('replaced_by')), 'articles': fmt(r.get('articles')),
-            'file': (path[3:] if path.startswith('../') else 'references/' + path) if path else '', 'fulltext': has_fulltext(r, path),
+            'file': display_file(path), 'fulltext': bool(full and fold(r.get('fulltext')) == 'co') if shared else has_fulltext(r, path),
+            **({'repository_status': why or 'matched_bytes', **({'repository_detail': library_repository.detail_of(why)} if why and library_repository.detail_of(why) else {})} if shared else {}),
             'revision': r.get('law_revision'), 'file_state': fmt(r.get('law_state'))}
 
 
@@ -487,6 +509,9 @@ def revision_of(v):
 
 
 def display_file(path):
+    import library_repository
+    if library_repository.is_reference(path):
+        return path
     return (path[3:] if path.startswith('../') else 'references/' + path) if path else ''
 
 
@@ -513,7 +538,8 @@ def record(r, id_counts=None):
             'url': fmt(r.get('url')), 'notes': fmt(r.get('notes')),
             'fulltext_declared': fold(r.get('fulltext')) == 'co', 'locator': path, 'file': display_file(path),
             'file_state': fmt(r.get('law_state')), 'observed': fmt(r.get('law_observed')),
-            'sha12': str(r.get('law_sha') or '').strip()[:12]}
+            'sha12': str(r.get('law_sha') or '').strip()[:12],
+            'sha256': str(r.get('law_sha') or '').strip().lower()}
 
 
 def id_counts(data):
@@ -581,11 +607,14 @@ def locate_source(root, locator):
     ngoại lệ PROJECT.md hiện còn hiệu lực; từ chối tuyệt đối, '..', liên kết. Đây là kiểm tại thời điểm mở, không phải atomic no-follow.
     Access check when opening one source: only inside references/ or a current PROJECT.md exception folder; never atomic no-follow."""
     import library_sync
+    import library_repository
     # record() already normalised the workbook path. A second prefix removal
     # would open a different file when the locator itself starts with references/.
     loc = locator
     if not loc:
         return None, 'no_locator'
+    if library_repository.is_reference(loc):
+        return library_repository.locate(root, loc)
     parts = loc.split('/')
     old = parts[0] == '..'
     if ('[' in loc or ']' in loc or ':' in loc or loc.startswith('/') or any(p in ('', '.') for p in parts)
@@ -626,6 +655,68 @@ def locate_source(root, locator):
     return full, None
 
 
+def locate_row_source(root, row):
+    return locate_catalog_source(root, norm_path(row.get('file')), row.get('law_revision'), row.get('law_sha'))
+
+
+def locate_catalog_source(root, path, revision, sha):
+    import library_repository
+    if library_repository.is_reference(path):
+        ref = library_repository.parse(path)
+        if ref is None:
+            return None, 'repository_bad_reference'
+        revision = revision_of(revision)
+        expected = str(sha or '').strip().lower()
+        if not isinstance(revision, int) or revision < 1 or ref[3] != expected:
+            return None, library_repository.Reason('repository_catalog_binding_mismatch',
+                                                   expected_sha256=expected, reference_sha256=ref[3])
+    return locate_source(root, path)
+
+
+def same_local_copy(root, row):
+    import library_repository
+    import library_sync
+    path = norm_path(row.get('prior_local'))
+    ref = library_repository.parse(norm_path(row.get('file')))
+    if not path or library_repository.is_reference(path) or not ref:
+        return False
+    if ref[3] != str(row.get('law_sha') or '').strip().lower():
+        return False
+    full, why = locate_source(root, path)
+    try:
+        return bool(full and library_sync.digest(full) == ref[3])
+    except OSError:
+        return False
+
+
+def open_citation(root, source_id, revision, sha=None):
+    """Resolve a project SourceID/revision to the same bytes after a location-only change."""
+    import library_sync
+    book = read_book(root)
+    if not book['ok']:
+        return None, book['kind']
+    rows = [row for row in book['data'] if fmt(row.get('id')) == source_id]
+    if len(rows) != 1:
+        return None, 'citation_ambiguous' if rows else 'citation_not_found'
+    row = rows[0]
+    expected = str(row.get('law_sha') or '').strip().lower()
+    want = str(sha).strip().lower() if sha is not None else None
+    if (revision_of(row.get('law_revision')) != revision or not SHA256_RE.fullmatch(expected)
+            or (want is not None and expected != want)):
+        return None, 'citation_revision_unavailable'
+    full, why = locate_row_source(root, row)
+    if why:
+        return None, why
+    try:
+        actual = library_sync.digest(full)
+        if actual != expected:
+            import library_repository
+            return None, library_repository.Reason('citation_hash_mismatch', expected_sha256=expected, actual_sha256=actual)
+    except OSError:
+        return None, 'unreadable'
+    return full, None
+
+
 def select_text(recs, snapshot, lang='vi'):
     """Văn bản sao chép để giao việc: danh tính + locator + trạng thái đã ghi, nhắc đối chiếu. Không phải duyệt hay gửi.
     Text to paste into a task: identity, locator and recorded status, with a reminder to check. Not an approval, not a dispatch."""
@@ -639,6 +730,8 @@ def select_text(recs, snapshot, lang='vi'):
             'Status:' if en else 'Tình trạng:', r['status'] or none,
             'Verification:' if en else 'Xác minh:', r['verify'] or none,
             'Recorded file state:' if en else 'Trạng thái file đã ghi:', r['file_state'] or none))
+        if r['locator'].startswith('kho://'):
+            lines.append('  SHA-256 %s' % r['sha256'])
     lines.append('Check the ID, revision and path against the current index before use; this list verifies nothing about the content.' if en
                  else 'Trước khi dùng, đối chiếu ID, revision và đường dẫn với sổ hiện hành; danh sách này không xác minh nội dung.')
     return '\n'.join(lines)
@@ -852,6 +945,8 @@ def cmd_find(args):
             L('Tình trạng', 'Status'), h['status'] or '?', (' (%s %s)' % (L('kiểm', 'checked'), h['checked'])) if h['checked'] else '',
             L('Xác minh', 'Verified'), h['verify'] or '?',
             L('Toàn văn', 'Full text'), h['file'] if h['fulltext'] else L('không có, không trích nguyên văn', 'none, no verbatim quotes')))
+        if h.get('repository_status'):
+            print('    %s: %s (%s)' % (L('Kho nguồn', 'Repository'), h['file'], h['repository_status'] + (' [%s]' % ' '.join('%s=%s' % kv for kv in h['repository_detail'].items()) if h.get('repository_detail') else '')))
         if h['replaced_by']:
             print('    %s: %s' % (L('Bị thay thế bởi', 'Replaced by'), h['replaced_by']))
         if h['articles']:
@@ -942,7 +1037,8 @@ def cmd_sync(args):
            'candidates': result['candidates'], 'scopes': result['scopes'],
            'index_changed': changed, 'applied': applying and changed, 'snapshot': result['snapshot'],
            'plan_token': token, 'preview_bound': applying and expected is not None, 'empty_sources': result['empty_sources'],
-           'notices': result.get('notices') or [], 'protection': result.get('protection')}
+           'notices': result.get('notices') or [], 'repository': result.get('repository', []),
+           'protection': result.get('protection')}
     if args.get('json'):
         print(json.dumps(out, ensure_ascii=False))
     else:
@@ -966,6 +1062,8 @@ def sync_lines(result, label, apply, lang=None, plan_token=None):
         lines.append(line)
     for path, reason in result['skipped']:
         lines.append('  %s: %s (%s)' % (T('Bỏ qua', 'Skipped'), path, reason))
+    for item in result.get('repository', []):
+        lines.append('  %s: %s (%s)' % (T('Kho nguồn', 'Repository'), item['path'], item['status']))
     for path in result.get('empty_sources', []):
         lines.append('  %s: %s' % (T('Nguồn rỗng (0 byte)', 'Empty source (0 bytes)'), path))
     for item in result['candidates']:
@@ -1112,6 +1210,22 @@ def main(argv):
     if cmd == 'intake':
         import library_intake
         return library_intake.command(rest, sys.modules[__name__])
+    if cmd == 'repository-link':
+        import library_repository_link
+        return library_repository_link.command(ROOT, rest, sys.modules[__name__])
+    if cmd == 'open':
+        import argparse
+        ap = argparse.ArgumentParser(prog='library.py open')
+        ap.add_argument('source_id')
+        ap.add_argument('revision', type=int)
+        ap.add_argument('--sha256')
+        request = ap.parse_args(rest)
+        import library_repository
+        full, why = open_citation(ROOT, request.source_id, request.revision, request.sha256)
+        result = {'ok': bool(full), 'path': full} if full else {'ok': False, 'reason': why, **({'detail': getattr(why, 'detail')} if getattr(why, 'detail', None) else {})}
+        set_result('success' if full else 'blocked', 0 if full else 1, 'Citation resolved' if full else library_repository.explain(why), changes=False)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0 if full else 1
     if cmd in ('content', 'source-event'):
         return cmd_content(cmd, rest)
     if cmd == 'sync' and any(flag in rest for flag in ('-h', '--help')):
