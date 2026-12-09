@@ -39,10 +39,10 @@ HEADINGS = cu.STATE_HEADINGS
 # Reviewed owner-byte regression pins (SHA256 prefixes); AN C2 refreshes only reviewed owner deltas.
 # Context/policy and transaction pins include the permitted CLI UTF-8 maintenance; other pins stay fixed.
 # P-CTX1 revision 28/10/2026: derived vectors refresh; see HANDOFF rev144.
-# Transaction pin follows reviewed P1 opt-in owner (p1/REVIEW.md + custody.json); default v1 remains.
+# Transaction pin includes the reviewed TASK revision and library recovery changes of 2026-12-09.
 # The v3 loader pin includes the Python 3.8 metadata lookup fix (SUA_BEHAVIOUR_TESTS_CI, pending review).
 OWNER_PINS = {
-    'tools/publish_new.py': '8a4e5914d0892ea1', 'tools/context_update.py': '65fd87929e886393', 'tools/transaction.py': '5aa6482007e0c0c2',
+    'tools/publish_new.py': '8a4e5914d0892ea1', 'tools/context_update.py': '65fd87929e886393', 'tools/transaction.py': '4e2aa12ee54c8ede',
     '.cvf/checks/v3/observer.py': '7c0a089e5eb03475', '.cvf/checks/v3/workflow.py': '3019bd55a70281d0', '.cvf/checks/v3/loader.py': '8573d14cc4202b9b',
     '.cvf/checks/v3/canon.py': '7ab1bf8e6b94e2b0', '.cvf/checks/v3/binding.py': 'f227eda4a8f73e5e', '.cvf/checks/v3/routing.py': '37845b6bc357ad24',
     '.cvf/checks/v3/refs.py': '33761fd35bd6b8f6', '.cvf/checks/control_check_v3.py': 'e4bcbf35faa3392d',

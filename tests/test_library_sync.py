@@ -211,6 +211,32 @@ class LibrarySync(unittest.TestCase):
         self.assertEqual(json.loads(stats.stdout)['no_fulltext'], 1)
         self.assertFalse(json.loads(find.stdout)['hits'][0]['fulltext'])
 
+    def test_existing_source_truncated_to_empty_is_not_reported_as_fulltext(self):
+        source = self.source('truncated.txt', 'DATAMOCK original')
+        library_sync.apply(str(self.project))
+        source.write_bytes(b'')
+        index = self.ref / '_INDEX.xlsx'
+        before = index.read_bytes()
+        preview = self.cli('sync', '--json')
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(index.read_bytes(), before)
+        token = json.loads(preview.stdout)['plan_token']
+        applied = self.cli('sync', '--apply', '--expect-plan', token, '--json')
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertEqual(source.read_bytes(), b'')
+        wb, values = self.row()
+        self.assertEqual((values[0], values[14], values[21], values[24]),
+                         ('SRC-000001', 'Có', 2, 'NEEDS_REVIEW'))
+        self.assertEqual(wb['LAW history'].cell(2, 2).value, 1)
+        wb.close()
+        find = self.cli('find', 'truncated.txt', '--json')
+        stats = self.cli('stats', '--json')
+        self.assertEqual(find.returncode, 0, find.stderr)
+        self.assertEqual(stats.returncode, 0, stats.stderr)
+        self.assertFalse(json.loads(find.stdout)['hits'][0]['fulltext'])
+        self.assertEqual(json.loads(stats.stdout)['no_fulltext'], 1)
+        self.assertIsNone(library_sync.apply(str(self.project))['bytes'])
+
     def test_sync_help_exits_successfully(self):
         result = self.cli('sync', '--help')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1629,6 +1655,48 @@ class LibraryRuntimeAndBoundary(unittest.TestCase):
         again = self.cli('tools/library.py', 'sync', '--apply')
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
         self.assertEqual([r[0] for r in self.rows()], ['SRC-000001'])
+
+    def test_resume_after_a_kill_rejects_an_atomic_user_save_and_keeps_the_backup(self):
+        txid = self.kill_during_write()
+        replacement = self.ref / 'user-save.xlsx'
+        with self.index.open('rb') as original:
+            wb = openpyxl.load_workbook(original)
+            wb['Danh mục'].cell(6, 9, 'Sửa sau sự cố')
+            wb.save(replacement)
+            wb.close()
+        os.replace(replacement, self.index)
+        saved = self.index.read_bytes()
+        backup = self.project / '.agent/runtime/transactions' / txid / 'backup/references/_INDEX.xlsx'
+
+        resume = self.cli('tools/transaction.py', 'resume', txid, '--result-json')
+        envelope = result_schema.split_output(resume.stdout)[1]
+        self.assertEqual((resume.returncode, envelope['status'], envelope['changes']), (1, 'partial', False))
+        self.assertIn({'path': 'references/_INDEX.xlsx', 'action': 'skipped_conflict'}, envelope['files'])
+        self.assertEqual(self.index.read_bytes(), saved)
+        self.assertEqual(backup.read_bytes(), self.original)
+        self.assertEqual(only_open(self.open_transactions())['id'], txid)
+
+        rollback = self.cli('tools/transaction.py', 'rollback', txid, '--result-json')
+        self.assertEqual(rollback.returncode, 1, rollback.stdout + rollback.stderr)
+        self.assertEqual(self.index.read_bytes(), saved)
+        self.assertEqual(backup.read_bytes(), self.original)
+
+    def test_recovery_commands_respect_the_same_index_lock_as_the_writer(self):
+        txid = self.kill_during_write()
+        journal = self.project / '.agent/runtime/transactions' / txid / 'journal.json'
+        recovery_before = (self.index.read_bytes(), journal.read_bytes())
+
+        with library_sync.writer_lock(str(self.project)):
+            for command in ('resume', 'rollback'):
+                with self.subTest(command=command):
+                    result = self.cli('tools/transaction.py', command, txid, '--result-json')
+                    envelope = result_schema.split_output(result.stdout)[1]
+                    self.assertEqual((result.returncode, envelope['status'], envelope['changes']), (1, 'blocked', False))
+                    self.assertEqual((self.index.read_bytes(), journal.read_bytes()), recovery_before)
+
+        result = self.cli('tools/transaction.py', 'rollback', txid)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.index.read_bytes(), self.original)
 
     def test_rollback_after_a_kill_keeps_what_the_user_saved_in_between(self):
         txid = self.kill_during_write()

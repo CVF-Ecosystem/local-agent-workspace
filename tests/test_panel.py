@@ -1097,10 +1097,14 @@ class LibrarySyncApi(PanelBase):
         os.replace(str(self.ref / 'source-documents' / 'team' / 'a.txt'), str(self.ref / 'source-documents' / 'team' / 'b.txt'))
         env = self.preview()
         self.assertEqual(len(env['candidates']), 1)
+        self.assertIn('cấp ID mới', ' '.join(env['next_actions']))
+        english = app.action('library_sync', {'lang': 'en'})['result']
+        self.assertIn('assigns new IDs', ' '.join(english['next_actions']))
         res = self.apply(env['expected_preview'])
         self.assertEqual((res['code'], res['result']['status']), (0, 'success'))
         self.assertEqual(res['result']['candidates'], [])
         self.assertNotIn('--rename', res['out'])
+        self.assertNotIn('--rename', ' '.join(res['result'].get('next_actions', [])))
 
     def test_apply_without_a_valid_preview_is_refused_before_lock_and_transaction(self):
         exp = self.preview()['expected_preview']

@@ -679,6 +679,14 @@ class Lifecycle(FlowBase):
         self.assertFalse(res['voided'])
         self.assertTrue(res['problems'][0].startswith('TASK_READBACK_MISMATCH'), res)
         self.assertTrue(self.checkpoint(task_rel, result_rel)['problems'], 'an unreadable TASK fails closed')
+        folder = Path(tx.txdir(self.project, res['txid']))
+        backup = folder / 'backup' / task_rel
+        self.assertEqual(backup.read_bytes(), raw)
+        self.assertEqual(tx.incomplete(self.project, strict=True)[0]['status'], 'committing')
+        self.assertEqual(tx.resume(self.project, res['txid'])['code'], 1)
+        self.assertEqual(tx.rollback(self.project, res['txid'])['code'], 1)
+        self.assertEqual(self.read(task_rel), b'{}')
+        self.assertEqual(backup.read_bytes(), raw)
 
     def test_a_note_that_cannot_be_written_means_the_effect_has_not_started(self):
         before = self.read('.agent/HANDOFF.md')
@@ -1185,6 +1193,73 @@ class ReviewRegressions(FlowBase):
         for path in set(outside) | set(after):
             if not path.replace(os.sep, '/').startswith('.agent/runtime/transactions/'):
                 self.assertEqual(outside.get(path), after.get(path), path)
+
+    def test_revision_resume_confirms_readback_without_global_cleanup_or_probe(self):
+        task_rel, result_rel, _ = self.assignment()
+        before = self.read(task_rel)
+        proposed = self.task_record('t-a', 2, 'a2')
+        other_rel = 'working/other.txt'
+        other = tx.Transaction(self.project, 'fixture')
+        other.add(other_rel, b'other transaction')
+        other.run()
+        other_journal = Path(other.dir) / 'journal.json'
+        other_bytes = other_journal.read_bytes()
+        with mock.patch.object(tx, 'probe_writable', side_effect=AssertionError('out-of-scope probe')):
+            with mock.patch.dict(os.environ, {tx.FAULT_ENV: 'commit:1'}):
+                out = self.r.void_assignment(self.v3, self.project, task_rel, proposed, result_rel,
+                                             expected_before=sha(before))
+        self.assertEqual(out['problems'], ['TASK_WRITE_FAILED'])
+        folder = Path(tx.txdir(self.project, out['txid']))
+        backup = folder / 'backup'
+        self.assertEqual((backup / task_rel).read_bytes(), before)
+        remove = tx._rmtree
+
+        def defer_backup_cleanup(project, path):
+            if Path(path) != backup:
+                remove(project, path)
+
+        with mock.patch.object(tx, 'KEEP_JOURNALS', 1), \
+                mock.patch.object(tx, '_rmtree', side_effect=defer_backup_cleanup):
+            recovered = tx.resume(self.project, out['txid'])
+        self.assertEqual(recovered['code'], 0, recovered)
+        self.assertEqual((backup / task_rel).read_bytes(), before)
+        self.assertFalse(tx.incomplete(self.project, strict=True))
+
+        retried = subprocess.run([sys.executable, '-X', 'utf8', '-B', str(ROOT / 'tools' / 'transaction.py'),
+                                  'resume', out['txid'], '--project', self.project, '--result-json'],
+                                 capture_output=True, text=True, encoding='utf-8', timeout=30)
+        self.assertEqual(retried.returncode, 0, retried.stderr or retried.stdout)
+        self.assertEqual(other_journal.read_bytes(), other_bytes)
+        self.assertEqual(self.read(other_rel), b'other transaction')
+        self.assertEqual(json.loads(self.read(task_rel)), proposed)
+        self.assertFalse(backup.exists())
+        self.assertFalse(tx.incomplete(self.project, strict=True))
+
+    def test_revision_first_journal_failure_is_visible_and_can_be_rolled_back(self):
+        task_rel, result_rel, _ = self.assignment()
+        before = self.read(task_rel)
+        replace = os.replace
+
+        def fail_first_save(source, destination):
+            if os.path.basename(destination) == 'journal.json':
+                raise OSError('synthetic interruption during first journal save')
+            return replace(source, destination)
+
+        with mock.patch.object(os, 'replace', side_effect=fail_first_save):
+            out = self.r.void_assignment(self.v3, self.project, task_rel,
+                                         self.task_record('t-a', 2, 'a2'), result_rel,
+                                         expected_before=sha(before))
+        self.assertEqual(out['problems'], ['TASK_WRITE_FAILED'])
+        txid = out['txid']
+        pending, = tx.incomplete(self.project)
+        self.assertEqual((pending['id'], pending['status']), (txid, 'initializing'))
+        self.assertEqual(tx.incomplete(self.project, strict=True), [pending])
+        self.assertEqual(tx.resume(self.project, txid)['code'], 1)
+        self.assertEqual(tx.rollback(self.project, txid)['code'], 0)
+        folder = Path(tx.txdir(self.project, txid))
+        self.assertEqual([p.name for p in folder.iterdir()], ['journal.json'])
+        self.assertFalse(tx.incomplete(self.project, strict=True))
+        self.assertEqual(self.read(task_rel), before)
 
     def test_review_veto_or_unknown_never_allows_integration(self):
         task_rel, result_rel, _ = self.assignment()

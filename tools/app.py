@@ -790,6 +790,8 @@ def library_sync_action(p, apply):
         env = make('preview' if changed else 'success', code=0, message=label, changes=None if changed else False, **extra)
         if changed:
             env['expected_preview'] = library_sync.preview_binding(result)  # client giữ tạm, gửi lại khi Apply / held by the client, sent back on Apply
+            if result['candidates']:
+                env['next_actions'] = [library.rename_preview_notice(lang)]
     return {'code': 0, 'out': '\n'.join(library.sync_lines(result, label, True, lang)), 'cmd': '', 'result': env}
 
 
@@ -967,7 +969,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                        '<body style="font:16px system-ui;padding:40px">Mở lại bảng điều khiển bằng APP.bat / APP.command.'
                        '<br>Open the panel again with APP.bat / APP.command.</body>')
                 return self._send(403, msg.encode('utf-8'), 'text/html; charset=utf-8')
-            html = io.open(UI_FILE, encoding='utf-8').read().replace('__PANEL_TOKEN__', TOKEN)
+            with io.open(UI_FILE, encoding='utf-8') as ui_file:
+                html = ui_file.read().replace('__PANEL_TOKEN__', TOKEN)
             STATE['last_ping'] = time.time()
             return self._send(200, html.encode('utf-8'), 'text/html; charset=utf-8')
         return self._send(404, {'error': 'not found'})

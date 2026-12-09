@@ -30,7 +30,7 @@ Liên kết và ranh giới kiểm→ghi / Links and the check-to-write boundary
   - Hash lúc đọc (expected_before) chỉ phát hiện nội dung đổi, không thay cho kiểm ranh giới: đích ngoài có cùng bytes vẫn khớp hash.
     The hash taken at read time detects changed content only; an outside target with identical bytes would match it.
 """
-import argparse, contextlib, datetime, hashlib, io, json, os, shutil, sys, uuid
+import argparse, contextlib, datetime, hashlib, io, json, os, re, shutil, sys, uuid
 from result_schema import emit, make
 
 SCHEMA = 'local-agent-workspace/transaction-v1'
@@ -42,6 +42,9 @@ FAULT_ENV = 'LOCAL_AGENT_WORKSPACE_TEST_FAULT'
 INCOMPLETE = ('prepared', 'committing')  # rollback_partial là trạng thái kết thúc, không chặn / terminal, does not block
 LANG = 'vi'
 _UNSET = object()
+TASK_REVISION = 'task_revision_update'
+_TASK_TXID = re.compile(r'task-revision-[0-9a-f]{32}')
+_LIBRARY_OPERATIONS = ('library-sync', 'library-intake', 'library-content', 'library-source-event')
 PIN_ENABLED = True  # chỉ test đặt False để thử nhánh không giữ handle / tests set False to exercise the no-handle path
 _HOOK = None  # TEST ONLY: _HOOK(point, path), point = stage|backup|commit|resume|rollback; gọi sau khi giữ thư mục, trước khi băm/ghi / called once the folders are held, before hashing or writing
 
@@ -197,8 +200,8 @@ def held(project, *files, create=(), point=None):
 def txdir(project, txid):
     return os.path.join(runtime_root(project), 'transactions', txid)
 
-def _write_json_atomic(project, path, data):
-    tmp = path + '.tmp'
+def _write_json_atomic(project, path, data, tmp=None):
+    tmp = tmp or path + '.tmp'
     with held(project, tmp, path, create=(tmp,)) as check:  # cả file tạm và file nhật ký / the temp file and the journal leaf
         with io.open(tmp, 'w', encoding='utf-8', newline='') as f:
             f.write(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
@@ -244,7 +247,8 @@ class Transaction:
         # transaction still cleans its own staging/backup. Default True keeps the long-standing behaviour.
         self._prune = bool(prune)
         self.project = os.path.abspath(project)
-        self.txid = txid or (datetime.datetime.now().strftime('%Y%m%d-%H%M%S-') + uuid.uuid4().hex[:8])
+        self.txid = txid or ('task-revision-' + uuid.uuid4().hex if operation == TASK_REVISION else
+                             datetime.datetime.now().strftime('%Y%m%d-%H%M%S-') + uuid.uuid4().hex[:8])
         self.dir = txdir(self.project, self.txid)
         self.stage_dir = os.path.join(self.dir, 'staging')
         self.backup_dir = os.path.join(self.dir, 'backup')
@@ -285,8 +289,7 @@ class Transaction:
         return op
 
     def _save(self):
-        self.journal['updated'] = _now()
-        _write_json_atomic(self.project, os.path.join(self.dir, 'journal.json'), self.journal)
+        _save_journal(self.project, self.txid, self.journal)
 
     def _set_state(self, op, state):
         op['state'] = state
@@ -295,10 +298,11 @@ class Transaction:
     def preflight(self):
         """Kiểm trước: quyền ghi, dung lượng, file đang đổi. Không ghi file người dùng. / Checks before any write."""
         problems = []
-        try:
-            probe_writable(self.project)
-        except OSError as e:
-            problems.append(L('Không ghi được vào thư mục project: %s', 'Cannot write to the project folder: %s') % e)
+        if self.journal['operation'] != TASK_REVISION:
+            try:
+                probe_writable(self.project)
+            except OSError as e:
+                problems.append(L('Không ghi được vào thư mục project: %s', 'Cannot write to the project folder: %s') % e)
         need = sum(o['size'] for o in self.journal['ops']) * 2 + MARGIN
         try:
             free = shutil.disk_usage(runtime_root(self.project)).free
@@ -322,6 +326,13 @@ class Transaction:
     def begin(self):
         _validate_create_journal(self.journal)
         guard(self.project, self.dir)
+        if self.journal['operation'] == TASK_REVISION:
+            # Only this directory is reserved before the first atomic journal write.
+            os.makedirs(os.path.dirname(self.dir), exist_ok=True)
+            os.mkdir(self.dir)
+            self._pins.hold(self.dir)
+            self._save()
+            return
         os.makedirs(self.stage_dir, exist_ok=True)
         os.makedirs(self.backup_dir, exist_ok=True)
         self._pins.hold(self.dir)  # runtime của giao dịch không bị thay bằng liên kết khi đang chạy / keeps the runtime from being swapped
@@ -378,7 +389,8 @@ class Transaction:
             dst = os.path.join(self.project, *op['path'].split('/'))
             staged = os.path.join(self.stage_dir, *op['path'].split('/'))
             try:
-                with held(self.project, dst, staged, create=(dst,), point='commit') as recheck:
+                create = () if self.journal['operation'] == TASK_REVISION else (dst,)
+                with held(self.project, dst, staged, create=create, point='commit') as recheck:
                     self._prot.append(recheck.protected)
                     recheck()  # trước khi băm / before hashing
                     if self.journal['schema'] == CREATE_SCHEMA:
@@ -417,6 +429,8 @@ class Transaction:
                 raise OSError('synthetic fault: commit')
             if kill is not None and done >= kill:
                 os._exit(70)
+        if self.journal['operation'] == TASK_REVISION:
+            return  # The owner confirms readback before making this terminal.
         self.journal['status'] = 'committed'
         self.journal['protection'] = self.protection
         self._save()
@@ -436,7 +450,8 @@ class Transaction:
         problems = self.preflight()
         if problems:
             # Không để lại nhật ký: thư mục giao dịch được dọn ngay / no journal is kept after a failed preflight
-            _rmtree(self.project, self.dir)
+            if self.journal['operation'] != TASK_REVISION:
+                _rmtree(self.project, self.dir)
             if self._prune:
                 _prune_empty_runtime(self.project)
             raise TransactionError('; '.join(problems))
@@ -478,7 +493,56 @@ def _load(project, txid):
     if j.get('schema') not in (SCHEMA, CREATE_SCHEMA):
         raise TransactionError(L('Nhật ký không đúng schema.', 'Journal has an unexpected schema.'))
     _validate_create_journal(j)
+    if j.get('operation') == TASK_REVISION or _TASK_TXID.fullmatch(txid):
+        _validate_task_journal(j, txid)
     return j
+
+def _validate_task_journal(journal, txid):
+    ops = journal.get('ops')
+    if journal.get('schema') != SCHEMA or journal.get('operation') != TASK_REVISION or journal.get('id') != txid:
+        raise TransactionError('Malformed TASK revision journal')
+    if ops == [] and journal.get('status') == 'rolled_back' and _TASK_TXID.fullmatch(txid):
+        return  # The interrupted initialization never reached a user file.
+    if not isinstance(ops, list) or len(ops) != 1 or not isinstance(ops[0], dict):
+        raise TransactionError('Expected one TASK revision operation')
+    op = ops[0]
+    review = journal.get('reviewed_revision_sha256')
+    if 'reviewed_revision_sha256' in journal and (
+            not isinstance(review, str) or not re.fullmatch(r'sha256:[0-9a-f]{64}', review)):
+        raise TransactionError('Malformed reviewed TASK revision journal')
+    from publish_new import path_form_problem
+    path = op.get('path')
+    if (not isinstance(path, str) or path_form_problem(path) or
+            not re.fullmatch(r'working/[^/]+/[^/]+/TASK\.json', path) or op.get('action') != 'write' or
+            any(not isinstance(op.get(key), str) or not re.fullmatch('[0-9a-f]{64}', op[key])
+                for key in ('before', 'after')) or op['before'] == op['after']):
+        raise TransactionError('Invalid TASK revision write scope')
+
+def _task_bootstrap(project, txid):
+    """Recognize an interrupted first journal write, before any user-file operation."""
+    if not _TASK_TXID.fullmatch(txid):
+        return None
+    folder = txdir(project, txid)
+    staging = os.path.join(folder, 'staging')
+    temp = os.path.join(staging, 'journal.json.tmp')
+    guard(project, folder, staging, temp)
+    entries = set(os.listdir(folder))
+    if entries == {'staging'} and os.path.isdir(staging):
+        staged = set(os.listdir(staging))
+        if staged and (staged != {'journal.json.tmp'} or not os.path.isfile(temp)):
+            return None
+    elif entries:
+        return None
+    return {'schema': SCHEMA, 'id': txid, 'operation': TASK_REVISION, 'status': 'initializing', 'ops': []}
+
+def _load_for_recovery(project, txid):
+    try:
+        return _load(project, txid)
+    except FileNotFoundError:
+        pending = _task_bootstrap(project, txid)
+        if pending is not None:
+            return pending
+        raise
 
 def _validate_create_journal(j):
     """v2 is opt-in: old readers reject it instead of treating a create as a replace."""
@@ -532,7 +596,43 @@ def _check_created_dependencies(project, folder, journal, current):
 
 def _save_journal(project, txid, journal):
     journal['updated'] = _now()
-    _write_json_atomic(project, os.path.join(txdir(project, txid), 'journal.json'), journal)
+    folder = txdir(project, txid)
+    path = os.path.join(folder, 'journal.json')
+    if journal.get('operation') == TASK_REVISION:
+        _write_json_atomic(project, path, journal, os.path.join(folder, 'staging', 'journal.json.tmp'))
+    else:
+        _write_json_atomic(project, path, journal)
+
+def _cleanup_task_revision(project, txid):
+    folder = txdir(project, txid)
+    for name in ('staging', 'backup'):
+        _rmtree(project, os.path.join(folder, name))
+
+def confirm_task_revision(project, txid, journal, v3):
+    """Keep recovery assets until the owner has verified the revision and old RESULT."""
+    from task_checkpoint import verify_task_revision
+    if 'reviewed_revision_sha256' in journal:
+        raise TransactionError('Reviewed TASK revision requires its case verifier')
+    return _confirm_task_revision(project, txid, journal,
+                                  lambda op, backup: verify_task_revision(v3, project, op, backup))
+
+def _confirm_task_revision(project, txid, journal, verify):
+    _validate_task_journal(journal, txid)
+    op, = journal['ops']
+    if journal['status'] != 'committing' or op['state'] != 'done':
+        raise TransactionError('TASK revision has not been written')
+    folder = txdir(project, txid)
+    dst = os.path.join(project, *op['path'].split('/'))
+    backup = os.path.join(folder, 'backup', *op['path'].split('/'))
+    with held(project, dst, backup, os.path.join(folder, 'journal.json')) as check:
+        problem = verify(op, backup)
+        if problem:
+            return problem
+        check()
+        journal['status'] = 'committed'
+        _save_journal(project, txid, journal)
+    _cleanup_task_revision(project, txid)
+    return None
 
 def incomplete(project_root, *, strict=False):
     """Tóm tắt các giao dịch chưa hoàn tất. / Summaries of unfinished transactions.
@@ -553,9 +653,9 @@ def incomplete(project_root, *, strict=False):
         return out  # không đọc nhật ký qua liên kết; writer và status báo lỗi riêng / never read journals through a link
     for name in sorted(os.listdir(base)):
         try:
-            j = _load(os.path.abspath(project_root), name)
+            j = _load_for_recovery(os.path.abspath(project_root), name)
             if strict and (not isinstance(j, dict) or j.get('status') not in
-                           ('prepared', 'committing', 'committed', 'rolled_back', 'rollback_partial') or
+                           ('initializing', 'prepared', 'committing', 'committed', 'rolled_back', 'rollback_partial') or
                            not isinstance(j.get('ops'), list) or any(
                                not isinstance(o, dict) or o.get('state') not in
                                ('pending', 'done', 'skipped_conflict', 'rolled_back') for o in j['ops'])):
@@ -568,7 +668,7 @@ def incomplete(project_root, *, strict=False):
             if strict:
                 raise TransactionError('Cannot read or interpret transaction journal')
             raise  # preserve the existing non-strict caller behaviour
-        if j.get('status') not in INCOMPLETE:
+        if j.get('status') not in INCOMPLETE and j.get('status') != 'initializing':
             continue
         ops = j.get('ops', [])
         out.append({'id': j.get('id', name), 'operation': j.get('operation'), 'status': j.get('status'),
@@ -580,12 +680,64 @@ def _check_id(txid):
     if not txid or any(c in txid for c in '/\\.'):
         raise TransactionError(L('Mã giao dịch không hợp lệ.', 'Invalid transaction id.'))
 
-def resume(project_root, txid):
-    """Áp các thao tác còn pending nếu target còn như trước; đánh dấu done nếu đã có after. / Finish pending ops."""
+def _recover(project_root, txid, recover):
     project = os.path.abspath(project_root)
     _check_id(txid)
     guard(project, txdir(project, txid))
-    j = _load(project, txid)
+    j = _load_for_recovery(project, txid)
+    if j.get('operation') not in _LIBRARY_OPERATIONS:
+        return recover(project, txid, j)
+    import library_sync
+    try:
+        with library_sync.writer_lock(project):
+            # A writer or recovery may have completed since the first read.
+            current = _load_for_recovery(project, txid)
+            if current.get('operation') != j['operation']:
+                raise TransactionError('Library transaction operation changed before recovery')
+            return recover(project, txid, current)
+    except library_sync.SyncError as e:
+        return make('blocked', code=1, transaction=txid, changes=False, message=str(e))
+
+def _library_recovery_conflict(project, txid, journal, applied=()):
+    """Keep the journal and backups when an interrupted write no longer matches."""
+    folder = txdir(project, txid)
+    for op in journal['ops']:
+        if op['state'] != 'done':
+            continue
+        path = op['path']
+        dst = os.path.join(project, *path.split('/'))
+        created = journal['schema'] == CREATE_SCHEMA and op['action'] == 'create'
+        staged = os.path.join(folder, 'staging', *path.split('/'))
+        with held(project, *((dst, staged) if created else (dst,))) as check:
+            check()
+            matches = _owns_created(project, folder, op) if created else sha_file(dst) == op['after']
+        if not matches:
+            return make('partial', code=1, transaction=txid, changes=bool(applied),
+                        message=L('File đã ghi trước khi gián đoạn đã thay đổi: %s. Đã giữ bản sao lưu.',
+                                  'A file written before recovery has changed: %s. Backups were kept.') % path,
+                        files=[{'path': p, 'action': 'applied'} for p in applied] +
+                              [{'path': path, 'action': 'skipped_conflict'}],
+                        next_actions=[L('Chạy: python tools/transaction.py rollback %s để xử lý xung đột.',
+                                        'Run: python tools/transaction.py rollback %s to reconcile the conflict.') % txid])
+    return None
+
+def resume(project_root, txid):
+    """Áp các thao tác còn pending nếu target còn như trước; đánh dấu done nếu đã có after. / Finish pending ops."""
+    return _recover(project_root, txid, _resume)
+
+def _resume(project, txid, j):
+    task_revision = j.get('operation') == TASK_REVISION
+    if j.get('status') == 'initializing':
+        return make('blocked', code=1, transaction=txid, changes=False,
+                    message='TASK revision was interrupted before its journal was saved.',
+                    next_actions=['Run: python tools/transaction.py rollback %s' % txid])
+    if task_revision and j.get('status') == 'committed':
+        if _TASK_TXID.fullmatch(txid):
+            # The confirmation is durable; retry cleanup if the process stopped afterward.
+            _cleanup_task_revision(project, txid)
+        return make('success', code=0, transaction=txid, changes=False,
+                    message=L('Giao dịch revision TASK đã hoàn tất trước đó.',
+                              'TASK revision transaction was already committed.'))
     if j.get('status') == 'rollback_partial':
         return make('blocked', code=1, transaction=txid, changes=False,
                     message=L('Giao dịch %s đã phục hồi một phần (có file bạn đã sửa); không tiếp tục được.',
@@ -595,6 +747,15 @@ def resume(project_root, txid):
     if j.get('status') == 'rolled_back':
         return make('success', code=0, message=L('Giao dịch %s đã được phục hồi trước đó.', 'Transaction %s was already rolled back.') % txid,
                     changes=False, transaction=txid)
+    if task_revision and 'reviewed_revision_sha256' in j:
+        return make('blocked', code=1, transaction=txid, changes=False,
+                    message='Reviewed TASK revision requires its original authority check; roll back before a new review.',
+                    next_actions=['Run: python tools/transaction.py rollback %s' % txid])
+    recheck_library = j.get('operation') in _LIBRARY_OPERATIONS and j.get('status') in INCOMPLETE
+    if recheck_library:
+        conflict = _library_recovery_conflict(project, txid, j)
+        if conflict:
+            return conflict
     applied, skipped, finished, unstaged = [], [], [], []
     kill = _fault('kill')
     commit_limit = _fault('commit')
@@ -612,7 +773,9 @@ def resume(project_root, txid):
         staged = os.path.join(txdir(project, txid), 'staging', *op['path'].split('/'))
         did_apply = False
         # Băm và quyết định nằm trong vùng bảo vệ, sau hook, sát trước replace / hash and decide inside the protected span
-        with held(project, dst, staged, create=(dst,), point='resume') as check:
+        backup = os.path.join(txdir(project, txid), 'backup', *op['path'].split('/'))
+        files = (dst, staged, backup) if task_revision else (dst, staged)
+        with held(project, *files, create=() if task_revision else (dst,), point='resume') as check:
             check()
             if j.get('schema') == CREATE_SCHEMA:
                 try:
@@ -638,7 +801,8 @@ def resume(project_root, txid):
                     op['state'] = 'skipped_conflict'; skipped.append(op['path'])
             elif cur == op['after']:
                 op['state'] = 'done'; finished.append(op['path'])
-            elif cur == op['before'] and os.path.isfile(staged) and sha_file(staged) == op['after']:
+            elif (cur == op['before'] and os.path.isfile(staged) and sha_file(staged) == op['after'] and
+                  (not task_revision or sha_file(backup) == op['before'])):
                 check()
                 os.replace(staged, dst)
                 op['state'] = 'done'; applied.append(op['path']); did_apply = True
@@ -656,7 +820,21 @@ def resume(project_root, txid):
             if kill is not None and n >= kill:
                 os._exit(70)
     remaining = [o for o in j['ops'] if o['state'] in ('pending', 'skipped_conflict')]
-    if not remaining:
+    if recheck_library and not remaining and (applied or finished):
+        conflict = _library_recovery_conflict(project, txid, j, applied)
+        if conflict:
+            return conflict
+    if not remaining and task_revision:
+        from task_checkpoint import load_v3
+        j['status'] = 'committing'
+        _save_journal(project, txid, j)
+        problem = confirm_task_revision(project, txid, j, load_v3())
+        if problem:
+            return make('blocked', code=1, transaction=txid, changes=bool(applied),
+                        message=problem,
+                        next_actions=['Keep on hold and inspect the TASK, RESULT and retained backup. '
+                                      'Run: python tools/transaction.py rollback %s' % txid])
+    elif not remaining:
         j['status'] = 'committed'
         _save_journal(project, txid, j)
         _rmtree(project, os.path.join(txdir(project, txid), 'staging'))
@@ -690,36 +868,57 @@ def rollback(project_root, txid):
     Restore originals for done or pending ops (judged by file content); user-edited files are kept. rollback_partial does not block new work;
     the backup folder is kept for manual recovery.
     """
-    project = os.path.abspath(project_root)
-    _check_id(txid)
-    guard(project, txdir(project, txid))
-    j = _load(project, txid)
+    return _recover(project_root, txid, _rollback)
+
+def _rollback(project, txid, j):
     if j.get('status') == 'committed':
         return make('blocked', code=1, transaction=txid, changes=False,
                     message=L('Giao dịch %s đã hoàn tất; không còn bản sao lưu để phục hồi.', 'Transaction %s is already committed; no backups remain to restore.') % txid,
                     next_actions=[L('Không cần phục hồi. Muốn đổi lại, hãy chạy lại thao tác.', 'Nothing to roll back. Re-run the operation if you need a different result.')])
     tdir = txdir(project, txid)
     restored, removed = [], []
-    for op in j['ops']:
+    intake = j.get('operation') == 'library-intake' and j.get('schema') == CREATE_SCHEMA
+    keep_created = False
+    catalogs = [entry for entry in j['ops'] if entry['action'] == 'write'] if intake else []
+    # Restore the catalog before removing an intake file it may still reference.
+    for op in reversed(j['ops']) if intake else j['ops']:
         # 'pending' cũng phải xét theo nội dung: sự cố có thể xảy ra sau os.replace nhưng trước khi nhật ký ghi 'done'
         # 'pending' is judged by content too: a crash can land after os.replace but before the journal records 'done'
         if op['state'] not in ('pending', 'done', 'skipped_conflict'):
             continue
         dst = os.path.join(project, *op['path'].split('/'))
         backup = os.path.join(tdir, 'backup', *op['path'].split('/'))
-        tmp = os.path.join(tdir, 'restore.tmp')
+        task_revision = j.get('operation') == TASK_REVISION
+        tmp = os.path.join(tdir, 'staging', 'restore.tmp') if task_revision else os.path.join(tdir, 'restore.tmp')
+        files = (dst, backup, tmp)
+        if intake and op['action'] == 'write':
+            staged = os.path.join(tdir, 'staging', *op['path'].split('/'))
+            files += (staged,)
         # Băm, xét điều kiện và khôi phục đều trong vùng bảo vệ, sau hook, sát trước replace/remove
         # Hash, eligibility and restore all happen inside the protected span, after the hook, right before replace/remove
-        with held(project, dst, backup, tmp, point='rollback') as check:
+        with held(project, *files, create=(tmp,) if task_revision else (), point='rollback') as check:
             check()
             cur = sha_file(dst)
             if op['before'] is None:
                 if cur is None:
                     op['state'] = 'rolled_back'
-                elif cur == op['after'] and (j.get('schema') != CREATE_SCHEMA or
-                                             _owns_created(project, tdir, op)):
+                elif not keep_created and cur == op['after'] and (j.get('schema') != CREATE_SCHEMA or
+                                                                  _owns_created(project, tdir, op)):
                     check()
-                    os.remove(dst); op['state'] = 'rolled_back'; removed.append(op['path'])
+                    # An external editor can save a published catalog again between rollback steps.
+                    for catalog in catalogs:
+                        rel = catalog['path'].split('/')
+                        live = os.path.join(project, *rel)
+                        staged_index = os.path.join(tdir, 'staging', *rel)
+                        guard(project, live, staged_index)
+                        if sha_file(staged_index) != catalog['after'] and sha_file(live) != catalog['before']:
+                            catalog['state'] = 'skipped_conflict'
+                            keep_created = True
+                    if keep_created:
+                        op['state'] = 'skipped_conflict'
+                    else:
+                        check()
+                        os.remove(dst); op['state'] = 'rolled_back'; removed.append(op['path'])
                 else:
                     op['state'] = 'skipped_conflict'
             elif cur == op['before']:
@@ -733,6 +932,9 @@ def rollback(project_root, txid):
                 os.replace(tmp, dst)
                 op['state'] = 'rolled_back'; restored.append(op['path'])
             else:
+                if intake:
+                    # A pending replacement can already have moved its staged file into place.
+                    keep_created |= op['state'] == 'done' or sha_file(staged) != op['after']
                 op['state'] = 'skipped_conflict'
         _save_journal(project, txid, j)
     pending = [o['path'] for o in j['ops'] if o['state'] == 'pending']  # còn lại sau vòng trên: không xác định được / left undecided
@@ -746,8 +948,12 @@ def rollback(project_root, txid):
     if partial:
         bdir = '.agent/runtime/transactions/%s/backup/' % txid
         extra['backup_dir'] = bdir
-        nxt.append(L('Giữ nguyên %d file bạn đã sửa sau sự cố; không ghi đè. Bản gốc để khôi phục tay: %s',
-                     'Kept %d files you edited after the interruption; not overwritten. Originals for manual recovery: %s') % (len(partial), bdir))
+        if keep_created:
+            nxt.append(L('Đã giữ sổ có xung đột và nguồn nhập mà sổ có thể còn tham chiếu. Bản gốc để khôi phục tay: %s',
+                         'Kept the conflicting catalog and intake files it may still reference. Originals for manual recovery: %s') % bdir)
+        else:
+            nxt.append(L('Giữ nguyên %d file bạn đã sửa sau sự cố; không ghi đè. Bản gốc để khôi phục tay: %s',
+                         'Kept %d files you edited after the interruption; not overwritten. Originals for manual recovery: %s') % (len(partial), bdir))
     return make('partial' if partial else 'success', code=1 if partial else 0,
                 message=L('Đã phục hồi giao dịch %s.', 'Rolled back transaction %s.') % txid,
                 changes=bool(restored or removed), transaction=txid,
