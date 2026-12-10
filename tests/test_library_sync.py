@@ -160,7 +160,7 @@ class LibrarySync(unittest.TestCase):
         tools = self.project / 'tools'
         if not tools.exists():
             tools.mkdir()
-            for name in ('library.py', 'library_sync.py', 'library_audit.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
+            for name in ('library.py', 'library_repository.py', 'library_sync.py', 'library_audit.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
                 shutil.copyfile(ROOT / 'tools' / name, tools / name)
         return subprocess.run([sys.executable, '-X', 'utf8', '-B', str(tools / 'library.py'), *args], cwd=self.project,
                               capture_output=True, text=True, encoding='utf-8', timeout=30)
@@ -336,7 +336,7 @@ class LibraryScopeAndRename(unittest.TestCase):
         library_sync.apply(str(self.project))
         tools = self.project / 'tools'
         tools.mkdir()
-        for name in ('library.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
+        for name in ('library.py', 'library_repository.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
             shutil.copyfile(ROOT / 'tools' / name, tools / name)
         env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
         result = subprocess.run([sys.executable, str(tools / 'library.py'), 'check', '--json'], cwd=self.project,
@@ -560,7 +560,7 @@ class LibraryScopeAndRename(unittest.TestCase):
         self.assertFalse((project / '.agent').exists(), 'refused before the lock or any transaction was created')
         tools = project / 'tools'
         tools.mkdir()
-        for name in ('library.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
+        for name in ('library.py', 'library_repository.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
             shutil.copyfile(ROOT / 'tools' / name, tools / name)
         env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
         for extra in ([], ['--apply']):
@@ -683,7 +683,7 @@ class LibraryScopeAndRename(unittest.TestCase):
         self.team('moved.txt', 'same bytes')
         tools = self.project / 'tools'
         tools.mkdir()
-        for name in ('library.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
+        for name in ('library.py', 'library_repository.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
             shutil.copyfile(ROOT / 'tools' / name, tools / name)
         env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
 
@@ -828,7 +828,7 @@ class LibraryRuntimeAndBoundary(unittest.TestCase):
         self.link(self.project / '.agent', target)
         tools = self.project / 'tools'
         tools.mkdir()
-        for name in ('library.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
+        for name in ('library.py', 'library_repository.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
             shutil.copyfile(ROOT / 'tools' / name, tools / name)
         env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
         before = tree(target)
@@ -1622,7 +1622,7 @@ class LibraryRuntimeAndBoundary(unittest.TestCase):
         tools = self.project / 'tools'
         if not tools.exists():
             tools.mkdir()
-            for name in ('library.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
+            for name in ('library.py', 'library_repository.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
                 shutil.copyfile(ROOT / 'tools' / name, tools / name)
         env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
         if fault:

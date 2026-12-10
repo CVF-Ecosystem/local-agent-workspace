@@ -75,6 +75,9 @@ Có thể dùng native/mẫu đơn vị hoặc helper Word của `office-documen
 bảng lồng và span không hỗ trợ trước ghi; không ghi đè mặc định.
 
 Chạy `python tools/check_output.py FILE.docx --profile nd30` khi cần ép kiểm mẫu hành chính. `auto`
-nhận qua Quốc hiệu; `none` bỏ kiểm bố cục khi dùng mẫu khác. Đây là kiểm cơ học section cuối và
+nhận qua Quốc hiệu (biểu mẫu nội bộ có Quốc hiệu cũng bị áp, kết quả có dòng THÔNG TIN nêu đoạn kích hoạt); `none` bỏ kiểm bố cục khi dùng mẫu khác.
+Mẫu công ty/dự án có chuẩn riêng thì khai báo bằng file JSON `law.docx-profile/1` và chạy `--profile-file <file>` (không dùng chung với `--profile`):
+chỉ kiểm thuộc tính file khai báo (khổ giấy, hướng giấy, lề từng section, phông/cỡ chữ nếu có), không áp quy tắc ND30; lề chuẩn chưa quy định ghi LƯU Ý;
+file lỗi thì chưa kiểm (mã 2), không tự dùng profile khác. Đây là kiểm cơ học khổ/lề từng section và
 phông/cỡ chủ đạo, không thay đối chiếu từng thành phần, mở/render xem từng trang hoặc kiểm văn bản
 hiện hành. Kết quả ĐẠT không xác nhận pháp lý hay toàn thể thức.

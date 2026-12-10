@@ -137,7 +137,7 @@ Phân loại **SUPPLEMENT**: cấu hình và phép kiểm trình bày nghiệp v
 
 Kết luận **ROOT_ELIGIBLE trong phạm vi trên**, đã có quyền cập nhật gốc từ người dùng. Trạng thái AVAILABLE của 14 skill hiện có được giữ;
 việc này không cấp quyền vào project mới hoặc chứng minh host tự nạp skill. Ảnh, bảng lồng và cấu trúc không hỗ trợ phải dùng công cụ khác.
-Checker chỉ kiểm section cuối và phông/cỡ chủ đạo; PASS không chứng nhận đầy đủ thể thức, pháp lý hay cách hiển thị.
+Checker kiểm khổ/lề từng section (trang ngang chỉ lưu ý về lề) và phông/cỡ chủ đạo; PASS không chứng nhận đầy đủ thể thức, pháp lý hay cách hiển thị.
 
 Không nhận bộ skill_regression local phiên bản này: đối chiếu trích đoạn/ngữ cảnh, ca thiếu và tình trạng tính Excel chưa đủ để làm cổng đáng tin.
 Bộ kiểm và test Word được nhận riêng; chưa thử routing trên host AI hoặc người dùng thật. Ánh xạ host trong installer, tích hợp TVPL/ttport,

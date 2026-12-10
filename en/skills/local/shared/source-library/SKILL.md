@@ -8,7 +8,7 @@ description: >-
   documents”, “document index”, “company regulations”, “which documents are in force”, or
   before quoting a legal document or internal regulation.
 metadata:
-  version: "1.1"
+  version: "1.3"
 ---
 
 # Project source library
@@ -58,6 +58,56 @@ official source) > "Theo bản tóm tắt" (from a summary) > "Cần đối chi�
 5. Status checked more than 6 months ago: say so, and check again before using it in a document sent outside.
 
 The `legal-basis.md` tables in domain packs are a general baseline; when the project has an index, the project index comes first.
+
+## Shared source store
+
+Besides `references/`, the operator may have a shared legal store that is **read-only**, with the logical name `ttport-legal` (a
+Google Drive folder holding `ttport_legal.sqlite`, a `goc` folder with the original files, and an `ung_dung` folder with the lookup tool). Shared
+text and reference formats never contain a machine path; the path appears only in each project's declaration line.
+
+- **Declaration.** `PROJECT.md` has a line "Shared source store" (Vietnamese label "Kho nguồn dùng chung") giving the logical name and the
+  store root on this machine, as `- Shared source store: ttport-legal at <absolute path>` (the Vietnamese form with "tại", a bold label, a path in backticks or a trailing
+  "(read-only)" / "(chỉ đọc)" note are also accepted). If the line still shows `[...]`, says "None" or is missing, do not read the store. When the store is needed
+  but undeclared, the agent may propose the `ttport-legal` folder found directly under a Google Drive root ("My Drive", "Drive của tôi";
+  check only that folder name, no deep scan), show the path to the user, and read the store only after the user agrees in the
+  conversation. Once the user has agreed, the agent may write exactly that line into `PROJECT.md`.
+- **Read only the declared root.** Do not read another store, scan other Drive folders, or write, rename or delete anything in the store
+  (temporary files included). This is not a permission to scan or write outside the project.
+- **Lookup.** Use the store's own tool: `python -X utf8 -B <root>/ung_dung/tra_cuu_ttport.py --db <root>/ttport_legal.sqlite --json tim <keyword>`
+  (or `xem <id>`, `goc <id>`), or open the SQLite file yourself with `mode=ro`. Always pass `--db` with the declared root: without it the
+  tool searches an environment variable and then the Drive roots, and may land on a different store or an unpublished working copy.
+  `-B` keeps `.pyc` files out of the store. The tool may keep a local read copy in the user's application-data folder; that is the tool's
+  doing, not the project library.
+- **Copy kind (`kind`).** `pdf_<source code>` is an official PDF with a text layer (for example `pdf_cb` from the Official Gazette, `pdf_cp`,
+  `pdf_vmw`); `ocr_<source code>` is a self-made OCR copy (the file still ends in `.pdf`; check quotes against the page image); `pdf` is an
+  older existing copy, usually a scan; `docx` is a Word copy. A document can have several copies; quote from the text-layer copy and use the
+  scan to check pages.
+- **Reference.** Write: store logical name + document ID + `kind` + sha256 of the copy that was
+  read, for example `ttport-legal / id <ID> / pdf_cb / sha256 <hash>`. No machine path. In the register `references/_INDEX.xlsx` the path
+  column holds the machine-readable form `kho://ttport-legal/<ID>/<kind>/<sha256>` (lowercase sha256). One document number can map to several IDs in the store;
+  choose by issuer, date, scope and copy, never by number alone; two IDs do not prove two legal
+  versions, and being in the store does not prove the text is in force.
+- **Situations that need an explicit outcome:**
+  - *No store* (undeclared, user does not agree, not found): do not read; anything that depends on the store is marked "not checked".
+  - *Several folders with the same name `ttport-legal`* (or a conflicting declaration): do not choose; list them for the user, read only after
+    the user picks; until then treat it as no store.
+  - *Store offline* (Drive not mounted, `ttport_legal.sqlite` missing, original file not downloaded): report "store not ready" and retry once;
+    do not substitute an older local copy or another store; dependent parts are marked "not checked".
+  - *Hash mismatch* (sha256 recomputed from the original differs from the store or from the reference): do not quote; report the recorded and
+    actual hashes; change nothing.
+  - *Revision change* (same ID but a different copy or hash than the earlier reference): keep the earlier reference as written and report
+    the change; conclusions based on the old copy need re-checking; never swap in the new copy for the one cited.
+- **Quoting.** Quote verbatim only from an original file that opens and matches its hash, naming the copy that was read. Text in the database or
+  in an `xem` result is lookup, not a full text that has been checked: mark "[not checked against full text]" and use no quotation marks.
+- **Bringing a text into the project library.** Go through `intake` (place the file in staging, then `python tools/library.py intake`); never copy a
+  file from the store straight into `references/`. The store's own copy command does not replace `intake`.
+- **Pointing a register row at the store.** When a row already in the register has a local file byte-identical to a copy in the store, it
+  can point to the store while keeping its ID, revision, SHA, history and verification level:
+  `python tools/library.py repository-link "<ID>=kho://ttport-legal/<doc_id>/<kind>/<sha256>"` previews (prints a `plan_token`), then
+  run it again with `--apply --expect-plan <token>` once the user agrees. The previous local location is kept in the `LAW prior local path`
+  column. Without identical bytes there is no link; removing a now-redundant local copy is a separate decision for the user.
+- **Opening a register source to quote it.** `python tools/library.py open <ID> <REVISION> [--sha256 <hash>]` re-checks the hash of the
+  current bytes before returning the path. If it reports an error, do not quote, and copy the message (it carries the expected and actual hashes).
 
 ## Adding or updating a document
 

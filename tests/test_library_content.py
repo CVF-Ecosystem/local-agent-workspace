@@ -593,7 +593,7 @@ class ContentCli(ContentBase):
         tools = self.project / 'tools'
         if not tools.exists():
             tools.mkdir()
-            for name in ('library.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
+            for name in ('library.py', 'library_repository.py', 'library_sync.py', 'artifacts.py', 'transaction.py', 'result_schema.py'):
                 shutil.copyfile(ROOT / 'tools' / name, tools / name)
         env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
         return subprocess.run([sys.executable, 'tools/library.py'] + list(args), cwd=self.project, env=env, capture_output=True,

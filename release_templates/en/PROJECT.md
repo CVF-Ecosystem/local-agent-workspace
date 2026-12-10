@@ -15,6 +15,7 @@ Fill in only what is useful and stable. Current progress belongs in STATE.
 - Data sensitivity: [Public / Internal / Contains personal or confidential data; state how to handle it]
 - Standing scope for sub-agents: See .agent/EXECUTION_PROFILE.json (sub-agent authority is held by the profile; no grant means no permission)
 - Existing source-folder exceptions: [None / folders inside the project, several separated by ; for example: Old-docs; Files-2023]
+- Shared source store: [None / logical name and root on this machine, for example ttport-legal at <Google Drive folder>\ttport-legal]
 
 ## Purpose of this workspace
 

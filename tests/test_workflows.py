@@ -63,10 +63,40 @@ class Workflows(unittest.TestCase):
 
     def package(self, name='package'):
         dst = self.root / name
-        shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns('.git', '__pycache__', 'dist', 'roadmap', 'tests', 'feedback'))
+        base_skip = {'.git', '__pycache__', 'dist', 'roadmap', 'tests', 'feedback'}
+        def _ignore(folder, names):
+            skip = {n for n in names if n in base_skip}
+            if Path(folder) == ROOT / 'working':
+                skip.update(n for n in names if n != 'README.md')
+            return skip
+        shutil.copytree(ROOT, dst, ignore=_ignore)
         shutil.rmtree(str(dst / '.agent' / 'runtime'), ignore_errors=True)  # dữ liệu vận hành của máy phát triển không vào bản sao / dev-machine runtime data never enters the copy
         [f.unlink() for f in (dst / 'assets').rglob('*') if f.is_file() and f.name != 'README.md']  # logo, font của máy phát triển / dev-machine branding and fonts
         return dst
+
+    def test_source_tree_walk_skips_working_subdirs_without_changing_delivery(self):
+        pkg = self.package('pkg-working-skip')
+        with patch.object(cp, 'ROOT', str(pkg)):
+            before_sel = cp.delivery_selection(branding=False)
+            before_walk = cp.all_files()
+        scratch = pkg / 'working' / 'nested-scratch' / 'deep'
+        scratch.mkdir(parents=True)
+        for idx in range(50):
+            (scratch / f'item-{idx:03d}.txt').write_text('synthetic scratch\n', encoding='utf-8')
+        visited = []
+        real_walk = os.walk
+        def spy_walk(*args, **kwargs):
+            for d, dirs, files in real_walk(*args, **kwargs):
+                visited.append(Path(d).resolve())
+                yield d, dirs, files
+        with patch.object(cp, 'ROOT', str(pkg)), patch.object(cp.os, 'walk', spy_walk):
+            after_walk = cp.all_files()
+            after_sel = cp.delivery_selection(branding=False)
+        self.assertEqual(after_sel, before_sel)
+        self.assertIn('working/README.md', after_sel)
+        self.assertEqual(after_walk, before_walk)
+        self.assertFalse(any(p == scratch.resolve() or scratch.parent.resolve() == p for p in visited))
+        self.assertLess(len(after_walk), len(before_walk) + 1)
 
     def test_adopt_preserves_instructions_both_languages_and_rerun(self):
         for lang in ('vi', 'en'):

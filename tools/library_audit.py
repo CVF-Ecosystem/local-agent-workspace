@@ -127,9 +127,11 @@ def audit(root, rows, lib):
         path = lib.norm_path(rec.get('file'))
         if not path:
             continue
-        full, why = lib.locate_source(root, path)
+        full, why = lib.locate_row_source(root, rec)
         if full is None:
-            warn(n, 'chưa đọc nguồn trong phạm vi: %s' % why, 'source bytes not read within scope: %s' % why)
+            import library_repository
+            shown = library_repository.explain(why)
+            warn(n, 'chưa đọc nguồn trong phạm vi: %s' % shown, 'source bytes not read within scope: %s' % shown)
             if lib.fold(rec.get('verify')) == 'da doi chieu toan van':
                 warn(n, 'chưa kiểm binding: không đọc được bytes nguồn', 'binding not checked: source bytes unavailable')
             continue
@@ -161,9 +163,13 @@ def audit(root, rows, lib):
                     break
             prior[ident] = n
         if lib.fold(rec.get('verify')) == 'da doi chieu toan van':
+            import library_repository
+            locations = {path}
+            if library_repository.is_reference(path):
+                locations.add(lib.norm_path(rec.get('prior_local')))
             bound = [e for e in entries if e['source_id'] == ident and e['check_level'] == 'DECLARED_CHECK'
                      and not e['superseded_by'] and e['basis_state'] == 'CURRENT_CATALOG_BASIS'
-                     and e['source_path'] == path and e['source_sha256'] == digest]
+                     and e['source_path'] in locations and e['source_sha256'] == digest]
             if bound:
                 warn(n, 'có lời khai kiểm gắn revision/SHA trong phạm vi %s; chưa chứng thực lời khai hoặc toàn văn' % bound[0]['check_scope'],
                      'declared check bound to revision/SHA within scope %s; declaration and full text not verified' % bound[0]['check_scope'])
@@ -174,7 +180,7 @@ def audit(root, rows, lib):
         if not raw:
             warn(n, 'nguồn rỗng (0 byte): %s' % path, 'empty source (0 bytes): %s' % path)
             continue
-        ext = os.path.splitext(path)[1].lower()
+        ext = os.path.splitext(full)[1].lower()
         if ext == '.pdf':
             if not raw.startswith(b'%PDF-'):
                 warn(n, 'chưa kiểm lớp chữ: không có chữ ký PDF', 'text layer not checked: PDF signature missing')

@@ -1,5 +1,27 @@
 # Bài học chờ xem xét
 
+## 09/12/2026 — Từ Dung_SATESCO: lập từ điển dữ liệu trước khi dựng hàng loạt biểu mẫu
+
+Nguồn: hộp thư `D:\UNG DUNG AI\Dung_SATESCO\.agent\PENDING_LESSONS.md`, mục "Từ điển dữ liệu (tên trường chuẩn) phải có trước khi dựng hàng loạt biểu mẫu". Mục do Claude (phiên điều phối đề án chuẩn hóa biểu mẫu 26.11) ghi ngày 09/12/2026. Chủ dự án yêu cầu đẩy ngược lên LAW, nhãn CHUNG. Claude chép sang đây ngày 09/12 theo yêu cầu của operator. Bản gốc giữ nguyên ở project.
+
+Quan sát ở project: khoảng 69 mẫu Excel/Word được dựng theo đợt, mỗi worker một nhóm mẫu. Các bên đã thống nhất danh mục giá trị (mã cảng, loại hàng…), nhưng chưa thống nhất tên trường. Hệ quả:
+- Cùng một số liệu được gõ lại ở 3–6 mẫu dưới tên khác nhau.
+- Có hai hệ mã phương tiện song song.
+- Một dòng phiếu nhiên liệu đi qua 5 mẫu bằng dán tay.
+- Công cụ đọc số liệu bù bằng cấu hình riêng cho từng mẫu, nên che mất vấn đề.
+
+Sửa trước ngày hiệu lực chỉ tốn công dựng lại bằng script. Sửa sau khi các phòng đã nhập số liệu thật thì phải chuyển đổi cả dữ liệu cũ.
+
+Bài học có thể dùng lại, khi chuẩn hóa nhiều biểu mẫu hoặc báo cáo:
+1. Trước khi dựng mẫu thứ hai, lập từ điển dữ liệu: tên trường, nghĩa, kiểu, đơn vị, danh mục mã và nơi nhập gốc, kèm bảng tên cũ → tên chuẩn.
+2. Thống nhất cả tên trường lẫn giá trị.
+3. Rà ngang "cùng một số liệu ở nhiều mẫu" ngay sau đợt mẫu đầu tiên.
+4. Làm thay đổi lớn thành một phiên bản riêng, và giữ bản trước để so.
+
+Đối chiếu với LAW: `excel-workbooks` mới yêu cầu giữ tên sheet và tên cột giữa các phiên bản của **một** sổ (SKILL.md dòng 29), và dùng sheet danh mục cho giá trị. Chưa skill nào nói về từ điển trường dùng chung cho **nhiều** mẫu. Vì vậy đây là ứng viên bổ sung phần còn thiếu cho `excel-workbooks`. Nếu áp cả cho biểu mẫu Word thì thêm một dòng trỏ từ `office-documents`.
+
+Hiện trạng: OBSERVED theo bản gốc. Chưa đưa vào skill. Bằng chứng hiệu quả đang chờ project áp xong bộ mẫu v2.0, khi công cụ số liệu đọc theo từ điển. Lúc đó xét theo sáu điều kiện tiếp nhận. Bằng chứng ở project: `05_BAN_NANG_CAP_V2/00_KE_HOACH/RA_SOAT_MAU_TRUNG_NGHIEP_VU_0912.md` và QD-109 trong `00_HUONG_DAN_AGENT/07_ROADMAP_VA_QUYET_DINH.md` (thư mục đề án 26.11).
+
 ## 05/12/2026 — Trình bày lại tài liệu và vẽ sơ đồ: kiểm không mất dữ kiện và kiểm hình học
 
 Ca: operator yêu cầu trình bày lại README của LAW cho đẹp, chuyên nghiệp hơn (commit `95bf4de`, rút gọn ở `c36b667`). Áp nguyên tắc đọc từ bốn repo trình bày trực quan (Visual Explainer, Diagram Design, HTML Artifact Report, OpenAI Data Visualization), không chạy mã của chúng: kết luận và trạng thái lên đầu; một sơ đồ chọn theo ý cần nói thay hai sơ đồ Mermaid (một sơ đồ lặp lại danh sách bước, một sơ đồ vẽ vai thành dây chuyền cố định trái với lời văn); chi tiết dài thu vào khối `<details>` kèm dòng tóm tắt giới hạn luôn hiện. Reviewer so sánh mù theo cặp chọn bản mới, không thấy mất dữ kiện.
